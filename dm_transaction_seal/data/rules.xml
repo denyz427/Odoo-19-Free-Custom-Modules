@@ -1,0 +1,748 @@
+<?xml version="1.0" encoding="utf-8"?>
+<odoo>
+    <!-- Seal server logic (models: data/models.xml); the POS only creates records and writes its device status.
+         Rule actions run as superuser with env.user = the triggering user; the helpers are run from them and fail
+         when a POS user runs them directly (no write access to the helper's model). The server's own writes to gaps and
+         Needs Review entries are made as base.user_root, so the guards can tell them from a user's change. -->
+
+    <!-- Helper: compare a sale record with the order on the server -->
+    <record id="action_seal_compare" model="ir.actions.server">
+        <field name="name">DM POS: seal, compare record with order</field>
+        <field name="model_id" ref="model_x_dm_seal_memo"/>
+        <field name="state">code</field>
+        <field name="code"><![CDATA[
+DONE = ('paid', 'done', 'invoiced')
+Order = env['pos.order']
+Product = env['product.product']
+Method = env['pos.payment.method']
+
+
+def cmd_vals(data, key):
+    out = []
+    for cmd in (data or {}).get(key) or []:
+        if isinstance(cmd, (list, tuple)) and len(cmd) == 3 and cmd[0] in (0, 1) and isinstance(cmd[2], dict):
+            out.append(cmd[2])
+    return out
+
+
+def count(items):
+    out = {}
+    for item in items:
+        out[item] = out.get(item, 0) + 1
+    return out
+
+
+def fmt(value):
+    return ('%d' % value) if value == int(value) else ('%s' % value)
+
+
+def line_text(key):
+    product = Product.browse(key[0]).exists()
+    text = "%s x %s @ %s" % (fmt(key[1]), product.display_name if product else ('product #%s' % key[0]), fmt(key[2]))
+    return text + (" discount %s%%" % fmt(key[3]) if key[3] else "")
+
+
+uuids = [rec.x_order_uuid for rec in records if rec.x_order_uuid]
+orders = {order.uuid: order for order in Order.search([('uuid', 'in', uuids)])} if uuids else {}
+# The newest record of each order: an older one is a payment the server refused, retried after a change
+newest = {}
+if uuids:
+    for other in env['x_dm_seal_memo'].search([('x_order_uuid', 'in', uuids), ('x_kind', 'in', ['sell', 'refund', 'insertion']),
+                                                     ('x_status', 'not in', ['double', 'conflict'])], order='id desc'):
+        newest.setdefault(other.x_order_uuid, other)
+for rec in records:
+    order = orders.get(rec.x_order_uuid)
+    if not order or order.state not in DONE:
+        continue  # stays "waiting": compared again when the order gets paid
+    data = None
+    if rec.x_data:
+        try:
+            data = json.loads(rec.x_data)
+        except Exception:
+            data = None
+    rounding = order.currency_id.rounding or 0.01
+    # the POS seals the total before cash rounding, the server rounds it when it adds the change line
+    config = order.config_id
+    cash = config.rounding_method if config.cash_rounding and not config.only_round_cash_method else False
+    diffs = []
+    if float_compare(order.amount_total, rec.x_total, precision_rounding=rounding) != 0 and not (
+            cash and float_compare(order.amount_total, cash.round(rec.x_total), precision_rounding=rounding) == 0):
+        diffs.append("Total: %s in the record, %s on the server" % (fmt(rec.x_total), fmt(order.amount_total)))
+    if data is not None:
+        saved = count((v.get('product_id') or 0, round(v.get('qty') or 0.0, 4), round(v.get('price_unit') or 0.0, 4),
+                       round(v.get('discount') or 0.0, 4)) for v in cmd_vals(data, 'lines'))
+        server = count((l.product_id.id, round(l.qty, 4), round(l.price_unit, 4), round(l.discount, 4)) for l in order.lines)
+        for key in sorted(set(saved) | set(server)):
+            if saved.get(key, 0) != server.get(key, 0):
+                diffs.append("Line %s: %s times in the record, %s times on the server" % (line_text(key), saved.get(key, 0), server.get(key, 0)))
+        # what the customer paid: the change given back is a line the server adds after the upload
+        paid_saved = {}
+        for v in cmd_vals(data, 'payment_ids'):
+            if v.get('is_change'):
+                continue
+            method = v.get('payment_method_id') or 0
+            paid_saved[method] = paid_saved.get(method, 0.0) + (v.get('amount') or 0.0)
+        paid_server = {}
+        for payment in order.payment_ids.filtered(lambda p: not p.is_change):
+            paid_server[payment.payment_method_id.id] = paid_server.get(payment.payment_method_id.id, 0.0) + payment.amount
+        for method in sorted(set(paid_saved) | set(paid_server)):
+            if float_compare(paid_saved.get(method, 0.0), paid_server.get(method, 0.0), precision_rounding=rounding) != 0:
+                name = Method.browse(method).exists().name or ('method #%s' % method)
+                diffs.append("Payment %s: %s in the record, %s on the server" % (name, fmt(paid_saved.get(method, 0.0)), fmt(paid_server.get(method, 0.0))))
+    later = newest.get(rec.x_order_uuid)
+    if diffs and later and later.id > rec.id:
+        diffs.append("There is a newer record for this order: %s (payment repeated after the server refused it)." % later.x_name)
+    vals = {'x_order_id': order.id, 'x_status': 'different' if diffs else 'match', 'x_difference': "\n".join(diffs) or False}
+    if not diffs:
+        vals['x_data'] = False  # the order on the server is the same: the full copy is not needed any more
+    rec.write(vals)
+]]></field>
+    </record>
+
+    <!-- Helper: missing numbers at the end, from stored data only (last reported number against highest arrived).
+         Called by the heartbeat rule and for a replaced device ("resume"). -->
+    <record id="action_seal_gap_endpoint" model="ir.actions.server">
+        <field name="name">DM POS: seal, gap at the end of the numbers</field>
+        <field name="model_id" ref="model_x_dm_seal_device"/>
+        <field name="state">code</field>
+        <field name="code"><![CDATA[
+SALE = ['sell', 'refund', 'insertion']
+Memo = env['x_dm_seal_memo']
+Gap = env['x_dm_seal_gap'].with_user(env.ref('base.user_root'))
+now = datetime.datetime.now()
+for dev in records:
+    reported = dev.x_number_reporting
+    if reported <= 0:
+        continue
+    last = Memo.search([('x_device_id', '=', dev.id), ('x_kind', 'in', SALE), ('x_status', '!=', 'conflict')],
+                          order='x_number desc', limit=1)
+    top = max(last.x_number if last else 0, dev.x_number_base)  # numbers up to the baseline went to data the server lost
+    if reported <= top:
+        continue
+    # numbers already in a gap are not counted twice; each detection gets its own gap (own time and source)
+    gap = Gap.search([('x_device_id', '=', dev.id), ('x_until', '>', top)], order='x_until desc', limit=1)
+    start = max(top, gap.x_until if gap else 0) + 1
+    if start <= reported:
+        Gap.create({
+            'x_name': "%s: #%s" % (dev.x_name, start) if start == reported else "%s: #%s to #%s" % (dev.x_name, start, reported),
+            'x_device_id': dev.id, 'x_config_id': dev.x_config_id.id, 'x_since': start, 'x_until': reported,
+            'x_amount': reported - start + 1, 'x_time_since': last.create_date if last else dev.create_date,
+            'x_time_until': now, 'x_source': 'edge', 'x_status': 'open',
+        })
+]]></field>
+    </record>
+
+    <!-- New record: duplicate and conflict check, comparison, gap bookkeeping -->
+    <record id="automation_seal_memo_fresh" model="base.automation">
+        <field name="name">DM POS: seal, process new record</field>
+        <field name="model_id" ref="model_x_dm_seal_memo"/>
+        <field name="trigger">on_create</field>
+    </record>
+    <record id="action_seal_memo_fresh" model="ir.actions.server">
+        <field name="name">DM POS: seal, process new record</field>
+        <field name="model_id" ref="model_x_dm_seal_memo"/>
+        <field name="usage">base_automation</field>
+        <field name="base_automation_id" ref="automation_seal_memo_fresh"/>
+        <field name="state">code</field>
+        <field name="code"><![CDATA[
+SALE = ['sell', 'refund', 'insertion']
+root = env.ref('base.user_root')
+Memo = env['x_dm_seal_memo']
+Gap = env['x_dm_seal_gap'].with_user(root)
+Device = env['x_dm_seal_device']
+compare = env.ref('dm_transaction_seal.action_seal_compare')
+tail = env.ref('dm_transaction_seal.action_seal_gap_endpoint')
+now = datetime.datetime.now()
+
+
+def name(dev, start, end):
+    return "%s: #%s" % (dev.x_name, start) if start == end else "%s: #%s to #%s" % (dev.x_name, start, end)
+
+
+def stamp(dev):
+    # Writing the device row makes two transactions on the same device's numbers serialize (the second is retried).
+    # The cache is dropped first: the ORM writes nothing when the value equals the one it holds.
+    dev.invalidate_recordset(['x_last_memo'])
+    dev.write({'x_last_memo': now})
+
+
+# Needs Review entries made before their record arrived get the link to it
+uuids = [rec.x_order_uuid for rec in records if rec.x_order_uuid and rec.x_kind in SALE]
+Check = env['x_dm_seal_check'].with_user(root)
+unlinked = {}
+for check in Check.search([('x_order_uuid', 'in', uuids), ('x_memo_id', '=', False)]) if uuids else []:
+    unlinked.setdefault(check.x_order_uuid, Check)
+    unlinked[check.x_order_uuid] |= check
+
+for rec in records:
+    dev = rec.x_device_id
+    # the result fields are the server's: whatever the POS sent in them is cleared first
+    if rec.x_kind not in SALE:
+        rec.write({'x_status': 'info', 'x_order_id': False, 'x_difference': False})
+        if rec.x_kind == 'resume' and rec.x_info:
+            try:
+                info = json.loads(rec.x_info)
+            except Exception:
+                info = {}
+            old_dev = Device.search([('x_lock', '=', info.get('lock_old') or '-'),
+                                        ('x_config_id', '=', rec.x_config_id.id)], limit=1)
+            journal = int(info.get('number_last') or 0)
+            if old_dev:
+                stamp(old_dev)
+            if old_dev and (journal > old_dev.x_number_reporting or old_dev.x_pending_sent > 0):
+                if old_dev.x_last_online and old_dev.x_last_online > dev.create_date:
+                    # it reported after this device appeared: still in use (another profile or tab), not replaced
+                    rec.write({'x_difference': "Not processed: old device %s was still online after this device appeared "
+                                               "(last %s UTC), so it is not treated as replaced." % (old_dev.x_name, old_dev.x_last_online)})
+                    continue
+                # the old device is gone: what its journal says it used, and what it reported and never sent, is missing
+                reported = old_dev.x_number_reporting
+                old_dev.write({'x_number_reporting': max(journal, reported), 'x_pending_sent': 0})
+                tail.with_context(active_model='x_dm_seal_device', active_ids=old_dev.ids, active_id=old_dev.id).run()
+                if journal > reported:
+                    gap = Gap.search([('x_device_id', '=', old_dev.id), ('x_status', '=', 'open'),
+                                        ('x_until', '=', journal)], limit=1)
+                    if gap:
+                        gap.write({'x_source': 'journal'})
+        continue
+    stamp(dev)
+    n = rec.x_number
+    same = Memo.search([('x_device_id', '=', dev.id), ('x_kind', 'in', SALE), ('x_number', '=', n),
+                           ('id', '!=', rec.id)])
+    copies = same.filtered(lambda other: other.x_hash == rec.x_hash and other.x_order_uuid == rec.x_order_uuid)
+    if copies.filtered(lambda other: other.id < rec.id):
+        # sent twice (lost reply, two copies of a file): the first one counts
+        rec.write({'x_status': 'double', 'x_data': False, 'x_order_id': False, 'x_difference': False})
+        continue
+    if same - copies:
+        rec.write({'x_status': 'conflict', 'x_order_id': False, 'x_difference': False})
+        continue
+    rec.write({'x_status': 'waiting', 'x_order_id': False, 'x_difference': False})
+    compare.with_context(active_model='x_dm_seal_memo', active_id=rec.id, active_ids=[rec.id]).run()
+    if rec.x_order_uuid in unlinked:
+        unlinked.pop(rec.x_order_uuid).write({'x_memo_id': rec.id})
+    # A number inside an open gap arrived late: the gap shrinks, splits or closes
+    gap = Gap.search([('x_device_id', '=', dev.id), ('x_status', '=', 'open'), ('x_since', '<=', n),
+                        ('x_until', '>=', n)], limit=1)
+    if gap:
+        if gap.x_since == n and gap.x_until == n:
+            gap.write({'x_status': 'populated', 'x_order_id': False, 'x_decided_by': env.user.id, 'x_decided_at': now})
+        elif gap.x_since == n:
+            gap.write({'x_since': n + 1, 'x_amount': gap.x_until - n, 'x_name': name(dev, n + 1, gap.x_until)})
+        elif gap.x_until == n:
+            gap.write({'x_until': n - 1, 'x_amount': n - gap.x_since, 'x_name': name(dev, gap.x_since, n - 1)})
+        else:
+            Gap.create({'x_name': name(dev, n + 1, gap.x_until), 'x_device_id': dev.id,
+                          'x_config_id': gap.x_config_id.id, 'x_since': n + 1, 'x_until': gap.x_until,
+                          'x_amount': gap.x_until - n, 'x_time_since': gap.x_time_since,
+                          'x_time_until': gap.x_time_until, 'x_source': gap.x_source, 'x_status': 'open'})
+            gap.write({'x_until': n - 1, 'x_amount': n - gap.x_since, 'x_name': name(dev, gap.x_since, n - 1)})
+        continue
+    # Numbers skipped before this one (the device starts at 1)
+    prev = Memo.search([('x_device_id', '=', dev.id), ('x_kind', 'in', SALE), ('x_number', '<', n),
+                           ('x_status', '!=', 'conflict'), ('id', '!=', rec.id)], order='x_number desc', limit=1)
+    start = max(prev.x_number if prev else 0, dev.x_number_base) + 1
+    if start <= n - 1:
+        known = Gap.search([('x_device_id', '=', dev.id), ('x_since', '<=', n - 1), ('x_until', '>=', start)],
+                             order='x_until desc', limit=1)
+        if known and known.x_until >= n - 1:
+            continue
+        if known and known.x_status == 'open':
+            known.write({'x_until': n - 1, 'x_amount': n - known.x_since, 'x_name': name(dev, known.x_since, n - 1)})
+            continue
+        if known:
+            start = known.x_until + 1
+        Gap.create({'x_name': name(dev, start, n - 1), 'x_device_id': dev.id, 'x_config_id': dev.x_config_id.id,
+                      'x_since': start, 'x_until': n - 1, 'x_amount': n - start,
+                      'x_time_since': prev.create_date if prev else dev.create_date, 'x_time_until': rec.create_date,
+                      'x_source': 'sequence', 'x_status': 'open'})
+]]></field>
+    </record>
+
+    <!-- An order gets paid: compare its record -->
+    <record id="automation_seal_order_paid" model="base.automation">
+        <field name="name">DM POS: seal, compare when the order is paid</field>
+        <field name="model_id" ref="point_of_sale.model_pos_order"/>
+        <field name="trigger">on_create_or_write</field>
+        <field name="trigger_field_ids" eval="[(6, 0, [ref('point_of_sale.field_pos_order__state')])]"/>
+        <field name="filter_pre_domain">[('state', 'not in', ['paid', 'done', 'invoiced'])]</field>
+        <field name="filter_domain">[('state', 'in', ['paid', 'done', 'invoiced'])]</field>
+    </record>
+    <record id="action_seal_order_paid" model="ir.actions.server">
+        <field name="name">DM POS: seal, compare when the order is paid</field>
+        <field name="model_id" ref="point_of_sale.model_pos_order"/>
+        <field name="usage">base_automation</field>
+        <field name="base_automation_id" ref="automation_seal_order_paid"/>
+        <field name="state">code</field>
+        <field name="code"><![CDATA[
+compare = env.ref('dm_transaction_seal.action_seal_compare')
+uuids = [order.uuid for order in records if order.uuid]
+if uuids:
+    waiting = env['x_dm_seal_memo'].search([('x_order_uuid', 'in', uuids), ('x_kind', 'in', ['sell', 'refund', 'insertion']),
+                                                  ('x_status', '=', 'waiting')])
+    if waiting:
+        compare.with_context(active_model='x_dm_seal_memo', active_ids=waiting.ids, active_id=waiting[0].id).run()
+]]></field>
+    </record>
+
+    <!-- Safety net: a record and its order saved at the same moment by two transactions cannot see each other, so
+         neither rule above links them. Runs as superuser because the helper writes the result fields. -->
+    <record id="cron_seal_waiting" model="ir.cron">
+        <field name="name">DM POS: seal, match waiting records</field>
+        <field name="model_id" ref="model_x_dm_seal_memo"/>
+        <field name="state">code</field>
+        <field name="user_id" ref="base.user_root"/>
+        <field name="interval_number">10</field>
+        <field name="interval_type">minutes</field>
+        <field name="code"><![CDATA[
+waiting = model.search([('x_status', '=', 'waiting'), ('x_kind', 'in', ['sell', 'refund', 'insertion']),
+                        ('x_order_uuid', '!=', False)], limit=5000)
+if waiting:
+    paid = set(env['pos.order'].search([('uuid', 'in', waiting.mapped('x_order_uuid')),
+                                        ('state', 'in', ['paid', 'done', 'invoiced'])]).mapped('uuid'))
+    ready = waiting.filtered(lambda rec: rec.x_order_uuid in paid)
+    if ready:
+        env.ref('dm_transaction_seal.action_seal_compare').with_context(
+            active_model='x_dm_seal_memo', active_ids=ready.ids, active_id=ready[0].id).run()
+]]></field>
+    </record>
+
+    <!-- Heartbeat: the POS writes x_heartbeat_pc every minute while online -->
+    <record id="automation_seal_heartbeat" model="base.automation">
+        <field name="name">DM POS: seal, device heartbeat</field>
+        <field name="model_id" ref="model_x_dm_seal_device"/>
+        <field name="trigger">on_create_or_write</field>
+        <field name="trigger_field_ids" eval="[(6, 0, [ref('field_x_dm_seal_device__x_heartbeat_pc')])]"/>
+    </record>
+    <record id="action_seal_heartbeat" model="ir.actions.server">
+        <field name="name">DM POS: seal, device heartbeat</field>
+        <field name="model_id" ref="model_x_dm_seal_device"/>
+        <field name="usage">base_automation</field>
+        <field name="base_automation_id" ref="automation_seal_heartbeat"/>
+        <field name="state">code</field>
+        <field name="code"><![CDATA[
+# Stamps the server time; with nothing left to send, numbers the device used that never arrived are missing.
+# x_last_memo: see stamp() in the new-record rule (one transaction per device at a time).
+tail = env.ref('dm_transaction_seal.action_seal_gap_endpoint')
+now = datetime.datetime.now()
+for dev in records:
+    dev.invalidate_recordset(['x_last_memo'])
+    dev.write({'x_last_online': now, 'x_last_memo': now})
+    if dev.x_pending_sent == 0 and dev.x_number_reporting > 0:
+        tail.with_context(active_model='x_dm_seal_device', active_ids=dev.ids, active_id=dev.id).run()
+]]></field>
+    </record>
+
+    <!-- The baseline is set by the POS when the device registers again; a later, higher one would hide missing numbers -->
+    <record id="automation_seal_number_base" model="base.automation">
+        <field name="name">DM POS: seal, device baseline number</field>
+        <field name="model_id" ref="model_x_dm_seal_device"/>
+        <field name="trigger">on_create_or_write</field>
+        <field name="trigger_field_ids" eval="[(6, 0, [ref('field_x_dm_seal_device__x_number_base')])]"/>
+    </record>
+    <record id="action_seal_number_base" model="ir.actions.server">
+        <field name="name">DM POS: seal, device baseline number</field>
+        <field name="model_id" ref="model_x_dm_seal_device"/>
+        <field name="usage">base_automation</field>
+        <field name="base_automation_id" ref="automation_seal_number_base"/>
+        <field name="state">code</field>
+        <field name="code"><![CDATA[
+# Users whose language is Indonesian get the Indonesian text.
+indonesian = (env.context.get('lang') or '').startswith('id')
+if env.context.get('old_values') is not None and not env.user.has_group('base.group_system'):
+    raise UserError(("Nomor dasar perangkat hanya diisi saat perangkat didaftarkan." if indonesian else "The baseline number of a device is set only when the device is registered."))
+for dev in records:
+    if dev.x_number_base < 0:
+        raise UserError(("Nomor dasar perangkat tidak boleh negatif." if indonesian else "The baseline number of a device cannot be negative."))
+]]></field>
+    </record>
+
+    <!-- The company of a device follows its POS (the record rules of data/security.xml rely on it) -->
+    <record id="automation_seal_device_company" model="base.automation">
+        <field name="name">DM POS: seal, device company</field>
+        <field name="model_id" ref="model_x_dm_seal_device"/>
+        <field name="trigger">on_create_or_write</field>
+        <field name="trigger_field_ids" eval="[(6, 0, [ref('field_x_dm_seal_device__x_company_id')])]"/>
+    </record>
+    <record id="action_seal_device_company" model="ir.actions.server">
+        <field name="name">DM POS: seal, device company</field>
+        <field name="model_id" ref="model_x_dm_seal_device"/>
+        <field name="usage">base_automation</field>
+        <field name="base_automation_id" ref="automation_seal_device_company"/>
+        <field name="state">code</field>
+        <field name="code"><![CDATA[
+# Users whose language is Indonesian get the Indonesian text.
+indonesian = (env.context.get('lang') or '').startswith('id')
+for dev in records:
+    if dev.x_company_id != dev.x_config_id.company_id:
+        raise UserError(("Perusahaan perangkat mengikuti POS-nya dan tidak bisa diubah." if indonesian else "The company of a device follows its POS and cannot be changed."))
+]]></field>
+    </record>
+
+    <!-- Guard: a gap is "populated" only when its numbers arrived or a paid inserted order made for it fills it;
+         "explained" needs a note; every status change is stamped with who and when -->
+    <record id="automation_seal_gap_status" model="base.automation">
+        <field name="name">DM POS: seal, gap status</field>
+        <field name="model_id" ref="model_x_dm_seal_gap"/>
+        <field name="trigger">on_create_or_write</field>
+        <field name="trigger_field_ids" eval="[(6, 0, [ref('field_x_dm_seal_gap__x_status'), ref('field_x_dm_seal_gap__x_order_id')])]"/>
+    </record>
+    <record id="action_seal_gap_status" model="ir.actions.server">
+        <field name="name">DM POS: seal, gap status</field>
+        <field name="model_id" ref="model_x_dm_seal_gap"/>
+        <field name="usage">base_automation</field>
+        <field name="base_automation_id" ref="automation_seal_gap_status"/>
+        <field name="state">code</field>
+        <field name="code"><![CDATA[
+# Users whose language is Indonesian get the Indonesian text.
+indonesian = (env.context.get('lang') or '').startswith('id')
+root = env.ref('base.user_root')
+old_values = env.context.get('old_values') or {}
+now = datetime.datetime.now()
+for gap in records:
+    old = old_values.get(gap.id) or {}
+    if gap.x_status == 'populated':
+        order = gap.x_order_id
+        if order:
+            # Insert Order links the order to the gap it fills (only an Administrator can set that link)
+            if not (order.x_dm_insertion and order.x_dm_insert_gap_id == gap and order.state in ('paid', 'done', 'invoiced')
+                    and (order.config_id == gap.x_config_id or not gap.x_config_id)):
+                raise UserError(("Celah %s hanya bisa diisi dengan pesanan sisipan yang sudah dibayar dan dibuat untuk celah ini (Sisipkan Pesanan di POS)." if indonesian else "Gap %s can only be filled with a paid inserted order made for this gap (Insert Order in the POS).") % gap.x_name)
+        else:
+            numbers = env['x_dm_seal_memo'].search([
+                ('x_device_id', '=', gap.x_device_id.id), ('x_kind', 'in', ['sell', 'refund', 'insertion']),
+                ('x_number', '>=', gap.x_since), ('x_number', '<=', gap.x_until), ('x_status', 'not in', ['conflict', 'double'])]).mapped('x_number')
+            if gap.x_since > gap.x_until or len(set(numbers)) < gap.x_until - gap.x_since + 1:
+                raise UserError(("Celah %s belum terisi: catatannya belum sampai. Jelaskan celah ini, atau isi dengan Sisipkan Pesanan." if indonesian else "Gap %s is not filled yet: its records have not arrived. Explain this gap, or fill it with Insert Order.") % gap.x_name)
+    elif gap.x_status == 'explained' and old.get('x_status', 'explained') != 'explained' and not (gap.x_memo or '').strip():
+        raise UserError(("Tulis penjelasan celah %s dulu." if indonesian else "Write the explanation of gap %s first.") % gap.x_name)
+    # the server's own changes (as base.user_root) stamp the user they act for themselves
+    if 'x_status' in old and old['x_status'] != gap.x_status and env.uid != root.id:
+        gap.with_user(root).write({'x_decided_by': env.user.id, 'x_decided_at': now})
+]]></field>
+    </record>
+
+    <!-- Guard: only Role = Administrator creates an order from Needs Review or changes a decided entry -->
+    <record id="automation_seal_check_status" model="base.automation">
+        <field name="name">DM POS: seal, Needs Review status</field>
+        <field name="model_id" ref="model_x_dm_seal_check"/>
+        <field name="trigger">on_create_or_write</field>
+        <field name="trigger_field_ids" eval="[(6, 0, [ref('field_x_dm_seal_check__x_status'), ref('field_x_dm_seal_check__x_order_id')])]"/>
+    </record>
+    <record id="action_seal_check_status" model="ir.actions.server">
+        <field name="name">DM POS: seal, Needs Review status</field>
+        <field name="model_id" ref="model_x_dm_seal_check"/>
+        <field name="usage">base_automation</field>
+        <field name="base_automation_id" ref="automation_seal_check_status"/>
+        <field name="state">code</field>
+        <field name="code"><![CDATA[
+# Users whose language is Indonesian get the Indonesian text.
+indonesian = (env.context.get('lang') or '').startswith('id')
+if not env.su:
+    # run by hand through the API (the rule runs it as superuser): its first branch would reset a decided entry
+    raise UserError(("Aturan ini hanya dijalankan oleh server." if indonesian else "This rule is run only by the server."))
+root = env.ref('base.user_root')
+internal = env.uid == root.id  # the buttons, which check the user and stamp the decision themselves
+old_values = env.context.get('old_values')
+admin = internal or env.user.has_group('base.group_system')
+now = datetime.datetime.now()
+saved = {}  # order uuid -> its newest record (the version saved at payment); the POS's link is not used
+if old_values is None:
+    uuids = [rec.x_order_uuid for rec in records if rec.x_order_uuid]
+    for record in env['x_dm_seal_memo'].search([('x_order_uuid', 'in', uuids), ('x_kind', 'in', ['sell', 'refund', 'insertion']),
+                                                      ('x_status', 'not in', ['double', 'conflict'])], order='id desc') if uuids else []:
+        saved.setdefault(record.x_order_uuid, record.id)
+for rec in records:
+    if old_values is None:  # created by the POS: always starts as "to review" (new), decided by nobody
+        rec.with_user(root).write({'x_status': 'new', 'x_order_id': False, 'x_decided_by': False, 'x_decided_at': False,
+                                   'x_memo_id': saved.get(rec.x_order_uuid, False)})
+        continue
+    old = old_values.get(rec.id) or {}
+    before = old.get('x_status', rec.x_status)
+    if before not in (False, 'new') and rec.x_status != before and not admin:
+        raise UserError(("Entri ini sudah diputuskan; hanya Administrator yang bisa mengubahnya." if indonesian else "This entry has already been decided; only an Administrator can change it."))
+    if (rec.x_status in ('original', 'file', 'found') or rec.x_order_id) and not admin:
+        raise UserError(("Hanya user dengan Peran Administrator yang bisa membuat order dari entri Perlu Dicek." if indonesian else "Only users with the Administrator Role can create an order from a Needs Review entry."))
+    if rec.x_status != before and not internal:
+        rec.with_user(root).write({'x_decided_by': env.user.id, 'x_decided_at': now})
+]]></field>
+    </record>
+
+    <!-- What a Point of Sale / Administrator (without Role = Administrator) may change by hand, by form or API: on a gap
+         only its status (Open / Explained) and the explanation, on a Needs Review entry only the rejection. No trigger
+         fields: runs on every change. The company is recomputed by Odoo when the POS changes company, which is allowed. -->
+    <record id="automation_seal_gap_change" model="base.automation">
+        <field name="name">DM POS: seal, gap change by Point of Sale / Administrator</field>
+        <field name="model_id" ref="model_x_dm_seal_gap"/>
+        <field name="trigger">on_create_or_write</field>
+    </record>
+    <record id="action_seal_gap_change" model="ir.actions.server">
+        <field name="name">DM POS: seal, gap change by Point of Sale / Administrator</field>
+        <field name="model_id" ref="model_x_dm_seal_gap"/>
+        <field name="usage">base_automation</field>
+        <field name="base_automation_id" ref="automation_seal_gap_change"/>
+        <field name="state">code</field>
+        <field name="code"><![CDATA[
+# Users whose language is Indonesian get the Indonesian text.
+indonesian = (env.context.get('lang') or '').startswith('id')
+old_values = env.context.get('old_values')
+if old_values is not None and env.uid != env.ref('base.user_root').id and not env.user.has_group('base.group_system'):
+    for gap in records:
+        old = old_values.get(gap.id) or {}
+        written = set(old) - {'x_status', 'x_memo'}
+        if gap.x_company_id == gap.x_config_id.company_id:
+            written.discard('x_company_id')
+        if written:
+            raise UserError(("Celah %s hanya bisa dijelaskan: tulis penjelasan lalu pilih Dijelaskan (atau Terbuka). Bagian lain diisi server." if indonesian else "Gap %s can only be explained: write the explanation, then choose Explained (or Open). The other fields are filled in by the server.") % gap.x_name)
+        if 'x_status' in old and old['x_status'] != gap.x_status:
+            if old['x_status'] == 'populated':
+                raise UserError(("Celah %s sudah terisi; statusnya tidak bisa diubah lagi." if indonesian else "Gap %s is already filled; its status cannot be changed any more.") % gap.x_name)
+            if gap.x_status not in ('open', 'explained'):
+                raise UserError(("Status celah hanya bisa diubah ke Terbuka atau Dijelaskan. Terisi diisi server saat nomornya sampai, atau oleh Sisipkan Pesanan." if indonesian else "A gap's status can only be changed to Open or Explained. Filled is set by the server when its numbers arrive, or by Insert Order."))
+        if gap.x_status == 'explained' and not (gap.x_memo or '').strip():
+            raise UserError(("Tulis penjelasan celah %s dulu." if indonesian else "Write the explanation of gap %s first.") % gap.x_name)
+]]></field>
+    </record>
+    <record id="automation_seal_check_change" model="base.automation">
+        <field name="name">DM POS: seal, Needs Review change by Point of Sale / Administrator</field>
+        <field name="model_id" ref="model_x_dm_seal_check"/>
+        <field name="trigger">on_create_or_write</field>
+    </record>
+    <record id="action_seal_check_change" model="ir.actions.server">
+        <field name="name">DM POS: seal, Needs Review change by Point of Sale / Administrator</field>
+        <field name="model_id" ref="model_x_dm_seal_check"/>
+        <field name="usage">base_automation</field>
+        <field name="base_automation_id" ref="automation_seal_check_change"/>
+        <field name="state">code</field>
+        <field name="code"><![CDATA[
+# Users whose language is Indonesian get the Indonesian text.
+indonesian = (env.context.get('lang') or '').startswith('id')
+old_values = env.context.get('old_values')
+if old_values is not None and env.uid != env.ref('base.user_root').id and not env.user.has_group('base.group_system'):
+    for rec in records:
+        old = old_values.get(rec.id) or {}
+        written = set(old)
+        if rec.x_company_id == rec.x_config_id.company_id:
+            written.discard('x_company_id')
+        if written - {'x_status'} or ('x_status' in old and rec.x_status != 'reject'):
+            raise UserError(("Entri Perlu Dicek hanya bisa ditolak (tombol Tolak); order dibuat oleh user dengan Peran Administrator." if indonesian else "A Needs Review entry can only be rejected (Reject button); orders are created by users with the Administrator Role."))
+]]></field>
+    </record>
+
+    <!-- Helper of the buttons: the order made from its POS data, or its draft still open on the server completed and
+         paid with it (core sync_from_ui does both). Only what makes this one order passes: no ids of existing records,
+         only new lines and payments (core updates a line or payment of this same draft by its uuid, and deletes one it
+         removed), and links only between the records the data itself makes. Context: dm_seal_data (JSON text),
+         dm_seal_uuid (the order's uuid), dm_seal_insertion (keep the insertion fields: the record of an Administrator's
+         inserted order; the guard in data/insertion.xml then stamps the presser). Fails unless the order ends up paid. -->
+    <record id="action_seal_order_from_data" model="ir.actions.server">
+        <field name="name">DM POS: seal, order from POS data</field>
+        <field name="model_id" ref="model_x_dm_seal_check"/>
+        <field name="group_ids" eval="[(6, 0, [ref('base.group_system')])]"/>
+        <field name="state">code</field>
+        <field name="code"><![CDATA[
+# Users whose language is Indonesian get the Indonesian text.
+indonesian = (env.context.get('lang') or '').startswith('id')
+Order = env['pos.order'].sudo()
+uuid = env.context.get('dm_seal_uuid')
+draft = Order.search([('uuid', '=', uuid), ('state', '=', 'draft')], limit=1) if uuid else Order
+made = {}  # model -> uuids of the records this data makes (the order, its lines and payments, their children)
+
+
+def is_id(value):
+    return isinstance(value, int) and not isinstance(value, bool)
+
+
+def link_ids(value):
+    # many2many: links to existing records (taxes, attributes) only, never commands that change or delete them
+    ids = []
+    for item in value or []:
+        if is_id(item):
+            ids.append(item)
+        elif isinstance(item, (list, tuple)) and len(item) >= 2 and item[0] == 4 and is_id(item[1]):
+            ids.append(item[1])
+        elif isinstance(item, (list, tuple)) and len(item) == 3 and item[0] == 6 and isinstance(item[2], (list, tuple)):
+            ids.extend([i for i in item[2] if is_id(i)])
+    return [[6, 0, ids]]
+
+
+# The children the POS makes, per level: the order's lines and payments, then their lots and custom attribute values
+CHILDREN = [('pos.order.line', 'pos.payment'), ('pos.pack.operation.lot', 'product.attribute.custom.value'), ()]
+
+
+def clean(vals, model, parent_field, level):
+    # A line or payment updated by the POS ([1, id, vals] with its uuid, in the full copy sealed at payment) becomes a
+    # create that keeps its uuid: core turns it back into an update only for a line or payment of this same order.
+    out = {}
+    for key, value in vals.items():
+        if key in ('id', parent_field):
+            continue
+        field = model._fields.get(key)
+        if field and field.type == 'one2many':
+            if field.comodel_name not in CHILDREN[level]:
+                continue
+            child = env[field.comodel_name]
+            out[key] = [[0, 0, clean(cmd[2], child, field.inverse_name, level + 1)] for cmd in value or []
+                        if isinstance(cmd, (list, tuple)) and len(cmd) == 3 and isinstance(cmd[2], dict)
+                        and (cmd[0] == 0 or (cmd[0] == 1 and level == 0 and cmd[2].get('uuid')))]
+            for cmd in out[key]:
+                if cmd[2].get('uuid'):
+                    made.setdefault(child._name, set()).add(cmd[2]['uuid'])
+            if level == 0 and draft:
+                # a line or payment removed from the draft on the server before payment: only its own records
+                own = set(draft[key].ids)
+                out[key] += [[cmd[0], cmd[1], 0] for cmd in value or [] if isinstance(cmd, (list, tuple)) and len(cmd) >= 2
+                             and cmd[0] in (2, 3) and is_id(cmd[1]) and cmd[1] in own]
+        elif field and field.type == 'many2many':
+            out[key] = link_ids(value)
+        else:
+            out[key] = value
+    return out
+
+
+try:
+    data = json.loads(env.context.get('dm_seal_data') or '')
+except Exception:
+    data = None
+if not isinstance(data, dict) or not uuid or data.get('uuid') != uuid:
+    raise UserError(("Data order tidak valid atau bukan untuk order ini." if indonesian else "The order data is invalid or not for this order."))
+if not env.context.get('dm_seal_insertion'):
+    # the data came from a POS: it never decides that an order is an Administrator's insertion, nor its chosen date
+    if data.get('x_dm_insertion'):
+        data.pop('date_order', None)
+    data = {key: value for key, value in data.items() if not key.startswith('x_dm_insert')}
+vals = clean(data, Order, False, 0)
+made.setdefault('pos.order', set()).add(uuid)
+links = {}
+mapping = data.get('relations_uuid_mapping')
+for model_name, owners in (mapping.items() if isinstance(mapping, dict) else []):
+    if model_name not in made or not isinstance(owners, dict):
+        continue
+    for owner, fields_map in owners.items():
+        if owner not in made[model_name] or not isinstance(fields_map, dict):
+            continue
+        for fname, targets in fields_map.items():
+            field = env[model_name]._fields.get(fname)
+            wanted = targets if isinstance(targets, list) else [targets]
+            if field and field.type in ('many2one', 'one2many', 'many2many') and all(
+                    target in made.get(field.comodel_name, ()) for target in wanted):
+                links.setdefault(model_name, {}).setdefault(owner, {})[fname] = targets
+vals.pop('relations_uuid_mapping', None)
+if links:
+    vals['relations_uuid_mapping'] = links
+Order.sync_from_ui([vals])
+order = Order.search([('uuid', '=', uuid)], limit=1)
+if order.state not in ('paid', 'done', 'invoiced'):
+    raise UserError(("Order %s tidak lunas dari data ini (status di server: %s); tidak ada yang dibuat." if indonesian else "Order %s is not fully paid from this data (status on the server: %s); nothing was created.")
+                    % (order.pos_reference or uuid, order.state or '-'))
+]]></field>
+    </record>
+
+    <!-- Buttons. sudo() because an Administrator may lack Point of Sale rights (the creator stays the real user).
+         Odoo puts the order in the session open now; with none it refuses ("No open session available").
+         Only a paid order counts as already on the server: a draft is completed, a cancelled one cannot be used
+         again. Another open entry for the same order (two POS pages reported the same file) is closed with it. -->
+    <record id="action_seal_check_original" model="ir.actions.server">
+        <field name="name">Create Order from Original Version</field>
+        <field name="model_id" ref="model_x_dm_seal_check"/>
+        <field name="group_ids" eval="[(6, 0, [ref('base.group_system')])]"/>
+        <field name="state">code</field>
+        <field name="code"><![CDATA[
+# Users whose language is Indonesian get the Indonesian text.
+indonesian = (env.context.get('lang') or '').startswith('id')
+Order = env['pos.order'].sudo()
+Check = env['x_dm_seal_check'].with_user(env.ref('base.user_root'))
+make = env.ref('dm_transaction_seal.action_seal_order_from_data')
+now = datetime.datetime.now()
+for rec in records:
+    if rec.x_status != 'new':
+        continue
+    order = Order.search([('uuid', '=', rec.x_order_uuid)], limit=1) if rec.x_order_uuid else Order
+    if order.state == 'cancel':
+        raise UserError(("Order %s sudah dibatalkan di server dan tidak bisa dibuat lagi. Tolak entri ini; bila penjualannya benar, masukkan lagi di POS." if indonesian else "Order %s was cancelled on the server and cannot be created again. Reject this entry; if the sale is genuine, enter it again in the POS.") % (order.pos_reference or rec.x_ticket))
+    status = 'found'
+    if order.state not in ('paid', 'done', 'invoiced'):
+        saved = rec.x_memo_id.sudo().x_data if rec.x_memo_id else False
+        if not saved:
+            raise UserError(("Versi asli (catatan saat bayar) tidak tersedia untuk %s. Pakai versi file, atau tolak." if indonesian else "The original version (record at payment) is not available for %s. Use the file version, or reject.") % (rec.x_name or rec.x_ticket))
+        make.with_context(dm_seal_data=saved, dm_seal_uuid=rec.x_order_uuid).run()
+        order = Order.search([('uuid', '=', rec.x_order_uuid)], limit=1)
+        status = 'original'
+    decided = {'x_status': status, 'x_order_id': order.id, 'x_decided_by': env.user.id, 'x_decided_at': now}
+    Check.browse(rec.id).write(decided)
+    if rec.x_order_uuid:
+        Check.search([('x_order_uuid', '=', rec.x_order_uuid), ('x_status', '=', 'new')]).write(dict(decided, x_status='found'))
+]]></field>
+    </record>
+    <record id="action_seal_check_file" model="ir.actions.server">
+        <field name="name">Create Order from File Version</field>
+        <field name="model_id" ref="model_x_dm_seal_check"/>
+        <field name="group_ids" eval="[(6, 0, [ref('base.group_system')])]"/>
+        <field name="state">code</field>
+        <field name="code"><![CDATA[
+# Users whose language is Indonesian get the Indonesian text.
+indonesian = (env.context.get('lang') or '').startswith('id')
+Order = env['pos.order'].sudo()
+Check = env['x_dm_seal_check'].with_user(env.ref('base.user_root'))
+make = env.ref('dm_transaction_seal.action_seal_order_from_data')
+now = datetime.datetime.now()
+for rec in records:
+    if rec.x_status != 'new':
+        continue
+    order = Order.search([('uuid', '=', rec.x_order_uuid)], limit=1) if rec.x_order_uuid else Order
+    if order.state == 'cancel':
+        raise UserError(("Order %s sudah dibatalkan di server dan tidak bisa dibuat lagi. Tolak entri ini; bila penjualannya benar, masukkan lagi di POS." if indonesian else "Order %s was cancelled on the server and cannot be created again. Reject this entry; if the sale is genuine, enter it again in the POS.") % (order.pos_reference or rec.x_ticket))
+    status = 'found'
+    if order.state not in ('paid', 'done', 'invoiced'):
+        if not rec.x_data_file:
+            raise UserError(("Data file tidak tersedia untuk %s." if indonesian else "File data is not available for %s.") % (rec.x_name or rec.x_ticket))
+        make.with_context(dm_seal_data=rec.x_data_file, dm_seal_uuid=rec.x_order_uuid).run()
+        order = Order.search([('uuid', '=', rec.x_order_uuid)], limit=1)
+        status = 'file'
+    decided = {'x_status': status, 'x_order_id': order.id, 'x_decided_by': env.user.id, 'x_decided_at': now}
+    Check.browse(rec.id).write(decided)
+    if rec.x_order_uuid:
+        Check.search([('x_order_uuid', '=', rec.x_order_uuid), ('x_status', '=', 'new')]).write(dict(decided, x_status='found'))
+]]></field>
+    </record>
+    <record id="action_seal_check_reject" model="ir.actions.server">
+        <field name="name">Reject</field>
+        <field name="model_id" ref="model_x_dm_seal_check"/>
+        <field name="group_ids" eval="[(6, 0, [ref('base.group_system'), ref('point_of_sale.group_pos_manager')])]"/>
+        <field name="state">code</field>
+        <field name="code"><![CDATA[
+Check = env['x_dm_seal_check'].with_user(env.ref('base.user_root'))
+now = datetime.datetime.now()
+for rec in records.filtered(lambda r: r.x_status == 'new'):
+    # with another open entry for the same order (two POS pages reported the same file)
+    same = Check.search([('x_order_uuid', '=', rec.x_order_uuid), ('x_status', '=', 'new')]) if rec.x_order_uuid else Check
+    (Check.browse(rec.id) | same).write({'x_status': 'reject', 'x_decided_by': env.user.id, 'x_decided_at': now})
+]]></field>
+    </record>
+    <!-- A record whose order never reached the server (deleted before upload): create it from the record, or complete
+         its draft. The record of an inserted order keeps the insertion fields (the presser is an Administrator). -->
+    <record id="action_seal_memo_create_order" model="ir.actions.server">
+        <field name="name">Create Order from This Record</field>
+        <field name="model_id" ref="model_x_dm_seal_memo"/>
+        <field name="group_ids" eval="[(6, 0, [ref('base.group_system')])]"/>
+        <field name="state">code</field>
+        <field name="code"><![CDATA[
+# Users whose language is Indonesian get the Indonesian text.
+indonesian = (env.context.get('lang') or '').startswith('id')
+Order = env['pos.order'].sudo()
+make = env.ref('dm_transaction_seal.action_seal_order_from_data')
+for rec in records:
+    if rec.x_kind not in ('sell', 'refund', 'insertion') or rec.x_status != 'waiting':
+        continue
+    order = Order.search([('uuid', '=', rec.x_order_uuid)], limit=1) if rec.x_order_uuid else Order
+    if order.state in ('paid', 'done', 'invoiced'):
+        continue  # arrived meanwhile: compared when it got paid
+    if order.state == 'cancel':
+        raise UserError(("Order %s sudah dibatalkan di server dan tidak bisa dibuat lagi; bila penjualannya benar, masukkan lagi di POS." if indonesian else "Order %s was cancelled on the server and cannot be created again; if the sale is genuine, enter it again in the POS.") % (order.pos_reference or rec.x_name))
+    if not rec.x_data:
+        raise UserError(("Data order lengkap tidak tersedia untuk %s." if indonesian else "Full order data is not available for %s.") % rec.x_name)
+    make.with_context(dm_seal_data=rec.x_data, dm_seal_uuid=rec.x_order_uuid,
+                      dm_seal_insertion=rec.x_kind == 'insertion').run()
+]]></field>
+    </record>
+</odoo>

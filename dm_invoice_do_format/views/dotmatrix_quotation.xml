@@ -1,0 +1,150 @@
+<odoo>
+<!-- Dot-matrix quotation / Sales Order, markup as in views/dotmatrix_invoice.xml; paper and margins match the
+     invoice and delivery slip: change them together. Without prices (using_price False): no price columns or totals,
+     units in full (DUS-2); with prices the -number suffix is dropped (DUS) to fit the 5-character UoM column. -->
+    <record id="dm_report_quotation" model="ir.actions.report">
+        <field name="name">Dot Matrix Quotation</field>
+        <field name="model">sale.order</field>
+        <field name="report_type">qweb-text</field>
+        <field name="report_name">dm_invoice_do_format.dm_quotation</field>
+        <field name="report_file">dm_invoice_do_format.dm_quotation</field>
+    </record>
+    <!-- Gear-menu previews without prices; two reports so Sales Orders and quotations each get their own menu name.
+         action.js shows them on screen instead of downloading text. -->
+    <record id="dm_report_quotation_without_price" model="ir.actions.report">
+        <field name="name">Preview SO without Prices</field>
+        <field name="model">sale.order</field>
+        <field name="report_type">qweb-text</field>
+        <field name="report_name">dm_invoice_do_format.dm_quotation_without_price</field>
+        <field name="report_file">dm_invoice_do_format.dm_quotation_without_price</field>
+        <field name="binding_model_id" ref="sale.model_sale_order"/>
+        <field name="binding_type">report</field>
+        <field name="binding_view_types">form</field>
+        <field name="domain" eval="[('state', '=', 'sale')]"/>
+    </record>
+    <record id="dm_report_offer_without_price" model="ir.actions.report">
+        <field name="name">Preview Quotation without Prices</field>
+        <field name="model">sale.order</field>
+        <field name="report_type">qweb-text</field>
+        <field name="report_name">dm_invoice_do_format.dm_offer_without_price</field>
+        <field name="report_file">dm_invoice_do_format.dm_offer_without_price</field>
+        <field name="binding_model_id" ref="sale.model_sale_order"/>
+        <field name="binding_type">report</field>
+        <field name="binding_view_types">form</field>
+        <field name="domain" eval="[('state', 'in', ('draft', 'sent'))]"/>
+    </record>
+
+    <template id="dm_quotation">
+        <t t-set="using_price" t-value="True"/>
+        <t t-call="dm_invoice_do_format.dm_quotation_document"/>
+    </template>
+
+    <template id="dm_quotation_without_price">
+        <t t-set="using_price" t-value="False"/>
+        <t t-call="dm_invoice_do_format.dm_quotation_document"/>
+    </template>
+
+    <template id="dm_offer_without_price">
+        <t t-call="dm_invoice_do_format.dm_quotation_without_price"/>
+    </template>
+
+    <template id="dm_quotation_document">
+        <t t-foreach="docs" t-as="o">
+            <t t-set="c" t-value="o.company_id"/>
+            <t t-set="p" t-value="o.partner_id"/>
+            <!-- Warehouse letterhead text (data/letterhead_warehouse.xml), max. 3 lines; empty: company letterhead -->
+            <t t-set="g" t-value="o.sudo().warehouse_id"/>
+            <t t-set="j" t-value="'so'"/>
+            <t t-set="letterhead_line" t-value="[x.strip() for x in ((g and j and g['x_dm_letterhead_%s' % j]) or '').splitlines() if x.strip()][:3]"/>
+            <!-- Bold settings of the warehouse (data/bold_warehouse.xml), as in the PDF (dm_layout); no warehouse: first line bold -->
+            <t t-set="letterhead_bold_first" t-value="g.sudo()['x_dm_letterhead_%s_bold_first' % j] if (g and j) else True"/>
+            <t t-set="letterhead_bold_other" t-value="bool(g and j and g.sudo()['x_dm_letterhead_%s_bold_other' % j])"/>
+            <t t-set="quotation" t-value="o.state in ('draft', 'sent')"/>
+            <!-- product lines only (no sections, notes or down payments) -->
+            <t t-set="lines" t-value="o.order_line.filtered(lambda l: not l.display_type and not l.is_downpayment).sorted(lambda l: (l.sequence, l.id))"/>
+            <document t-att-number="o.name" cpi="12" lpi="6" height="5.5" width="8.0"
+                     margin-top="0" margin-bottom="3" margin-left-mm="0" quality="draft" decimal="2">
+                <letterhead>
+                    <block right="40" left-widen="1">
+                        <t t-call="dm_invoice_do_format.dm_logo"/>
+                        <t t-if="letterhead_line">
+                            <left t-att-bold="'1' if letterhead_bold_first else None" t-out="letterhead_line[0]"/>
+                            <left t-foreach="letterhead_line[1:]" t-as="line" t-att-bold="'1' if letterhead_bold_other else None" t-out="line"/>
+                        </t>
+                        <t t-else="">
+                            <left t-att-bold="'1' if letterhead_bold_first else None" t-out="c.name"/>
+                            <left t-if="c.street" t-att-bold="'1' if letterhead_bold_other else None" t-out="', '.join([x for x in [c.street, c.phone and ('Telp: ' + c.phone)] if x])"/>
+                            <t t-elif="not c.is_company_details_empty">
+                                <left format="html" max-line="1" t-att-drop="c.name" t-att-bold="'1' if letterhead_bold_other else None" t-out="str(c.company_details)"/>
+                                <left t-att-bold="'1' if letterhead_bold_other else None" t-out="c.phone and ('Telp: ' + c.phone) or ''"/>
+                            </t>
+                            <left t-else="" t-att-bold="'1' if letterhead_bold_other else None" t-out="c.phone and ('Telp: ' + c.phone) or ''"/>
+                        </t>
+                        <left label="Client" bold="1" t-out="p.name"/>
+                        <left label="" t-out="(p.street or '').strip() or ', '.join([x for x in [p.city, p.state_id.name, p.country_id.name] if x])"/>
+                        <left label="Tax ID" t-out="p.vat or ''"/>
+                        <right bold="1" align="right" t-out="('QUOTATION' if quotation else 'SALES ORDER') + ' No. ' + (o.name or '')"/>
+                        <!-- date_order is stored in UTC; context_timestamp converts it to the user's time zone -->
+                        <right label="Date" t-out="o.date_order and context_timestamp(o.date_order).strftime('%d/%m/%Y') or ''"/>
+                        <right label="Valid Until" t-if="quotation" t-out="o.validity_date and o.validity_date.strftime('%d/%m/%Y') or ''"/>
+                        <right label="Terms" t-out="o.payment_term_id.name or ''"/>
+                        <!-- sudo: the employee may belong to a company the user cannot access; only the name is read -->
+                        <right label="Sales" t-out="o.x_sales_employee_id.sudo().name or o.user_id.name or ''"/>
+                        <right label="Reference" t-out="o.client_order_ref or ''"/>
+                    </block>
+                </letterhead>
+                <!-- discount column as in the invoice (views/dotmatrix_invoice.xml) -->
+                <t t-set="column_discount" t-value="o.x_dm_column_discount if using_price else ''"/>
+                <table space-line="1">
+                    <column title="No" width="auto" align="right"/>
+                    <column title="Code" width="14" flex="1"/>
+                    <column title="Description" width="rest"/>
+                    <column title="Qty" width="auto" align="right" format="qty"/>
+                    <column t-if="using_price" title="UoM" width="5"/>
+                    <column t-else="" title="UoM" width="auto"/>
+                    <t t-if="using_price">
+                        <column title="Price" width="auto" align="right" format="money"/>
+                        <column t-if="column_discount == 'percent'" title="Disc%" width="auto" align="right"/>
+                        <column t-elif="column_discount == 'rp'" title="Disc Rp" width="auto" align="right" format="money"/>
+                        <column title="Amount" width="auto" align="right" format="money" space-left="3"/>
+                    </t>
+                    <t t-foreach="lines" t-as="l">
+                        <t t-set="code" t-value="l.product_id.default_code or ''"/>
+                        <line>
+                            <cell t-out="l_index + 1"/>
+                            <cell t-out="code"/>
+                            <!-- the label is usually "[code] name"; the code has its own column -->
+                            <cell t-out="(l.name or l.product_id.name or '').replace('[%s] ' % code, '', 1) if code else (l.name or l.product_id.name or '')"/>
+                            <cell t-out="l.product_uom_qty"/>
+                            <cell t-if="using_price" t-out="(l.product_uom_id.name or '').rsplit('-', 1)[0] if '-' in (l.product_uom_id.name or '') and (l.product_uom_id.name or '').rsplit('-', 1)[1].isdigit() else (l.product_uom_id.name or '')"/>
+                            <cell t-else="" t-out="l.product_uom_id.name or ''"/>
+                            <t t-if="using_price">
+                                <cell t-out="l.price_unit"/>
+                                <cell t-if="column_discount == 'percent'" t-out="('x_discount_label' in l and l.x_discount_label) or ('%.2f' % l.discount).rstrip('0').rstrip('.').replace('.', ',')"/>
+                                <cell t-elif="column_discount == 'rp'" t-out="l.x_discount_rp_printout"/>
+                                <!-- tax included, same as the invoice -->
+                                <cell t-out="l.price_total"/>
+                            </t>
+                        </line>
+                    </t>
+                </table>
+                <closing>
+                    <!-- Disc. Amount as in the invoice: sum of qty x Price x Disc% -->
+                    <t t-if="using_price" t-set="total_discount" t-value="o.currency_id.round(sum([l.product_uom_qty * l.price_unit * l.discount / 100.0 for l in lines]))"/>
+                    <stroke/>
+                    <text t-if="using_price" format="inWords" prefix="In words: " suffix="" t-out="o.amount_total"/>
+                    <!-- labels as in the quotation PDF signatures (views/report_style.xml) -->
+                    <signature height="2">
+                        <t t-call="dm_invoice_do_format.dm_sign_prepared_by"/>
+                        <column>Customer</column>
+                        <t t-if="using_price">
+                            <right label="Disc. Amount" format="money" t-out="total_discount"/>
+                            <right label="TOTAL" format="money" bold="1" t-out="o.amount_total"/>
+                        </t>
+                    </signature>
+                </closing>
+                <t t-call="dm_invoice_do_format.dm_footer"/>
+            </document>
+        </t>
+    </template>
+</odoo>

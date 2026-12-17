@@ -1,0 +1,333 @@
+.pos-receipt.receipt-dm {
+
+/* Defaults only: the "Small receipt layout" setting overrides them through the style
+   attribute. They must match settings/schema.js (checked by tests). */
+
+    /* Paper size */
+    --width-paper:    63mm;   /* PRINT AREA WIDTH, not the paper width.
+                                    Match calibration_width_mm in the
+                                    bridge's config.json. 63.4 = the TM-U220B
+                                    profile value; replace it with your measurement. */
+    --length-receipt:       0mm;   /* 0mm = the length follows the receipt contents.
+                                    Enter a number (e.g. 234mm) for a fixed
+                                    length with empty space in the middle. */
+    --shift-right:        0mm;   /* shift the WHOLE receipt to the right.
+                                    Used when the receipt looks squeezed left
+                                    because the paper is wider than the receipt. */
+
+    /* 2. INNER MARGINS (distance from text to the paper edge) */
+    --margin-top:        0.5mm;   /* When printed through bridge v4, the top */
+    --margin-bottom:       0.5mm;   /* & bottom space is set by room_upper_mm and
+                                    room_lower_mm in config.json. These figures
+                                    only affect the screen display. */
+    --margin-left:        0.5mm;
+    --margin-right:       0.5mm;
+
+    /* 3. TEXT ALIGNMENT
+       Choices: left | center | right                              */
+    --align-header:       center;  /* PT. CONTOH ABC + address       */
+    --align-date:      center;  /* transaction date               */
+    --align-thanks:  center;  /* THANK YOU                      */
+    --align-number:        center;  /* Receipt No. / Invoice No.     */
+
+    /* Alignment of each item table column. Applies to the TITLE and the CONTENTS
+       together, so both are always aligned. */
+    --align-code-item:       left;
+    --align-name-item:       left;
+    --align-qty:          left;
+    --align-price:        center;
+    --align-amount:       right;
+
+    /* 4. LINE SPACING
+       A number without a unit = a multiple of the font height.
+       Smaller is tighter. 1.0 = the tightest that is still readable. */
+    --spacing-header:         1.25;
+    --spacing-table:          1.20;
+    --spacing-block-bottom:     1.00;  /* Total items bought to THANK YOU.
+                                      Does NOT affect the footer. */
+
+    --space-after-header: 2.5mm;   /* receipt header to column titles */
+    --space-between-goods:   1.25mm; /* between item lines         */
+    --space-number:          2mm;   /* line to receipt number    */
+    --space-date:        2mm; /* receipt number to date    */
+    --space-thanks:    2mm; /* date to THANK YOU          */
+
+    /* 5. BOTTOM BLOCK POSITION & WIDTH */
+    --shift-block-bottom:   0mm;    /* + moves up, - moves down */
+    --space-minimum:      2.5mm;    /* minimum space from the items to the bottom block */
+    --width-stroke:      100%;     /* dashed line width */
+    /* Payment details (label left, figure right) use the line width. */
+
+    /* 6. FONT SIZES */
+    --font-title-store:   8pt;   /* first line of the Header field */
+    --bold-title-store:   700;
+    --font-normal:        8pt;   /* address / following lines  */
+    --bold-address:       700;
+    --font-table-title:  8pt;  /* table column titles        */
+    --font-small:        8pt;  /* item table contents        */
+    --font-large:         11.5pt;  /* Total items bought */
+    --font-number:         11.5pt;  /* Receipt No. / Invoice No. */
+    --bold-number:         400;
+    /* Weight of small text. 700 = bold, 400 = normal. A 9-pin dot-matrix printer
+       prints thin small text with broken strokes;
+       bold text is much more readable without taking more space. */
+    --bold-table:         700;  /* item table contents + discount line */
+    --bold-detail:       400;  /* payment detail lines             */
+    --bold-date:       700;  /* Transaction date                 */
+    --font-date:        9pt;  /* "Transaction date: ... 10:09:45".
+                                    Bold text: 8pt = the biggest that safely fits
+                                    ONE line in a 63.4mm print area (8.5pt
+                                    leaves only 0.1mm). Normal text:
+                                    up to 8.5pt. Up to 16pt fits when the label is on its
+                                    own line (--label-date block; inline = one line). */
+    --font-thanks:   11.5pt;  /* THANK YOU                  */
+    --bold-thanks:   400;
+
+    /* 7. TABLE COLUMNS
+       Quantity, price and total are automatically as wide as their widest content (figures are never
+       cut off or wrapped). The remaining space is shared by the code
+       and name columns by the portions below. */
+    --portion-code-item:     22fr;   /* share of the item code column */
+    --portion-name-item:     30fr;   /* share of the item name column */
+    --space-column:     1.5mm;   /* space between columns    */
+    --font-table-max:  8.5pt;   /* SAFE LIMIT of the table font size (titles and
+                                    contents). Above this, an 8-digit total
+                                    (10.000.000 and up) is cut off at the right
+                                    edge. If a line total never
+                                    reaches 10 million, it may be raised to 9.5pt. */
+
+    /* 8. FOOTER
+       This group STANDS ALONE. Changing the total block settings
+       (sections 4, 5, 6) never affects the footer. */
+    --footer-align:        left;   /* left | center | right          */
+    --footer-font:       9pt;   /* footer font size               */
+    --footer-bold:        400;   /* 400 = normal, 700 = bold       */
+    --footer-spacing:       1.15;   /* footer line spacing            */
+    --footer-width:       100%;   /* footer box width.
+                                     Match it to --width-stroke
+                                     to align its left edge
+                                     with the dashed line.          */
+    --footer-space-top:  2mm;  /* space from the print info      */
+
+    /* 10. PAYMENT DETAILS (between two lines)
+       Subtotal, Disc., VAT, Rounding, TOTAL DUE, payments,
+       Change. Lines whose value is zero are not printed automatically. */
+    --font-detail:       9.5pt;  /* all detail lines                 */
+    --spacing-detail:      1.20;   /* detail line spacing              */
+    --font-total-pay:    10pt;  /* TOTAL DUE line (bold)            */
+    --space-total-pay:  0.8mm;  /* space above & below TOTAL DUE    */
+    --space-separator:      1.2mm;  /* space around the thin line
+                                     before the payment lines         */
+    --font-discount-line:  8pt;    /* "Disc. 10%" below the item       */
+
+    /* 9. PRINT INFO (print time + cashier name) */
+    --info-align:        right;   /* left | center | right          */
+    --info-font:         9pt;
+    --info-bold:          700;   /* 400 = normal, 700 = bold       */
+    --info-spacing:         1.15;
+    --info-space-top:   2mm;   /* space from THANK YOU           */
+    --label-info:       block;   /* inline | block, same as
+                                     --label-date. One line fits
+                                     up to --info-font 9pt (bold). */
+
+    /* 11. LOGO (top centre, when chosen) */
+    --logo-width:        30mm;   /* logo width                       */
+    --logo-height:       15mm;   /* a taller logo is shrunk           */
+
+/* End of settings: nothing below needs to be changed. */
+
+    /* Table columns. Default = all five columns shown. When a column is
+       hidden, receipt.js fills these four variables through the style attribute. */
+    /* Code and name share the remaining space by their portions; quantity, price and
+       total as wide as their widest content. --column-fallback: browsers without subgrid. */
+    --column-table: minmax(min-content, var(--portion-code-item)) minmax(min-content, var(--portion-name-item)) auto auto auto;
+    --column-fallback: 22fr 30fr 10fr 18fr 20fr;
+    --discount-label: 2 / 5;
+    --discount-value: 5;
+
+    box-sizing: border-box;
+    width: var(--width-paper);
+    min-height: var(--length-receipt);
+    margin-left: var(--shift-right);
+    padding: var(--margin-top) var(--margin-right)
+             var(--margin-bottom) var(--margin-left);
+    display: flex;
+    flex-direction: column;
+    font-family: Arial, Helvetica, sans-serif;
+    font-size: var(--font-small);
+    line-height: var(--spacing-table);
+    color: #000;
+
+    /* receipt header */
+    .receipt-header {
+        text-align: var(--align-header);
+        line-height: var(--spacing-header);
+        margin-bottom: var(--space-after-header);
+    }
+    /* Taller than --logo-height: shrunk whole. Same size as the text mode logo (js/text.js) */
+    .receipt-logo {
+        display: block;
+        width: var(--logo-width);
+        max-width: 100%;
+        height: auto;
+        max-height: var(--logo-height);
+        object-fit: contain;
+        margin: 0 auto 1mm;
+    }
+    .receipt-title-store { font-size: var(--font-title-store); font-weight: var(--bold-title-store); }
+    .receipt-address     { font-size: var(--font-normal); font-weight: var(--bold-address);
+                       white-space: pre-line; }
+
+    /* One grid for titles and all lines; each line is a subgrid, so column widths
+       come from titles and contents together and contents stay under their titles. */
+    .receipt-table {
+        display: grid;
+        grid-template-columns: var(--column-table);
+        column-gap: var(--space-column);
+    }
+    .receipt-line {
+        grid-column: 1 / -1;
+        display: grid;
+        grid-template-columns: var(--column-fallback);  /* fallback for old browsers */
+        grid-template-columns: subgrid;
+        margin-bottom: var(--space-between-goods);
+        line-height: var(--spacing-table);
+        break-inside: avoid;
+    }
+    .receipt-header-table {
+        font-size: #{"min(var(--font-table-title), var(--font-table-max))"};
+        font-weight: 700;
+        margin-bottom: 2mm;
+        align-items: end;          /* a wrapped title stays bottom-aligned */
+    }
+
+    .receipt-line:not(.receipt-header-table) {
+        font-size: #{"min(var(--font-small), var(--font-table-max))"};
+        font-weight: var(--bold-table);
+    }
+
+    .k-code   { text-align: var(--align-code-item); overflow-wrap: anywhere; }
+    .k-name   { text-align: var(--align-name-item); overflow-wrap: anywhere; }
+    .k-qty    { text-align: var(--align-qty); }
+    .k-price  { text-align: var(--align-price); }
+    .k-amount { text-align: var(--align-amount); }
+
+    /* Titles wrap only at a _ sign (KD_ / BRG); figures never wrap */
+    .receipt-item { display: contents; }         /* item + its discount stay in the table grid */
+    .receipt-line.have-discount { margin-bottom: 0.3mm; }
+    .receipt-line.line-discount {
+        font-size: #{"min(var(--font-discount-line), var(--font-table-max))"};
+    }
+    .line-discount .k-discount-label { grid-column: var(--discount-label); }
+    .line-discount .k-discount-value { grid-column: var(--discount-value); text-align: var(--align-amount); white-space: nowrap; }
+
+    .receipt-header-table .k-code,
+    .receipt-header-table .k-name { overflow-wrap: normal; }
+    .receipt-line:not(.receipt-header-table) .k-qty,
+    .receipt-line:not(.receipt-header-table) .k-price,
+    .receipt-line:not(.receipt-header-table) .k-amount { white-space: nowrap; }
+
+    /* Empty space in the middle */
+    .receipt-empty { flex: 1 1 auto; min-height: var(--space-minimum); }
+
+    /* Bottom block: Total to THANK YOU; the footer is not part of it */
+    .receipt-bottom {
+        margin-bottom: var(--shift-block-bottom);
+        break-inside: avoid;
+    }
+    .receipt-total-group { line-height: var(--spacing-block-bottom); }
+
+    .receipt-count-goods {
+        display: grid;
+        grid-template-columns: 1fr auto;
+        width: var(--width-stroke);
+        margin: 0 auto;
+        font-size: var(--font-large);
+    }
+    .receipt-count-goods span:last-child  { text-align: right; }
+
+    /* Payment details */
+    .receipt-detail {
+        width: var(--width-stroke);
+        margin: 0 auto;
+        font-size: var(--font-detail);
+        line-height: var(--spacing-detail);
+    }
+    .detail-line {
+        font-weight: var(--bold-detail);
+        display: grid;
+        grid-template-columns: 1fr auto;   /* label left, figure right */
+        column-gap: 2mm;
+    }
+    .detail-line > span:last-child { text-align: right; white-space: nowrap; }
+    .detail-total {
+        font-size: var(--font-total-pay);
+        font-weight: 700;
+        margin: var(--space-total-pay) 0;
+    }
+    .detail-separator {
+        border-top: 1px dashed #000;
+        margin: var(--space-separator) 0;
+    }
+
+    .receipt-stroke {
+        width: var(--width-stroke);
+        margin: 2.5mm auto;
+        border-top: 1px dashed #000;
+    }
+
+    .receipt-number {
+        width: var(--width-stroke);
+        margin: var(--space-number) auto 0;
+        font-size: var(--font-number);
+        font-weight: var(--bold-number);
+        text-align: var(--align-number);
+    }
+    .receipt-date .receipt-label { display: var(--label-date); }
+    .receipt-info .receipt-label    { display: var(--label-info); }
+
+    .receipt-date {
+        margin-top: var(--space-date);
+        font-size: var(--font-date);
+        font-weight: var(--bold-date);
+        text-align: var(--align-date);
+    }
+    .receipt-thanks {
+        margin-top: var(--space-thanks);
+        font-size: var(--font-thanks);
+        font-weight: var(--bold-thanks);
+        text-align: var(--align-thanks);
+    }
+
+    /* Print info: print time + cashier */
+    .receipt-info {
+        margin-top: var(--info-space-top);
+        font-size: var(--info-font);
+        font-weight: var(--info-bold);
+        line-height: var(--info-spacing);
+        text-align: var(--info-align);
+    }
+
+    /* Warning shown only when receipt data could not be read */
+    .receipt-warning {
+        margin: 1mm 0 2mm;
+        padding: 1mm;
+        border: 1px dashed #000;
+        font-size: var(--font-small);
+        font-weight: 700;
+        text-align: center;
+    }
+
+    /* Footer: uses only its own --footer-* variables */
+    .receipt-note {
+        width: var(--footer-width);
+        margin-top: var(--footer-space-top);
+        margin-left: auto;
+        margin-right: auto;
+        font-size: var(--footer-font);
+        font-weight: var(--footer-bold);
+        line-height: var(--footer-spacing);
+        text-align: var(--footer-align);
+        white-space: pre-line;
+    }
+}

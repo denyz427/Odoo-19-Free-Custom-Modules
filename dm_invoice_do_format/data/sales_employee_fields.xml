@@ -1,0 +1,62 @@
+<odoo>
+    <!-- "Sales (Employee)" on quotations, carried to the invoice and printed on the Sales line; form in
+         views/sales_employee_views.xml. -->
+    <record id="field_sale_order_x_sales_employee_id" model="ir.model.fields">
+        <field name="name">x_sales_employee_id</field>
+        <field name="field_description">Sales (Employee)</field>
+        <field name="model_id" ref="sale.model_sale_order"/>
+        <field name="ttype">many2one</field>
+        <field name="relation">hr.employee</field>
+        <field name="on_delete">set null</field>
+        <field name="store" eval="True"/>
+        <field name="copied" eval="True"/>
+    </record>
+
+    <!-- Invoice: taken from the lines' sales order, still editable; without a sales order the manual value is kept. -->
+    <record id="field_account_move_x_sales_employee_id" model="ir.model.fields">
+        <field name="name">x_sales_employee_id</field>
+        <field name="field_description">Sales (Employee)</field>
+        <field name="model_id" ref="account.model_account_move"/>
+        <field name="ttype">many2one</field>
+        <field name="relation">hr.employee</field>
+        <field name="on_delete">set null</field>
+        <field name="store" eval="True"/>
+        <field name="readonly" eval="False"/>
+        <field name="copied" eval="True"/>
+        <field name="depends">invoice_line_ids.sale_line_ids.order_id.x_sales_employee_id</field>
+        <field name="compute"><![CDATA[for rec in self:
+    orders = rec.invoice_line_ids.sale_line_ids.order_id
+    employee = orders.mapped('x_sales_employee_id')[:1]
+    rec['x_sales_employee_id'] = employee or rec.x_sales_employee_id
+]]></field>
+    </record>
+
+    <!-- Locks Sales (Employee) in the form while dm_restriction_rules (1.6.2+) sets x_dm_custom_locked; False when that module
+         is missing or older. Display only: that module's rule rejects changes on the server. -->
+    <record id="field_sale_order_x_dm_employee_locked" model="ir.model.fields">
+        <field name="name">x_dm_employee_locked</field>
+        <field name="field_description">Sales (Employee) locked</field>
+        <field name="model_id" ref="sale.model_sale_order"/>
+        <field name="ttype">boolean</field>
+        <field name="store" eval="False"/>
+        <field name="readonly" eval="True"/>
+        <field name="copied" eval="False"/>
+        <field name="depends">state,company_id</field>
+        <field name="compute"><![CDATA[for rec in self:
+    rec['x_dm_employee_locked'] = bool(rec['x_dm_custom_locked']) if 'x_dm_custom_locked' in rec else False
+]]></field>
+    </record>
+    <record id="field_account_move_x_dm_employee_locked" model="ir.model.fields">
+        <field name="name">x_dm_employee_locked</field>
+        <field name="field_description">Sales (Employee) locked</field>
+        <field name="model_id" ref="account.model_account_move"/>
+        <field name="ttype">boolean</field>
+        <field name="store" eval="False"/>
+        <field name="readonly" eval="True"/>
+        <field name="copied" eval="False"/>
+        <field name="depends">state,move_type,company_id</field>
+        <field name="compute"><![CDATA[for rec in self:
+    rec['x_dm_employee_locked'] = bool(rec['x_dm_custom_locked']) if 'x_dm_custom_locked' in rec else False
+]]></field>
+    </record>
+</odoo>

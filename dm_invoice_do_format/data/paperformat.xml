@@ -1,0 +1,88 @@
+<odoo>
+    <!-- Continuous form 9.5 x 5.5 in (241 x 140 mm). Header top = margin_top - header_spacing, keep it about 4 mm: to move
+         the header toward or away from the content, change BOTH by the same number. The dm_layout letterhead
+         (views/report_style.xml) is at most about 22 mm tall, so header_spacing of the signature format is at least 23. -->
+
+    <!-- Paper width 241 mm (9.5 inches) INCLUDING the two perforated strips, about 12.7 mm each.
+         Left/right margin 19 mm: content 203 mm (8 inches) = the LX-310's maximum print width, and
+         about 6 mm from each strip, so no text falls on the holes. -->
+
+    <!-- Without signatures: Picking Operations -->
+    <record id="paperformat_dm_cf" model="report.paperformat">
+        <field name="name">Continuous Form 9.5 x 5.5 in</field>
+        <field name="format">custom</field>
+        <field name="page_width">241</field>
+        <field name="page_height">140</field>
+        <!-- Portrait: width/height used as they are; Landscape would swap them -->
+        <field name="orientation">Portrait</field>
+        <field name="margin_top">26</field>
+        <field name="header_spacing">22</field>
+        <field name="margin_bottom">12</field>
+        <field name="margin_left">19</field>
+        <field name="margin_right">19</field>
+        <field name="header_line" eval="False"/>
+        <field name="dpi">90</field>
+    </record>
+
+    <!-- Invoice / Credit Note, Delivery Slip, Quotation / Sales Order. Signatures sit at the end of the content, so
+         margin_bottom only holds the "Page x / y" line and a gap to the perforation. -->
+    <record id="paperformat_dm_cf_sign" model="report.paperformat">
+        <field name="name">Continuous Form 9.5 x 5.5 in (signatures)</field>
+        <field name="format">custom</field>
+        <field name="page_width">241</field>
+        <field name="page_height">140</field>
+        <field name="orientation">Portrait</field>
+        <field name="margin_top">27</field>
+        <field name="header_spacing">23</field>
+        <field name="margin_bottom">12</field>
+        <field name="margin_left">19</field>
+        <field name="margin_right">19</field>
+        <field name="header_line" eval="False"/>
+        <field name="dpi">90</field>
+    </record>
+
+    <!-- A4 for purchase documents (views/report_purchase.xml). This module no longer uses landscape; the record stays so
+         other reports set to it do not change. The letterhead is in the content (dm_letterhead_content), so the header is
+         empty and the content starts 4 mm from the top. -->
+    <record id="paperformat_dm_a4_horizontal" model="report.paperformat">
+        <field name="name">A4 landscape (DM purchase documents)</field>
+        <field name="format">A4</field>
+        <field name="orientation">Landscape</field>
+        <field name="margin_top">4</field>
+        <field name="header_spacing">0</field>
+        <field name="margin_bottom">14</field>
+        <field name="margin_left">12</field>
+        <field name="margin_right">12</field>
+        <field name="header_line" eval="False"/>
+        <field name="dpi">90</field>
+    </record>
+    <record id="paperformat_dm_a4_upright" model="report.paperformat">
+        <field name="name">A4 portrait (DM purchase documents)</field>
+        <field name="format">A4</field>
+        <field name="orientation">Portrait</field>
+        <field name="margin_top">4</field>
+        <field name="header_spacing">0</field>
+        <field name="margin_bottom">14</field>
+        <field name="margin_left">12</field>
+        <field name="margin_right">12</field>
+        <field name="header_line" eval="False"/>
+        <field name="dpi">90</field>
+    </record>
+
+    <!-- The XML IDs below were checked in the Odoo 19.0 source -->
+    <record id="sale.action_report_saleorder" model="ir.actions.report">
+        <field name="paperformat_id" ref="paperformat_dm_cf_sign"/>
+    </record>
+    <record id="stock.action_report_picking" model="ir.actions.report">
+        <field name="paperformat_id" ref="paperformat_dm_cf"/>
+    </record>
+    <record id="account.account_invoices" model="ir.actions.report">
+        <field name="paperformat_id" ref="paperformat_dm_cf_sign"/>
+    </record>
+    <record id="account.account_invoices_without_payment" model="ir.actions.report">
+        <field name="paperformat_id" ref="paperformat_dm_cf_sign"/>
+    </record>
+    <record id="stock.action_report_delivery" model="ir.actions.report">
+        <field name="paperformat_id" ref="paperformat_dm_cf_sign"/>
+    </record>
+</odoo>

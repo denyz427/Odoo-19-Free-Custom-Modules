@@ -1,0 +1,545 @@
+<odoo>
+    <!-- Letterhead, logo and footer per warehouse and per document (Settings > Sales and Settings > Purchase).
+         Fields and Apply / Preview actions: data/letterhead_warehouse.xml, data/logo_letterhead.xml, data/footer_warehouse.xml,
+         data/bold_warehouse.xml. Saving needs the Inventory: Administrator right, same as Odoo. -->
+    <record id="view_warehouse_letterhead_list" model="ir.ui.view">
+        <field name="name">stock.warehouse.list.dm.letterhead</field>
+        <field name="model">stock.warehouse</field>
+        <field name="priority">90</field>
+        <field name="arch" type="xml">
+            <list string="Document Letterhead and Footer per Warehouse" create="0" delete="0">
+                <field name="name"/>
+                <field name="code" optional="hide"/>
+                <field name="company_id" groups="base.group_multi_company"/>
+                <field name="x_dm_letterhead_so" string="Sales Order Letterhead" optional="show"/>
+                <field name="x_dm_letterhead_do" string="Delivery Order Letterhead" optional="show"/>
+                <field name="x_dm_letterhead_inv" string="Invoice Letterhead" optional="show"/>
+                <field name="x_dm_letterhead_rinv" string="Credit Note Letterhead" optional="show"/>
+                <field name="x_dm_letterhead_int" string="Internal Transfer / Receipt Letterhead" optional="show"/>
+            </list>
+        </field>
+    </record>
+    <record id="view_warehouse_letterhead_form" model="ir.ui.view">
+        <field name="name">stock.warehouse.form.dm.letterhead</field>
+        <field name="model">stock.warehouse</field>
+        <field name="priority">90</field>
+        <field name="arch" type="xml">
+            <form string="Document Letterhead" create="0" delete="0">
+                <sheet>
+                    <div class="oe_title"><h1><field name="name" readonly="1"/></h1></div>
+                    <!-- read by the dm_logo_letterhead widget for "Take from company logo" -->
+                    <field name="company_id" invisible="1"/>
+                    <p class="text-muted">Free text at the top left of this warehouse's documents (PDF and dot matrix), replacing the company name,
+                        address and phone. Max. 3 lines; bold is set per line (default: only the first line bold). Default content = the letterhead of the company owning the
+                        warehouse (Internal Transfer / Receipt: company name only), following it until the text is changed; cleared = the company letterhead
+                        at printing time. The logo (default: no logo) is printed beside the letterhead text, scaled down automatically to fit its room.
+                        Footer: text on the last page; dot matrix directly above the document number and page line (the signatures move up
+                        by its number of lines), PDF directly below the signatures; empty = no footer; bold by default.</p>
+                    <group string="Sales Order / Quotation" name="letterhead_so">
+                        <field name="x_dm_letterhead_so" nolabel="1" colspan="2"
+                               placeholder="(empty: company letterhead)"/>
+                        <field name="x_dm_letterhead_so_bold_first" string="First line bold"/>
+                        <field name="x_dm_letterhead_so_bold_other" string="Other lines bold"/>
+                        <div colspan="2" class="d-flex flex-wrap gap-2">
+                            <button name="%(action_letterhead_apply)d" type="action" class="btn-secondary btn-sm"
+                                    string="Apply to all documents of this warehouse"
+                                    context="{'dm_letterhead_source': 'so', 'dm_letterhead_mode': 'document'}"
+                                    confirm="The Sales Order / Quotation letterhead of this warehouse will be copied to all documents of this warehouse (Sales Order, Delivery Order, Invoice, Credit Note, Internal Transfer / Receipt). Continue?"/>
+                            <button name="%(action_letterhead_apply)d" type="action" class="btn-secondary btn-sm"
+                                    string="Apply to the Sales Order / Quotation of all warehouses"
+                                    context="{'dm_letterhead_source': 'so', 'dm_letterhead_mode': 'warehouse'}"
+                                    confirm="The Sales Order / Quotation letterhead of this warehouse will be copied to the Sales Order / Quotation of all warehouses of this company. Continue?"/>
+                            <button name="%(action_letterhead_apply)d" type="action" class="btn-secondary btn-sm"
+                                    string="Apply to all warehouses and all documents"
+                                    context="{'dm_letterhead_source': 'so', 'dm_letterhead_mode': 'all'}"
+                                    confirm="The Sales Order / Quotation letterhead of this warehouse will be copied to ALL documents in ALL warehouses of this company. Continue?"/>
+                        </div>
+                        <label for="x_dm_logo_so_source" string="Logo" colspan="2"/>
+                        <field name="x_dm_logo_so_source" widget="radio" options="{'horizontal': true}" nolabel="1" colspan="2"/>
+                        <field name="x_dm_logo_so" widget="dm_logo_letterhead" nolabel="1" colspan="2"
+                               invisible="x_dm_logo_so_source != 'custom'"/>
+                        <label for="x_dm_logo_so_style" string="Logo print style on dot matrix" colspan="2"
+                               invisible="x_dm_logo_so_source == 'none'"/>
+                        <field name="x_dm_logo_so_style" widget="radio" options="{'horizontal': true}" nolabel="1" colspan="2"
+                               invisible="x_dm_logo_so_source == 'none'"/>
+                        <div colspan="2" class="d-flex flex-wrap gap-2">
+                            <button name="%(action_logo_apply)d" type="action" class="btn-secondary btn-sm"
+                                    string="Apply logo to all documents of this warehouse"
+                                    context="{'dm_logo_source': 'so', 'dm_logo_mode': 'document'}"
+                                    confirm="The Sales Order / Quotation logo of this warehouse will be copied to all documents of this warehouse (sales and purchase). Continue?"/>
+                            <button name="%(action_logo_apply)d" type="action" class="btn-secondary btn-sm"
+                                    string="Apply logo to the Sales Order / Quotation of all warehouses"
+                                    context="{'dm_logo_source': 'so', 'dm_logo_mode': 'warehouse'}"
+                                    confirm="The Sales Order / Quotation logo of this warehouse will be copied to the Sales Order / Quotation of all warehouses of this company. Continue?"/>
+                            <button name="%(action_logo_apply)d" type="action" class="btn-secondary btn-sm"
+                                    string="Apply logo to the whole company"
+                                    context="{'dm_logo_source': 'so', 'dm_logo_mode': 'all'}"
+                                    confirm="The Sales Order / Quotation logo of this warehouse will be copied to ALL sales and purchase documents in ALL warehouses of this company. Continue?"/>
+                        </div>
+                        <label for="x_dm_footer_so" string="Footer" colspan="2"/>
+                        <field name="x_dm_footer_so" nolabel="1" colspan="2" placeholder="(empty: no footer)"/>
+                        <field name="x_dm_footer_so_bold" string="Footer bold"/>
+                        <div colspan="2" class="d-flex flex-wrap gap-2">
+                            <button name="%(action_letterhead_preview)d" type="action" class="btn-link btn-sm" icon="fa-eye"
+                                    string="Preview PDF" context="{'dm_preview': 'so', 'dm_preview_kind': 'pdf'}"/>
+                            <button name="%(action_letterhead_preview)d" type="action" class="btn-link btn-sm" icon="fa-eye"
+                                    string="Preview Dot Matrix" context="{'dm_preview': 'so', 'dm_preview_kind': 'dm'}"/>
+                        </div>
+                    </group>
+                    <group string="Delivery Order" name="letterhead_do">
+                        <field name="x_dm_letterhead_do" nolabel="1" colspan="2"
+                               placeholder="(empty: company letterhead)"/>
+                        <field name="x_dm_letterhead_do_bold_first" string="First line bold"/>
+                        <field name="x_dm_letterhead_do_bold_other" string="Other lines bold"/>
+                        <div colspan="2" class="d-flex flex-wrap gap-2">
+                            <button name="%(action_letterhead_apply)d" type="action" class="btn-secondary btn-sm"
+                                    string="Apply to all documents of this warehouse"
+                                    context="{'dm_letterhead_source': 'do', 'dm_letterhead_mode': 'document'}"
+                                    confirm="The Delivery Order letterhead of this warehouse will be copied to all documents of this warehouse (Sales Order, Delivery Order, Invoice, Credit Note, Internal Transfer / Receipt). Continue?"/>
+                            <button name="%(action_letterhead_apply)d" type="action" class="btn-secondary btn-sm"
+                                    string="Apply to the Delivery Order of all warehouses"
+                                    context="{'dm_letterhead_source': 'do', 'dm_letterhead_mode': 'warehouse'}"
+                                    confirm="The Delivery Order letterhead of this warehouse will be copied to the Delivery Order of all warehouses of this company. Continue?"/>
+                            <button name="%(action_letterhead_apply)d" type="action" class="btn-secondary btn-sm"
+                                    string="Apply to all warehouses and all documents"
+                                    context="{'dm_letterhead_source': 'do', 'dm_letterhead_mode': 'all'}"
+                                    confirm="The Delivery Order letterhead of this warehouse will be copied to ALL documents in ALL warehouses of this company. Continue?"/>
+                        </div>
+                        <label for="x_dm_logo_do_source" string="Logo" colspan="2"/>
+                        <field name="x_dm_logo_do_source" widget="radio" options="{'horizontal': true}" nolabel="1" colspan="2"/>
+                        <field name="x_dm_logo_do" widget="dm_logo_letterhead" nolabel="1" colspan="2"
+                               invisible="x_dm_logo_do_source != 'custom'"/>
+                        <label for="x_dm_logo_do_style" string="Logo print style on dot matrix" colspan="2"
+                               invisible="x_dm_logo_do_source == 'none'"/>
+                        <field name="x_dm_logo_do_style" widget="radio" options="{'horizontal': true}" nolabel="1" colspan="2"
+                               invisible="x_dm_logo_do_source == 'none'"/>
+                        <div colspan="2" class="d-flex flex-wrap gap-2">
+                            <button name="%(action_logo_apply)d" type="action" class="btn-secondary btn-sm"
+                                    string="Apply logo to all documents of this warehouse"
+                                    context="{'dm_logo_source': 'do', 'dm_logo_mode': 'document'}"
+                                    confirm="The Delivery Order logo of this warehouse will be copied to all documents of this warehouse (sales and purchase). Continue?"/>
+                            <button name="%(action_logo_apply)d" type="action" class="btn-secondary btn-sm"
+                                    string="Apply logo to the Delivery Order of all warehouses"
+                                    context="{'dm_logo_source': 'do', 'dm_logo_mode': 'warehouse'}"
+                                    confirm="The Delivery Order logo of this warehouse will be copied to the Delivery Order of all warehouses of this company. Continue?"/>
+                            <button name="%(action_logo_apply)d" type="action" class="btn-secondary btn-sm"
+                                    string="Apply logo to the whole company"
+                                    context="{'dm_logo_source': 'do', 'dm_logo_mode': 'all'}"
+                                    confirm="The Delivery Order logo of this warehouse will be copied to ALL sales and purchase documents in ALL warehouses of this company. Continue?"/>
+                        </div>
+                        <label for="x_dm_footer_do" string="Footer" colspan="2"/>
+                        <field name="x_dm_footer_do" nolabel="1" colspan="2" placeholder="(empty: no footer)"/>
+                        <field name="x_dm_footer_do_bold" string="Footer bold"/>
+                        <div colspan="2" class="d-flex flex-wrap gap-2">
+                            <button name="%(action_letterhead_preview)d" type="action" class="btn-link btn-sm" icon="fa-eye"
+                                    string="Preview PDF" context="{'dm_preview': 'do', 'dm_preview_kind': 'pdf'}"/>
+                            <button name="%(action_letterhead_preview)d" type="action" class="btn-link btn-sm" icon="fa-eye"
+                                    string="Preview Dot Matrix" context="{'dm_preview': 'do', 'dm_preview_kind': 'dm'}"/>
+                        </div>
+                    </group>
+                    <group string="Invoice" name="letterhead_inv">
+                        <field name="x_dm_letterhead_inv" nolabel="1" colspan="2"
+                               placeholder="(empty: company letterhead)"/>
+                        <field name="x_dm_letterhead_inv_bold_first" string="First line bold"/>
+                        <field name="x_dm_letterhead_inv_bold_other" string="Other lines bold"/>
+                        <div colspan="2" class="d-flex flex-wrap gap-2">
+                            <button name="%(action_letterhead_apply)d" type="action" class="btn-secondary btn-sm"
+                                    string="Apply to all documents of this warehouse"
+                                    context="{'dm_letterhead_source': 'inv', 'dm_letterhead_mode': 'document'}"
+                                    confirm="The Invoice letterhead of this warehouse will be copied to all documents of this warehouse (Sales Order, Delivery Order, Invoice, Credit Note, Internal Transfer / Receipt). Continue?"/>
+                            <button name="%(action_letterhead_apply)d" type="action" class="btn-secondary btn-sm"
+                                    string="Apply to the Invoice of all warehouses"
+                                    context="{'dm_letterhead_source': 'inv', 'dm_letterhead_mode': 'warehouse'}"
+                                    confirm="The Invoice letterhead of this warehouse will be copied to the Invoice of all warehouses of this company. Continue?"/>
+                            <button name="%(action_letterhead_apply)d" type="action" class="btn-secondary btn-sm"
+                                    string="Apply to all warehouses and all documents"
+                                    context="{'dm_letterhead_source': 'inv', 'dm_letterhead_mode': 'all'}"
+                                    confirm="The Invoice letterhead of this warehouse will be copied to ALL documents in ALL warehouses of this company. Continue?"/>
+                        </div>
+                        <label for="x_dm_logo_inv_source" string="Logo" colspan="2"/>
+                        <field name="x_dm_logo_inv_source" widget="radio" options="{'horizontal': true}" nolabel="1" colspan="2"/>
+                        <field name="x_dm_logo_inv" widget="dm_logo_letterhead" nolabel="1" colspan="2"
+                               invisible="x_dm_logo_inv_source != 'custom'"/>
+                        <label for="x_dm_logo_inv_style" string="Logo print style on dot matrix" colspan="2"
+                               invisible="x_dm_logo_inv_source == 'none'"/>
+                        <field name="x_dm_logo_inv_style" widget="radio" options="{'horizontal': true}" nolabel="1" colspan="2"
+                               invisible="x_dm_logo_inv_source == 'none'"/>
+                        <div colspan="2" class="d-flex flex-wrap gap-2">
+                            <button name="%(action_logo_apply)d" type="action" class="btn-secondary btn-sm"
+                                    string="Apply logo to all documents of this warehouse"
+                                    context="{'dm_logo_source': 'inv', 'dm_logo_mode': 'document'}"
+                                    confirm="The Invoice logo of this warehouse will be copied to all documents of this warehouse (sales and purchase). Continue?"/>
+                            <button name="%(action_logo_apply)d" type="action" class="btn-secondary btn-sm"
+                                    string="Apply logo to the Invoice of all warehouses"
+                                    context="{'dm_logo_source': 'inv', 'dm_logo_mode': 'warehouse'}"
+                                    confirm="The Invoice logo of this warehouse will be copied to the Invoice of all warehouses of this company. Continue?"/>
+                            <button name="%(action_logo_apply)d" type="action" class="btn-secondary btn-sm"
+                                    string="Apply logo to the whole company"
+                                    context="{'dm_logo_source': 'inv', 'dm_logo_mode': 'all'}"
+                                    confirm="The Invoice logo of this warehouse will be copied to ALL sales and purchase documents in ALL warehouses of this company. Continue?"/>
+                        </div>
+                        <label for="x_dm_footer_inv" string="Footer" colspan="2"/>
+                        <field name="x_dm_footer_inv" nolabel="1" colspan="2" placeholder="(empty: no footer)"/>
+                        <field name="x_dm_footer_inv_bold" string="Footer bold"/>
+                        <div colspan="2" class="d-flex flex-wrap gap-2">
+                            <button name="%(action_letterhead_preview)d" type="action" class="btn-link btn-sm" icon="fa-eye"
+                                    string="Preview PDF" context="{'dm_preview': 'inv', 'dm_preview_kind': 'pdf'}"/>
+                            <button name="%(action_letterhead_preview)d" type="action" class="btn-link btn-sm" icon="fa-eye"
+                                    string="Preview Dot Matrix" context="{'dm_preview': 'inv', 'dm_preview_kind': 'dm'}"/>
+                        </div>
+                    </group>
+                    <group string="Credit Note" name="letterhead_rinv">
+                        <field name="x_dm_letterhead_rinv" nolabel="1" colspan="2"
+                               placeholder="(empty: company letterhead)"/>
+                        <field name="x_dm_letterhead_rinv_bold_first" string="First line bold"/>
+                        <field name="x_dm_letterhead_rinv_bold_other" string="Other lines bold"/>
+                        <div colspan="2" class="d-flex flex-wrap gap-2">
+                            <button name="%(action_letterhead_apply)d" type="action" class="btn-secondary btn-sm"
+                                    string="Apply to all documents of this warehouse"
+                                    context="{'dm_letterhead_source': 'rinv', 'dm_letterhead_mode': 'document'}"
+                                    confirm="The Credit Note letterhead of this warehouse will be copied to all documents of this warehouse (Sales Order, Delivery Order, Invoice, Credit Note, Internal Transfer / Receipt). Continue?"/>
+                            <button name="%(action_letterhead_apply)d" type="action" class="btn-secondary btn-sm"
+                                    string="Apply to the Credit Note of all warehouses"
+                                    context="{'dm_letterhead_source': 'rinv', 'dm_letterhead_mode': 'warehouse'}"
+                                    confirm="The Credit Note letterhead of this warehouse will be copied to the Credit Note of all warehouses of this company. Continue?"/>
+                            <button name="%(action_letterhead_apply)d" type="action" class="btn-secondary btn-sm"
+                                    string="Apply to all warehouses and all documents"
+                                    context="{'dm_letterhead_source': 'rinv', 'dm_letterhead_mode': 'all'}"
+                                    confirm="The Credit Note letterhead of this warehouse will be copied to ALL documents in ALL warehouses of this company. Continue?"/>
+                        </div>
+                        <label for="x_dm_logo_rinv_source" string="Logo" colspan="2"/>
+                        <field name="x_dm_logo_rinv_source" widget="radio" options="{'horizontal': true}" nolabel="1" colspan="2"/>
+                        <field name="x_dm_logo_rinv" widget="dm_logo_letterhead" nolabel="1" colspan="2"
+                               invisible="x_dm_logo_rinv_source != 'custom'"/>
+                        <label for="x_dm_logo_rinv_style" string="Logo print style on dot matrix" colspan="2"
+                               invisible="x_dm_logo_rinv_source == 'none'"/>
+                        <field name="x_dm_logo_rinv_style" widget="radio" options="{'horizontal': true}" nolabel="1" colspan="2"
+                               invisible="x_dm_logo_rinv_source == 'none'"/>
+                        <div colspan="2" class="d-flex flex-wrap gap-2">
+                            <button name="%(action_logo_apply)d" type="action" class="btn-secondary btn-sm"
+                                    string="Apply logo to all documents of this warehouse"
+                                    context="{'dm_logo_source': 'rinv', 'dm_logo_mode': 'document'}"
+                                    confirm="The Credit Note logo of this warehouse will be copied to all documents of this warehouse (sales and purchase). Continue?"/>
+                            <button name="%(action_logo_apply)d" type="action" class="btn-secondary btn-sm"
+                                    string="Apply logo to the Credit Note of all warehouses"
+                                    context="{'dm_logo_source': 'rinv', 'dm_logo_mode': 'warehouse'}"
+                                    confirm="The Credit Note logo of this warehouse will be copied to the Credit Note of all warehouses of this company. Continue?"/>
+                            <button name="%(action_logo_apply)d" type="action" class="btn-secondary btn-sm"
+                                    string="Apply logo to the whole company"
+                                    context="{'dm_logo_source': 'rinv', 'dm_logo_mode': 'all'}"
+                                    confirm="The Credit Note logo of this warehouse will be copied to ALL sales and purchase documents in ALL warehouses of this company. Continue?"/>
+                        </div>
+                        <label for="x_dm_footer_rinv" string="Footer" colspan="2"/>
+                        <field name="x_dm_footer_rinv" nolabel="1" colspan="2" placeholder="(empty: no footer)"/>
+                        <field name="x_dm_footer_rinv_bold" string="Footer bold"/>
+                        <div colspan="2" class="d-flex flex-wrap gap-2">
+                            <button name="%(action_letterhead_preview)d" type="action" class="btn-link btn-sm" icon="fa-eye"
+                                    string="Preview PDF" context="{'dm_preview': 'rinv', 'dm_preview_kind': 'pdf'}"/>
+                            <button name="%(action_letterhead_preview)d" type="action" class="btn-link btn-sm" icon="fa-eye"
+                                    string="Preview Dot Matrix" context="{'dm_preview': 'rinv', 'dm_preview_kind': 'dm'}"/>
+                        </div>
+                    </group>
+                    <group string="Internal Transfer / Receipt (dot matrix)" name="letterhead_int">
+                        <field name="x_dm_letterhead_int" nolabel="1" colspan="2"
+                               placeholder="(empty: company name)"/>
+                        <field name="x_dm_letterhead_int_bold_first" string="First line bold"/>
+                        <field name="x_dm_letterhead_int_bold_other" string="Other lines bold"/>
+                        <div colspan="2" class="d-flex flex-wrap gap-2">
+                            <button name="%(action_letterhead_apply)d" type="action" class="btn-secondary btn-sm"
+                                    string="Apply to all documents of this warehouse"
+                                    context="{'dm_letterhead_source': 'int', 'dm_letterhead_mode': 'document'}"
+                                    confirm="The Internal Transfer / Receipt letterhead of this warehouse will be copied to all documents of this warehouse (Sales Order, Delivery Order, Invoice, Credit Note, Internal Transfer / Receipt). Continue?"/>
+                            <button name="%(action_letterhead_apply)d" type="action" class="btn-secondary btn-sm"
+                                    string="Apply to the Internal Transfer / Receipt of all warehouses"
+                                    context="{'dm_letterhead_source': 'int', 'dm_letterhead_mode': 'warehouse'}"
+                                    confirm="The Internal Transfer / Receipt letterhead of this warehouse will be copied to the Internal Transfer / Receipt of all warehouses of this company. Continue?"/>
+                            <button name="%(action_letterhead_apply)d" type="action" class="btn-secondary btn-sm"
+                                    string="Apply to all warehouses and all documents"
+                                    context="{'dm_letterhead_source': 'int', 'dm_letterhead_mode': 'all'}"
+                                    confirm="The Internal Transfer / Receipt letterhead of this warehouse will be copied to ALL documents in ALL warehouses of this company. Continue?"/>
+                        </div>
+                        <label for="x_dm_logo_int_source" string="Logo" colspan="2"/>
+                        <field name="x_dm_logo_int_source" widget="radio" options="{'horizontal': true}" nolabel="1" colspan="2"/>
+                        <field name="x_dm_logo_int" widget="dm_logo_letterhead" nolabel="1" colspan="2"
+                               invisible="x_dm_logo_int_source != 'custom'"/>
+                        <label for="x_dm_logo_int_style" string="Logo print style on dot matrix" colspan="2"
+                               invisible="x_dm_logo_int_source == 'none'"/>
+                        <field name="x_dm_logo_int_style" widget="radio" options="{'horizontal': true}" nolabel="1" colspan="2"
+                               invisible="x_dm_logo_int_source == 'none'"/>
+                        <div colspan="2" class="d-flex flex-wrap gap-2">
+                            <button name="%(action_logo_apply)d" type="action" class="btn-secondary btn-sm"
+                                    string="Apply logo to all documents of this warehouse"
+                                    context="{'dm_logo_source': 'int', 'dm_logo_mode': 'document'}"
+                                    confirm="The Internal Transfer / Receipt logo of this warehouse will be copied to all documents of this warehouse (sales and purchase). Continue?"/>
+                            <button name="%(action_logo_apply)d" type="action" class="btn-secondary btn-sm"
+                                    string="Apply logo to the Internal Transfer / Receipt of all warehouses"
+                                    context="{'dm_logo_source': 'int', 'dm_logo_mode': 'warehouse'}"
+                                    confirm="The Internal Transfer / Receipt logo of this warehouse will be copied to the Internal Transfer / Receipt of all warehouses of this company. Continue?"/>
+                            <button name="%(action_logo_apply)d" type="action" class="btn-secondary btn-sm"
+                                    string="Apply logo to the whole company"
+                                    context="{'dm_logo_source': 'int', 'dm_logo_mode': 'all'}"
+                                    confirm="The Internal Transfer / Receipt logo of this warehouse will be copied to ALL sales and purchase documents in ALL warehouses of this company. Continue?"/>
+                        </div>
+                        <label for="x_dm_footer_int" string="Footer" colspan="2"/>
+                        <field name="x_dm_footer_int" nolabel="1" colspan="2" placeholder="(empty: no footer)"/>
+                        <field name="x_dm_footer_int_bold" string="Footer bold"/>
+                        <div colspan="2" class="d-flex flex-wrap gap-2">
+                            <button name="%(action_letterhead_preview)d" type="action" class="btn-link btn-sm" icon="fa-eye"
+                                    string="Preview Dot Matrix" context="{'dm_preview': 'int', 'dm_preview_kind': 'dm'}"/>
+                        </div>
+                    </group>
+                </sheet>
+            </form>
+        </field>
+    </record>
+    <record id="action_warehouse_letterhead" model="ir.actions.act_window">
+        <field name="name">Document Letterhead and Footer per Warehouse</field>
+        <field name="res_model">stock.warehouse</field>
+        <field name="view_mode">list,form</field>
+        <field name="view_ids" eval="[(5, 0, 0),
+            (0, 0, {'view_mode': 'list', 'view_id': ref('view_warehouse_letterhead_list')}),
+            (0, 0, {'view_mode': 'form', 'view_id': ref('view_warehouse_letterhead_form')})]"/>
+        <field name="context">{'create': False}</field>
+    </record>
+    <!-- Purchase documents: letterhead Apply buttons copy only to purchase documents; logo Apply copies to sales ones too -->
+    <record id="view_warehouse_letterhead_purchase_list" model="ir.ui.view">
+        <field name="name">stock.warehouse.list.dm.letterhead.purchase</field>
+        <field name="model">stock.warehouse</field>
+        <field name="priority">91</field>
+        <field name="arch" type="xml">
+            <list string="Purchase Document Letterhead per Warehouse" create="0" delete="0">
+                <field name="name"/>
+                <field name="code" optional="hide"/>
+                <field name="company_id" groups="base.group_multi_company"/>
+                <field name="x_dm_letterhead_po" string="Purchase Order / RFQ Letterhead" optional="show"/>
+                <field name="x_dm_letterhead_bill" string="Vendor Bill Letterhead" optional="show"/>
+                <field name="x_dm_letterhead_rbill" string="Vendor Credit Note Letterhead" optional="show"/>
+            </list>
+        </field>
+    </record>
+    <record id="view_warehouse_letterhead_purchase_form" model="ir.ui.view">
+        <field name="name">stock.warehouse.form.dm.letterhead.purchase</field>
+        <field name="model">stock.warehouse</field>
+        <field name="priority">91</field>
+        <field name="arch" type="xml">
+            <form string="Purchase Document Letterhead" create="0" delete="0">
+                <sheet>
+                    <div class="oe_title"><h1><field name="name" readonly="1"/></h1></div>
+                    <!-- read by the dm_logo_letterhead widget for "Take from company logo" -->
+                    <field name="company_id" invisible="1"/>
+                    <p class="text-muted">Free text at the top left of this warehouse's purchase documents (PDF and dot matrix), replacing
+                        the company name. Max. 3 lines; bold is set per line (default: only the first line bold). Default content = the name of the company owning the warehouse, following it
+                        until the text is changed; cleared = the company name at printing time. The logo (default: no logo) is printed
+                        beside the letterhead text, scaled down automatically to fit its room. Footer: text on the last page; dot matrix directly above
+                        the document number and page line (the signatures move up by its number of lines), PDF directly below the signatures; empty = no
+                        footer; bold by default.</p>
+                    <group string="Purchase Order / RFQ" name="letterhead_po">
+                        <field name="x_dm_letterhead_po" nolabel="1" colspan="2"
+                               placeholder="(empty: company name)"/>
+                        <field name="x_dm_letterhead_po_bold_first" string="First line bold"/>
+                        <field name="x_dm_letterhead_po_bold_other" string="Other lines bold"/>
+                        <div colspan="2" class="d-flex flex-wrap gap-2">
+                            <button name="%(action_letterhead_apply)d" type="action" class="btn-secondary btn-sm"
+                                    string="Apply to all purchase documents of this warehouse"
+                                    context="{'dm_letterhead_source': 'po', 'dm_letterhead_mode': 'document'}"
+                                    confirm="The Purchase Order / RFQ letterhead of this warehouse will be copied to all purchase documents of this warehouse (Purchase Order / RFQ, Vendor Bill, Vendor Credit Note). Continue?"/>
+                            <button name="%(action_letterhead_apply)d" type="action" class="btn-secondary btn-sm"
+                                    string="Apply to the Purchase Order / RFQ of all warehouses"
+                                    context="{'dm_letterhead_source': 'po', 'dm_letterhead_mode': 'warehouse'}"
+                                    confirm="The Purchase Order / RFQ letterhead of this warehouse will be copied to the Purchase Order / RFQ of all warehouses of this company. Continue?"/>
+                            <button name="%(action_letterhead_apply)d" type="action" class="btn-secondary btn-sm"
+                                    string="Apply to all warehouses and all purchase documents"
+                                    context="{'dm_letterhead_source': 'po', 'dm_letterhead_mode': 'all'}"
+                                    confirm="The Purchase Order / RFQ letterhead of this warehouse will be copied to ALL purchase documents in ALL warehouses of this company. Continue?"/>
+                        </div>
+                        <label for="x_dm_logo_po_source" string="Logo" colspan="2"/>
+                        <field name="x_dm_logo_po_source" widget="radio" options="{'horizontal': true}" nolabel="1" colspan="2"/>
+                        <field name="x_dm_logo_po" widget="dm_logo_letterhead" nolabel="1" colspan="2"
+                               invisible="x_dm_logo_po_source != 'custom'"/>
+                        <label for="x_dm_logo_po_style" string="Logo print style on dot matrix" colspan="2"
+                               invisible="x_dm_logo_po_source == 'none'"/>
+                        <field name="x_dm_logo_po_style" widget="radio" options="{'horizontal': true}" nolabel="1" colspan="2"
+                               invisible="x_dm_logo_po_source == 'none'"/>
+                        <div colspan="2" class="d-flex flex-wrap gap-2">
+                            <button name="%(action_logo_apply)d" type="action" class="btn-secondary btn-sm"
+                                    string="Apply logo to all documents of this warehouse"
+                                    context="{'dm_logo_source': 'po', 'dm_logo_mode': 'document'}"
+                                    confirm="The Purchase Order / RFQ logo of this warehouse will be copied to all documents of this warehouse (sales and purchase). Continue?"/>
+                            <button name="%(action_logo_apply)d" type="action" class="btn-secondary btn-sm"
+                                    string="Apply logo to the Purchase Order / RFQ of all warehouses"
+                                    context="{'dm_logo_source': 'po', 'dm_logo_mode': 'warehouse'}"
+                                    confirm="The Purchase Order / RFQ logo of this warehouse will be copied to the Purchase Order / RFQ of all warehouses of this company. Continue?"/>
+                            <button name="%(action_logo_apply)d" type="action" class="btn-secondary btn-sm"
+                                    string="Apply logo to the whole company"
+                                    context="{'dm_logo_source': 'po', 'dm_logo_mode': 'all'}"
+                                    confirm="The Purchase Order / RFQ logo of this warehouse will be copied to ALL sales and purchase documents in ALL warehouses of this company. Continue?"/>
+                        </div>
+                        <label for="x_dm_footer_po" string="Footer" colspan="2"/>
+                        <field name="x_dm_footer_po" nolabel="1" colspan="2" placeholder="(empty: no footer)"/>
+                        <field name="x_dm_footer_po_bold" string="Footer bold"/>
+                        <div colspan="2" class="d-flex flex-wrap gap-2">
+                            <button name="%(action_letterhead_preview)d" type="action" class="btn-link btn-sm" icon="fa-eye"
+                                    string="Preview PDF (Print button)" context="{'dm_preview': 'po', 'dm_preview_kind': 'pdf'}"/>
+                            <button name="%(action_letterhead_preview)d" type="action" class="btn-link btn-sm" icon="fa-eye"
+                                    string="Preview PDF (gear menu)" context="{'dm_preview': 'po', 'dm_preview_kind': 'pdf_wheel'}"/>
+                            <button name="%(action_letterhead_preview)d" type="action" class="btn-link btn-sm" icon="fa-eye"
+                                    string="Preview Dot Matrix" context="{'dm_preview': 'po', 'dm_preview_kind': 'dm'}"/>
+                        </div>
+                    </group>
+                    <group string="Vendor Bill" name="letterhead_bill">
+                        <field name="x_dm_letterhead_bill" nolabel="1" colspan="2"
+                               placeholder="(empty: company name)"/>
+                        <field name="x_dm_letterhead_bill_bold_first" string="First line bold"/>
+                        <field name="x_dm_letterhead_bill_bold_other" string="Other lines bold"/>
+                        <div colspan="2" class="d-flex flex-wrap gap-2">
+                            <button name="%(action_letterhead_apply)d" type="action" class="btn-secondary btn-sm"
+                                    string="Apply to all purchase documents of this warehouse"
+                                    context="{'dm_letterhead_source': 'bill', 'dm_letterhead_mode': 'document'}"
+                                    confirm="The Vendor Bill letterhead of this warehouse will be copied to all purchase documents of this warehouse (Purchase Order / RFQ, Vendor Bill, Vendor Credit Note). Continue?"/>
+                            <button name="%(action_letterhead_apply)d" type="action" class="btn-secondary btn-sm"
+                                    string="Apply to the Vendor Bill of all warehouses"
+                                    context="{'dm_letterhead_source': 'bill', 'dm_letterhead_mode': 'warehouse'}"
+                                    confirm="The Vendor Bill letterhead of this warehouse will be copied to the Vendor Bill of all warehouses of this company. Continue?"/>
+                            <button name="%(action_letterhead_apply)d" type="action" class="btn-secondary btn-sm"
+                                    string="Apply to all warehouses and all purchase documents"
+                                    context="{'dm_letterhead_source': 'bill', 'dm_letterhead_mode': 'all'}"
+                                    confirm="The Vendor Bill letterhead of this warehouse will be copied to ALL purchase documents in ALL warehouses of this company. Continue?"/>
+                        </div>
+                        <label for="x_dm_logo_bill_source" string="Logo" colspan="2"/>
+                        <field name="x_dm_logo_bill_source" widget="radio" options="{'horizontal': true}" nolabel="1" colspan="2"/>
+                        <field name="x_dm_logo_bill" widget="dm_logo_letterhead" nolabel="1" colspan="2"
+                               invisible="x_dm_logo_bill_source != 'custom'"/>
+                        <label for="x_dm_logo_bill_style" string="Logo print style on dot matrix" colspan="2"
+                               invisible="x_dm_logo_bill_source == 'none'"/>
+                        <field name="x_dm_logo_bill_style" widget="radio" options="{'horizontal': true}" nolabel="1" colspan="2"
+                               invisible="x_dm_logo_bill_source == 'none'"/>
+                        <div colspan="2" class="d-flex flex-wrap gap-2">
+                            <button name="%(action_logo_apply)d" type="action" class="btn-secondary btn-sm"
+                                    string="Apply logo to all documents of this warehouse"
+                                    context="{'dm_logo_source': 'bill', 'dm_logo_mode': 'document'}"
+                                    confirm="The Vendor Bill logo of this warehouse will be copied to all documents of this warehouse (sales and purchase). Continue?"/>
+                            <button name="%(action_logo_apply)d" type="action" class="btn-secondary btn-sm"
+                                    string="Apply logo to the Vendor Bill of all warehouses"
+                                    context="{'dm_logo_source': 'bill', 'dm_logo_mode': 'warehouse'}"
+                                    confirm="The Vendor Bill logo of this warehouse will be copied to the Vendor Bill of all warehouses of this company. Continue?"/>
+                            <button name="%(action_logo_apply)d" type="action" class="btn-secondary btn-sm"
+                                    string="Apply logo to the whole company"
+                                    context="{'dm_logo_source': 'bill', 'dm_logo_mode': 'all'}"
+                                    confirm="The Vendor Bill logo of this warehouse will be copied to ALL sales and purchase documents in ALL warehouses of this company. Continue?"/>
+                        </div>
+                        <label for="x_dm_footer_bill" string="Footer" colspan="2"/>
+                        <field name="x_dm_footer_bill" nolabel="1" colspan="2" placeholder="(empty: no footer)"/>
+                        <field name="x_dm_footer_bill_bold" string="Footer bold"/>
+                        <div colspan="2" class="d-flex flex-wrap gap-2">
+                            <button name="%(action_letterhead_preview)d" type="action" class="btn-link btn-sm" icon="fa-eye"
+                                    string="Preview PDF (Print button)" context="{'dm_preview': 'bill', 'dm_preview_kind': 'pdf'}"/>
+                            <button name="%(action_letterhead_preview)d" type="action" class="btn-link btn-sm" icon="fa-eye"
+                                    string="Preview PDF (gear menu)" context="{'dm_preview': 'bill', 'dm_preview_kind': 'pdf_wheel'}"/>
+                            <button name="%(action_letterhead_preview)d" type="action" class="btn-link btn-sm" icon="fa-eye"
+                                    string="Preview Dot Matrix" context="{'dm_preview': 'bill', 'dm_preview_kind': 'dm'}"/>
+                        </div>
+                    </group>
+                    <group string="Vendor Credit Note" name="letterhead_rbill">
+                        <field name="x_dm_letterhead_rbill" nolabel="1" colspan="2"
+                               placeholder="(empty: company name)"/>
+                        <field name="x_dm_letterhead_rbill_bold_first" string="First line bold"/>
+                        <field name="x_dm_letterhead_rbill_bold_other" string="Other lines bold"/>
+                        <div colspan="2" class="d-flex flex-wrap gap-2">
+                            <button name="%(action_letterhead_apply)d" type="action" class="btn-secondary btn-sm"
+                                    string="Apply to all purchase documents of this warehouse"
+                                    context="{'dm_letterhead_source': 'rbill', 'dm_letterhead_mode': 'document'}"
+                                    confirm="The Vendor Credit Note letterhead of this warehouse will be copied to all purchase documents of this warehouse (Purchase Order / RFQ, Vendor Bill, Vendor Credit Note). Continue?"/>
+                            <button name="%(action_letterhead_apply)d" type="action" class="btn-secondary btn-sm"
+                                    string="Apply to the Vendor Credit Note of all warehouses"
+                                    context="{'dm_letterhead_source': 'rbill', 'dm_letterhead_mode': 'warehouse'}"
+                                    confirm="The Vendor Credit Note letterhead of this warehouse will be copied to the Vendor Credit Note of all warehouses of this company. Continue?"/>
+                            <button name="%(action_letterhead_apply)d" type="action" class="btn-secondary btn-sm"
+                                    string="Apply to all warehouses and all purchase documents"
+                                    context="{'dm_letterhead_source': 'rbill', 'dm_letterhead_mode': 'all'}"
+                                    confirm="The Vendor Credit Note letterhead of this warehouse will be copied to ALL purchase documents in ALL warehouses of this company. Continue?"/>
+                        </div>
+                        <label for="x_dm_logo_rbill_source" string="Logo" colspan="2"/>
+                        <field name="x_dm_logo_rbill_source" widget="radio" options="{'horizontal': true}" nolabel="1" colspan="2"/>
+                        <field name="x_dm_logo_rbill" widget="dm_logo_letterhead" nolabel="1" colspan="2"
+                               invisible="x_dm_logo_rbill_source != 'custom'"/>
+                        <label for="x_dm_logo_rbill_style" string="Logo print style on dot matrix" colspan="2"
+                               invisible="x_dm_logo_rbill_source == 'none'"/>
+                        <field name="x_dm_logo_rbill_style" widget="radio" options="{'horizontal': true}" nolabel="1" colspan="2"
+                               invisible="x_dm_logo_rbill_source == 'none'"/>
+                        <div colspan="2" class="d-flex flex-wrap gap-2">
+                            <button name="%(action_logo_apply)d" type="action" class="btn-secondary btn-sm"
+                                    string="Apply logo to all documents of this warehouse"
+                                    context="{'dm_logo_source': 'rbill', 'dm_logo_mode': 'document'}"
+                                    confirm="The Vendor Credit Note logo of this warehouse will be copied to all documents of this warehouse (sales and purchase). Continue?"/>
+                            <button name="%(action_logo_apply)d" type="action" class="btn-secondary btn-sm"
+                                    string="Apply logo to the Vendor Credit Note of all warehouses"
+                                    context="{'dm_logo_source': 'rbill', 'dm_logo_mode': 'warehouse'}"
+                                    confirm="The Vendor Credit Note logo of this warehouse will be copied to the Vendor Credit Note of all warehouses of this company. Continue?"/>
+                            <button name="%(action_logo_apply)d" type="action" class="btn-secondary btn-sm"
+                                    string="Apply logo to the whole company"
+                                    context="{'dm_logo_source': 'rbill', 'dm_logo_mode': 'all'}"
+                                    confirm="The Vendor Credit Note logo of this warehouse will be copied to ALL sales and purchase documents in ALL warehouses of this company. Continue?"/>
+                        </div>
+                        <label for="x_dm_footer_rbill" string="Footer" colspan="2"/>
+                        <field name="x_dm_footer_rbill" nolabel="1" colspan="2" placeholder="(empty: no footer)"/>
+                        <field name="x_dm_footer_rbill_bold" string="Footer bold"/>
+                        <div colspan="2" class="d-flex flex-wrap gap-2">
+                            <button name="%(action_letterhead_preview)d" type="action" class="btn-link btn-sm" icon="fa-eye"
+                                    string="Preview PDF (Print button)" context="{'dm_preview': 'rbill', 'dm_preview_kind': 'pdf'}"/>
+                            <button name="%(action_letterhead_preview)d" type="action" class="btn-link btn-sm" icon="fa-eye"
+                                    string="Preview PDF (gear menu)" context="{'dm_preview': 'rbill', 'dm_preview_kind': 'pdf_wheel'}"/>
+                            <button name="%(action_letterhead_preview)d" type="action" class="btn-link btn-sm" icon="fa-eye"
+                                    string="Preview Dot Matrix" context="{'dm_preview': 'rbill', 'dm_preview_kind': 'dm'}"/>
+                        </div>
+                    </group>
+                </sheet>
+            </form>
+        </field>
+    </record>
+    <record id="action_warehouse_letterhead_purchase" model="ir.actions.act_window">
+        <field name="name">Purchase Document Letterhead and Footer per Warehouse</field>
+        <field name="res_model">stock.warehouse</field>
+        <field name="view_mode">list,form</field>
+        <field name="view_ids" eval="[(5, 0, 0),
+            (0, 0, {'view_mode': 'list', 'view_id': ref('view_warehouse_letterhead_purchase_list')}),
+            (0, 0, {'view_mode': 'form', 'view_id': ref('view_warehouse_letterhead_purchase_form')})]"/>
+        <field name="context">{'create': False}</field>
+    </record>
+
+    <record id="res_config_settings_view_form_dm_letterhead_warehouse" model="ir.ui.view">
+        <field name="name">res.config.settings.view.form.dm.letterhead.warehouse</field>
+        <field name="model">res.config.settings</field>
+        <field name="inherit_id" ref="sale.res_config_settings_view_form"/>
+        <field name="arch" type="xml">
+            <xpath expr="//block[@name='sale_shipping_setting_container']" position="after">
+                <block title="Document Letterhead" name="dm_letterhead_document">
+                    <setting id="dm_letterhead_warehouse" string="Document Letterhead and Footer per Warehouse"
+                             help="Free text and logo at the top left of Sales Orders, Delivery Orders, Invoices, Credit Notes (PDF and dot matrix) and Internal Transfers / Goods Receipts (dot matrix), per warehouse and per document, replacing the company name, address and phone. Default content: the letterhead of the company owning the warehouse (Internal Transfer / Receipt: company name only), no logo. Footer per document on the last page, above the document number and page line (default: empty, except Invoice: a non-return text).">
+                        <div class="mt8">
+                            <button name="%(action_warehouse_letterhead)d" type="action" string="Set Letterhead and Footer per Warehouse"
+                                    class="btn-link" icon="oi-arrow-right"/>
+                        </div>
+                    </setting>
+                </block>
+            </xpath>
+        </field>
+    </record>
+    <record id="res_config_settings_view_form_dm_letterhead_purchase" model="ir.ui.view">
+        <field name="name">res.config.settings.view.form.dm.letterhead.purchase</field>
+        <field name="model">res.config.settings</field>
+        <field name="inherit_id" ref="purchase.res_config_settings_view_form_purchase"/>
+        <field name="arch" type="xml">
+            <xpath expr="//block[@name='invoicing_settings_container']" position="after">
+                <block title="Document Letterhead" name="dm_letterhead_document_purchase">
+                    <setting id="dm_letterhead_warehouse_purchase" string="Document Letterhead and Footer per Warehouse"
+                             help="Free text and logo at the top left of Purchase Orders / RFQs, Vendor Bills and Vendor Credit Notes (PDF and dot matrix), per warehouse and per document. Default content: company name only, no logo. Footer per document on the last page, above the document number and page line (default: empty).">
+                        <div class="mt8">
+                            <button name="%(action_warehouse_letterhead_purchase)d" type="action" string="Set Letterhead and Footer per Warehouse"
+                                    class="btn-link" icon="oi-arrow-right"/>
+                        </div>
+                    </setting>
+                </block>
+            </xpath>
+        </field>
+    </record>
+</odoo>

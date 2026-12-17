@@ -1,0 +1,609 @@
+<odoo>
+    <!-- Letterhead logo per warehouse and document: choice, custom image and dot-matrix style ('stroke' outline is made in
+         static/src/dotmatrix/logo_style.js). The upload widget (static/src/logo_letterhead/) redraws images as a clean PNG
+         (hidden content in the original file is dropped, PDFs stay small); action_logo_inspect checks again on the server, also for import and API. -->
+
+    <record id="field_stock_warehouse_x_dm_logo_so_source" model="ir.model.fields">
+        <field name="name">x_dm_logo_so_source</field>
+        <field name="field_description">Logo Sales Order / Quotation</field>
+        <field name="help">Logo beside this warehouse's Sales Order / Quotation letterhead: no logo (default), company logo, or custom logo.</field>
+        <field name="model_id" ref="stock.model_stock_warehouse"/>
+        <field name="ttype">selection</field>
+        <field name="store" eval="True"/>
+        <field name="copied" eval="True"/>
+    </record>
+    <record id="selection_stock_warehouse_x_dm_logo_so_source_without" model="ir.model.fields.selection">
+        <field name="field_id" ref="field_stock_warehouse_x_dm_logo_so_source"/>
+        <field name="value">none</field>
+        <field name="name">No logo</field>
+        <field name="sequence">1</field>
+    </record>
+    <record id="selection_stock_warehouse_x_dm_logo_so_source_company" model="ir.model.fields.selection">
+        <field name="field_id" ref="field_stock_warehouse_x_dm_logo_so_source"/>
+        <field name="value">company</field>
+        <field name="name">Company logo</field>
+        <field name="sequence">2</field>
+    </record>
+    <record id="selection_stock_warehouse_x_dm_logo_so_source_custom" model="ir.model.fields.selection">
+        <field name="field_id" ref="field_stock_warehouse_x_dm_logo_so_source"/>
+        <field name="value">custom</field>
+        <field name="name">Custom logo</field>
+        <field name="sequence">3</field>
+    </record>
+    <record id="default_stock_warehouse_x_dm_logo_so_source" model="ir.default">
+        <field name="field_id" ref="field_stock_warehouse_x_dm_logo_so_source"/>
+        <field name="json_value">"none"</field>
+    </record>
+    <record id="field_stock_warehouse_x_dm_logo_so" model="ir.model.fields">
+        <field name="name">x_dm_logo_so</field>
+        <field name="field_description">Sales Order / Quotation Custom Logo</field>
+        <field name="model_id" ref="stock.model_stock_warehouse"/>
+        <field name="ttype">binary</field>
+        <field name="store" eval="True"/>
+        <field name="copied" eval="True"/>
+    </record>
+    <record id="field_stock_warehouse_x_dm_logo_so_style" model="ir.model.fields">
+        <field name="name">x_dm_logo_so_style</field>
+        <field name="field_description">Sales Order / Quotation Logo Style on Dot Matrix</field>
+        <field name="help">Dot matrix printers only print black. Original: the logo colours become dot shading. Outline: only the shape edges (detected automatically). The PDF is not affected.</field>
+        <field name="model_id" ref="stock.model_stock_warehouse"/>
+        <field name="ttype">selection</field>
+        <field name="store" eval="True"/>
+        <field name="copied" eval="True"/>
+    </record>
+    <record id="selection_stock_warehouse_x_dm_logo_so_style_original" model="ir.model.fields.selection">
+        <field name="field_id" ref="field_stock_warehouse_x_dm_logo_so_style"/>
+        <field name="value">original</field>
+        <field name="name">Original (dot shading)</field>
+        <field name="sequence">1</field>
+    </record>
+    <record id="selection_stock_warehouse_x_dm_logo_so_style_stroke" model="ir.model.fields.selection">
+        <field name="field_id" ref="field_stock_warehouse_x_dm_logo_so_style"/>
+        <field name="value">stroke</field>
+        <field name="name">Outline</field>
+        <field name="sequence">2</field>
+    </record>
+    <record id="default_stock_warehouse_x_dm_logo_so_style" model="ir.default">
+        <field name="field_id" ref="field_stock_warehouse_x_dm_logo_so_style"/>
+        <field name="json_value">"original"</field>
+    </record>
+    <record id="field_stock_warehouse_x_dm_logo_do_source" model="ir.model.fields">
+        <field name="name">x_dm_logo_do_source</field>
+        <field name="field_description">Logo Delivery Order</field>
+        <field name="help">Logo beside this warehouse's Delivery Order letterhead: no logo (default), company logo, or custom logo.</field>
+        <field name="model_id" ref="stock.model_stock_warehouse"/>
+        <field name="ttype">selection</field>
+        <field name="store" eval="True"/>
+        <field name="copied" eval="True"/>
+    </record>
+    <record id="selection_stock_warehouse_x_dm_logo_do_source_without" model="ir.model.fields.selection">
+        <field name="field_id" ref="field_stock_warehouse_x_dm_logo_do_source"/>
+        <field name="value">none</field>
+        <field name="name">No logo</field>
+        <field name="sequence">1</field>
+    </record>
+    <record id="selection_stock_warehouse_x_dm_logo_do_source_company" model="ir.model.fields.selection">
+        <field name="field_id" ref="field_stock_warehouse_x_dm_logo_do_source"/>
+        <field name="value">company</field>
+        <field name="name">Company logo</field>
+        <field name="sequence">2</field>
+    </record>
+    <record id="selection_stock_warehouse_x_dm_logo_do_source_custom" model="ir.model.fields.selection">
+        <field name="field_id" ref="field_stock_warehouse_x_dm_logo_do_source"/>
+        <field name="value">custom</field>
+        <field name="name">Custom logo</field>
+        <field name="sequence">3</field>
+    </record>
+    <record id="default_stock_warehouse_x_dm_logo_do_source" model="ir.default">
+        <field name="field_id" ref="field_stock_warehouse_x_dm_logo_do_source"/>
+        <field name="json_value">"none"</field>
+    </record>
+    <record id="field_stock_warehouse_x_dm_logo_do" model="ir.model.fields">
+        <field name="name">x_dm_logo_do</field>
+        <field name="field_description">Delivery Order Custom Logo</field>
+        <field name="model_id" ref="stock.model_stock_warehouse"/>
+        <field name="ttype">binary</field>
+        <field name="store" eval="True"/>
+        <field name="copied" eval="True"/>
+    </record>
+    <record id="field_stock_warehouse_x_dm_logo_do_style" model="ir.model.fields">
+        <field name="name">x_dm_logo_do_style</field>
+        <field name="field_description">Delivery Order Logo Style on Dot Matrix</field>
+        <field name="help">Dot matrix printers only print black. Original: the logo colours become dot shading. Outline: only the shape edges (detected automatically). The PDF is not affected.</field>
+        <field name="model_id" ref="stock.model_stock_warehouse"/>
+        <field name="ttype">selection</field>
+        <field name="store" eval="True"/>
+        <field name="copied" eval="True"/>
+    </record>
+    <record id="selection_stock_warehouse_x_dm_logo_do_style_original" model="ir.model.fields.selection">
+        <field name="field_id" ref="field_stock_warehouse_x_dm_logo_do_style"/>
+        <field name="value">original</field>
+        <field name="name">Original (dot shading)</field>
+        <field name="sequence">1</field>
+    </record>
+    <record id="selection_stock_warehouse_x_dm_logo_do_style_stroke" model="ir.model.fields.selection">
+        <field name="field_id" ref="field_stock_warehouse_x_dm_logo_do_style"/>
+        <field name="value">stroke</field>
+        <field name="name">Outline</field>
+        <field name="sequence">2</field>
+    </record>
+    <record id="default_stock_warehouse_x_dm_logo_do_style" model="ir.default">
+        <field name="field_id" ref="field_stock_warehouse_x_dm_logo_do_style"/>
+        <field name="json_value">"original"</field>
+    </record>
+    <record id="field_stock_warehouse_x_dm_logo_inv_source" model="ir.model.fields">
+        <field name="name">x_dm_logo_inv_source</field>
+        <field name="field_description">Invoice Logo</field>
+        <field name="help">Logo beside this warehouse's Invoice letterhead: no logo (default), company logo, or custom logo.</field>
+        <field name="model_id" ref="stock.model_stock_warehouse"/>
+        <field name="ttype">selection</field>
+        <field name="store" eval="True"/>
+        <field name="copied" eval="True"/>
+    </record>
+    <record id="selection_stock_warehouse_x_dm_logo_inv_source_without" model="ir.model.fields.selection">
+        <field name="field_id" ref="field_stock_warehouse_x_dm_logo_inv_source"/>
+        <field name="value">none</field>
+        <field name="name">No logo</field>
+        <field name="sequence">1</field>
+    </record>
+    <record id="selection_stock_warehouse_x_dm_logo_inv_source_company" model="ir.model.fields.selection">
+        <field name="field_id" ref="field_stock_warehouse_x_dm_logo_inv_source"/>
+        <field name="value">company</field>
+        <field name="name">Company logo</field>
+        <field name="sequence">2</field>
+    </record>
+    <record id="selection_stock_warehouse_x_dm_logo_inv_source_custom" model="ir.model.fields.selection">
+        <field name="field_id" ref="field_stock_warehouse_x_dm_logo_inv_source"/>
+        <field name="value">custom</field>
+        <field name="name">Custom logo</field>
+        <field name="sequence">3</field>
+    </record>
+    <record id="default_stock_warehouse_x_dm_logo_inv_source" model="ir.default">
+        <field name="field_id" ref="field_stock_warehouse_x_dm_logo_inv_source"/>
+        <field name="json_value">"none"</field>
+    </record>
+    <record id="field_stock_warehouse_x_dm_logo_inv" model="ir.model.fields">
+        <field name="name">x_dm_logo_inv</field>
+        <field name="field_description">Invoice Custom Logo</field>
+        <field name="model_id" ref="stock.model_stock_warehouse"/>
+        <field name="ttype">binary</field>
+        <field name="store" eval="True"/>
+        <field name="copied" eval="True"/>
+    </record>
+    <record id="field_stock_warehouse_x_dm_logo_inv_style" model="ir.model.fields">
+        <field name="name">x_dm_logo_inv_style</field>
+        <field name="field_description">Invoice Logo Style on Dot Matrix</field>
+        <field name="help">Dot matrix printers only print black. Original: the logo colours become dot shading. Outline: only the shape edges (detected automatically). The PDF is not affected.</field>
+        <field name="model_id" ref="stock.model_stock_warehouse"/>
+        <field name="ttype">selection</field>
+        <field name="store" eval="True"/>
+        <field name="copied" eval="True"/>
+    </record>
+    <record id="selection_stock_warehouse_x_dm_logo_inv_style_original" model="ir.model.fields.selection">
+        <field name="field_id" ref="field_stock_warehouse_x_dm_logo_inv_style"/>
+        <field name="value">original</field>
+        <field name="name">Original (dot shading)</field>
+        <field name="sequence">1</field>
+    </record>
+    <record id="selection_stock_warehouse_x_dm_logo_inv_style_stroke" model="ir.model.fields.selection">
+        <field name="field_id" ref="field_stock_warehouse_x_dm_logo_inv_style"/>
+        <field name="value">stroke</field>
+        <field name="name">Outline</field>
+        <field name="sequence">2</field>
+    </record>
+    <record id="default_stock_warehouse_x_dm_logo_inv_style" model="ir.default">
+        <field name="field_id" ref="field_stock_warehouse_x_dm_logo_inv_style"/>
+        <field name="json_value">"original"</field>
+    </record>
+    <record id="field_stock_warehouse_x_dm_logo_rinv_source" model="ir.model.fields">
+        <field name="name">x_dm_logo_rinv_source</field>
+        <field name="field_description">Credit Note Logo</field>
+        <field name="help">Logo beside this warehouse's Credit Note letterhead: no logo (default), company logo, or custom logo.</field>
+        <field name="model_id" ref="stock.model_stock_warehouse"/>
+        <field name="ttype">selection</field>
+        <field name="store" eval="True"/>
+        <field name="copied" eval="True"/>
+    </record>
+    <record id="selection_stock_warehouse_x_dm_logo_rinv_source_without" model="ir.model.fields.selection">
+        <field name="field_id" ref="field_stock_warehouse_x_dm_logo_rinv_source"/>
+        <field name="value">none</field>
+        <field name="name">No logo</field>
+        <field name="sequence">1</field>
+    </record>
+    <record id="selection_stock_warehouse_x_dm_logo_rinv_source_company" model="ir.model.fields.selection">
+        <field name="field_id" ref="field_stock_warehouse_x_dm_logo_rinv_source"/>
+        <field name="value">company</field>
+        <field name="name">Company logo</field>
+        <field name="sequence">2</field>
+    </record>
+    <record id="selection_stock_warehouse_x_dm_logo_rinv_source_custom" model="ir.model.fields.selection">
+        <field name="field_id" ref="field_stock_warehouse_x_dm_logo_rinv_source"/>
+        <field name="value">custom</field>
+        <field name="name">Custom logo</field>
+        <field name="sequence">3</field>
+    </record>
+    <record id="default_stock_warehouse_x_dm_logo_rinv_source" model="ir.default">
+        <field name="field_id" ref="field_stock_warehouse_x_dm_logo_rinv_source"/>
+        <field name="json_value">"none"</field>
+    </record>
+    <record id="field_stock_warehouse_x_dm_logo_rinv" model="ir.model.fields">
+        <field name="name">x_dm_logo_rinv</field>
+        <field name="field_description">Credit Note Custom Logo</field>
+        <field name="model_id" ref="stock.model_stock_warehouse"/>
+        <field name="ttype">binary</field>
+        <field name="store" eval="True"/>
+        <field name="copied" eval="True"/>
+    </record>
+    <record id="field_stock_warehouse_x_dm_logo_rinv_style" model="ir.model.fields">
+        <field name="name">x_dm_logo_rinv_style</field>
+        <field name="field_description">Credit Note Logo Style on Dot Matrix</field>
+        <field name="help">Dot matrix printers only print black. Original: the logo colours become dot shading. Outline: only the shape edges (detected automatically). The PDF is not affected.</field>
+        <field name="model_id" ref="stock.model_stock_warehouse"/>
+        <field name="ttype">selection</field>
+        <field name="store" eval="True"/>
+        <field name="copied" eval="True"/>
+    </record>
+    <record id="selection_stock_warehouse_x_dm_logo_rinv_style_original" model="ir.model.fields.selection">
+        <field name="field_id" ref="field_stock_warehouse_x_dm_logo_rinv_style"/>
+        <field name="value">original</field>
+        <field name="name">Original (dot shading)</field>
+        <field name="sequence">1</field>
+    </record>
+    <record id="selection_stock_warehouse_x_dm_logo_rinv_style_stroke" model="ir.model.fields.selection">
+        <field name="field_id" ref="field_stock_warehouse_x_dm_logo_rinv_style"/>
+        <field name="value">stroke</field>
+        <field name="name">Outline</field>
+        <field name="sequence">2</field>
+    </record>
+    <record id="default_stock_warehouse_x_dm_logo_rinv_style" model="ir.default">
+        <field name="field_id" ref="field_stock_warehouse_x_dm_logo_rinv_style"/>
+        <field name="json_value">"original"</field>
+    </record>
+    <record id="field_stock_warehouse_x_dm_logo_int_source" model="ir.model.fields">
+        <field name="name">x_dm_logo_int_source</field>
+        <field name="field_description">Internal Transfer / Receipt Logo</field>
+        <field name="help">Logo beside this warehouse's Internal Transfer / Receipt letterhead: no logo (default), company logo, or custom logo.</field>
+        <field name="model_id" ref="stock.model_stock_warehouse"/>
+        <field name="ttype">selection</field>
+        <field name="store" eval="True"/>
+        <field name="copied" eval="True"/>
+    </record>
+    <record id="selection_stock_warehouse_x_dm_logo_int_source_without" model="ir.model.fields.selection">
+        <field name="field_id" ref="field_stock_warehouse_x_dm_logo_int_source"/>
+        <field name="value">none</field>
+        <field name="name">No logo</field>
+        <field name="sequence">1</field>
+    </record>
+    <record id="selection_stock_warehouse_x_dm_logo_int_source_company" model="ir.model.fields.selection">
+        <field name="field_id" ref="field_stock_warehouse_x_dm_logo_int_source"/>
+        <field name="value">company</field>
+        <field name="name">Company logo</field>
+        <field name="sequence">2</field>
+    </record>
+    <record id="selection_stock_warehouse_x_dm_logo_int_source_custom" model="ir.model.fields.selection">
+        <field name="field_id" ref="field_stock_warehouse_x_dm_logo_int_source"/>
+        <field name="value">custom</field>
+        <field name="name">Custom logo</field>
+        <field name="sequence">3</field>
+    </record>
+    <record id="default_stock_warehouse_x_dm_logo_int_source" model="ir.default">
+        <field name="field_id" ref="field_stock_warehouse_x_dm_logo_int_source"/>
+        <field name="json_value">"none"</field>
+    </record>
+    <record id="field_stock_warehouse_x_dm_logo_int" model="ir.model.fields">
+        <field name="name">x_dm_logo_int</field>
+        <field name="field_description">Internal Transfer / Receipt Custom Logo</field>
+        <field name="model_id" ref="stock.model_stock_warehouse"/>
+        <field name="ttype">binary</field>
+        <field name="store" eval="True"/>
+        <field name="copied" eval="True"/>
+    </record>
+    <record id="field_stock_warehouse_x_dm_logo_int_style" model="ir.model.fields">
+        <field name="name">x_dm_logo_int_style</field>
+        <field name="field_description">Internal Transfer / Receipt Logo Style on Dot Matrix</field>
+        <field name="help">Dot matrix printers only print black. Original: the logo colours become dot shading. Outline: only the shape edges (detected automatically). The PDF is not affected.</field>
+        <field name="model_id" ref="stock.model_stock_warehouse"/>
+        <field name="ttype">selection</field>
+        <field name="store" eval="True"/>
+        <field name="copied" eval="True"/>
+    </record>
+    <record id="selection_stock_warehouse_x_dm_logo_int_style_original" model="ir.model.fields.selection">
+        <field name="field_id" ref="field_stock_warehouse_x_dm_logo_int_style"/>
+        <field name="value">original</field>
+        <field name="name">Original (dot shading)</field>
+        <field name="sequence">1</field>
+    </record>
+    <record id="selection_stock_warehouse_x_dm_logo_int_style_stroke" model="ir.model.fields.selection">
+        <field name="field_id" ref="field_stock_warehouse_x_dm_logo_int_style"/>
+        <field name="value">stroke</field>
+        <field name="name">Outline</field>
+        <field name="sequence">2</field>
+    </record>
+    <record id="default_stock_warehouse_x_dm_logo_int_style" model="ir.default">
+        <field name="field_id" ref="field_stock_warehouse_x_dm_logo_int_style"/>
+        <field name="json_value">"original"</field>
+    </record>
+    <record id="field_stock_warehouse_x_dm_logo_po_source" model="ir.model.fields">
+        <field name="name">x_dm_logo_po_source</field>
+        <field name="field_description">Logo Purchase Order / RFQ</field>
+        <field name="help">Logo beside this warehouse's Purchase Order / RFQ letterhead: no logo (default), company logo, or custom logo.</field>
+        <field name="model_id" ref="stock.model_stock_warehouse"/>
+        <field name="ttype">selection</field>
+        <field name="store" eval="True"/>
+        <field name="copied" eval="True"/>
+    </record>
+    <record id="selection_stock_warehouse_x_dm_logo_po_source_without" model="ir.model.fields.selection">
+        <field name="field_id" ref="field_stock_warehouse_x_dm_logo_po_source"/>
+        <field name="value">none</field>
+        <field name="name">No logo</field>
+        <field name="sequence">1</field>
+    </record>
+    <record id="selection_stock_warehouse_x_dm_logo_po_source_company" model="ir.model.fields.selection">
+        <field name="field_id" ref="field_stock_warehouse_x_dm_logo_po_source"/>
+        <field name="value">company</field>
+        <field name="name">Company logo</field>
+        <field name="sequence">2</field>
+    </record>
+    <record id="selection_stock_warehouse_x_dm_logo_po_source_custom" model="ir.model.fields.selection">
+        <field name="field_id" ref="field_stock_warehouse_x_dm_logo_po_source"/>
+        <field name="value">custom</field>
+        <field name="name">Custom logo</field>
+        <field name="sequence">3</field>
+    </record>
+    <record id="default_stock_warehouse_x_dm_logo_po_source" model="ir.default">
+        <field name="field_id" ref="field_stock_warehouse_x_dm_logo_po_source"/>
+        <field name="json_value">"none"</field>
+    </record>
+    <record id="field_stock_warehouse_x_dm_logo_po" model="ir.model.fields">
+        <field name="name">x_dm_logo_po</field>
+        <field name="field_description">Purchase Order / RFQ Custom Logo</field>
+        <field name="model_id" ref="stock.model_stock_warehouse"/>
+        <field name="ttype">binary</field>
+        <field name="store" eval="True"/>
+        <field name="copied" eval="True"/>
+    </record>
+    <record id="field_stock_warehouse_x_dm_logo_po_style" model="ir.model.fields">
+        <field name="name">x_dm_logo_po_style</field>
+        <field name="field_description">Purchase Order / RFQ Logo Style on Dot Matrix</field>
+        <field name="help">Dot matrix printers only print black. Original: the logo colours become dot shading. Outline: only the shape edges (detected automatically). The PDF is not affected.</field>
+        <field name="model_id" ref="stock.model_stock_warehouse"/>
+        <field name="ttype">selection</field>
+        <field name="store" eval="True"/>
+        <field name="copied" eval="True"/>
+    </record>
+    <record id="selection_stock_warehouse_x_dm_logo_po_style_original" model="ir.model.fields.selection">
+        <field name="field_id" ref="field_stock_warehouse_x_dm_logo_po_style"/>
+        <field name="value">original</field>
+        <field name="name">Original (dot shading)</field>
+        <field name="sequence">1</field>
+    </record>
+    <record id="selection_stock_warehouse_x_dm_logo_po_style_stroke" model="ir.model.fields.selection">
+        <field name="field_id" ref="field_stock_warehouse_x_dm_logo_po_style"/>
+        <field name="value">stroke</field>
+        <field name="name">Outline</field>
+        <field name="sequence">2</field>
+    </record>
+    <record id="default_stock_warehouse_x_dm_logo_po_style" model="ir.default">
+        <field name="field_id" ref="field_stock_warehouse_x_dm_logo_po_style"/>
+        <field name="json_value">"original"</field>
+    </record>
+    <record id="field_stock_warehouse_x_dm_logo_bill_source" model="ir.model.fields">
+        <field name="name">x_dm_logo_bill_source</field>
+        <field name="field_description">Vendor Bill Logo</field>
+        <field name="help">Logo beside this warehouse's Vendor Bill letterhead: no logo (default), company logo, or custom logo.</field>
+        <field name="model_id" ref="stock.model_stock_warehouse"/>
+        <field name="ttype">selection</field>
+        <field name="store" eval="True"/>
+        <field name="copied" eval="True"/>
+    </record>
+    <record id="selection_stock_warehouse_x_dm_logo_bill_source_without" model="ir.model.fields.selection">
+        <field name="field_id" ref="field_stock_warehouse_x_dm_logo_bill_source"/>
+        <field name="value">none</field>
+        <field name="name">No logo</field>
+        <field name="sequence">1</field>
+    </record>
+    <record id="selection_stock_warehouse_x_dm_logo_bill_source_company" model="ir.model.fields.selection">
+        <field name="field_id" ref="field_stock_warehouse_x_dm_logo_bill_source"/>
+        <field name="value">company</field>
+        <field name="name">Company logo</field>
+        <field name="sequence">2</field>
+    </record>
+    <record id="selection_stock_warehouse_x_dm_logo_bill_source_custom" model="ir.model.fields.selection">
+        <field name="field_id" ref="field_stock_warehouse_x_dm_logo_bill_source"/>
+        <field name="value">custom</field>
+        <field name="name">Custom logo</field>
+        <field name="sequence">3</field>
+    </record>
+    <record id="default_stock_warehouse_x_dm_logo_bill_source" model="ir.default">
+        <field name="field_id" ref="field_stock_warehouse_x_dm_logo_bill_source"/>
+        <field name="json_value">"none"</field>
+    </record>
+    <record id="field_stock_warehouse_x_dm_logo_bill" model="ir.model.fields">
+        <field name="name">x_dm_logo_bill</field>
+        <field name="field_description">Vendor Bill Custom Logo</field>
+        <field name="model_id" ref="stock.model_stock_warehouse"/>
+        <field name="ttype">binary</field>
+        <field name="store" eval="True"/>
+        <field name="copied" eval="True"/>
+    </record>
+    <record id="field_stock_warehouse_x_dm_logo_bill_style" model="ir.model.fields">
+        <field name="name">x_dm_logo_bill_style</field>
+        <field name="field_description">Vendor Bill Logo Style on Dot Matrix</field>
+        <field name="help">Dot matrix printers only print black. Original: the logo colours become dot shading. Outline: only the shape edges (detected automatically). The PDF is not affected.</field>
+        <field name="model_id" ref="stock.model_stock_warehouse"/>
+        <field name="ttype">selection</field>
+        <field name="store" eval="True"/>
+        <field name="copied" eval="True"/>
+    </record>
+    <record id="selection_stock_warehouse_x_dm_logo_bill_style_original" model="ir.model.fields.selection">
+        <field name="field_id" ref="field_stock_warehouse_x_dm_logo_bill_style"/>
+        <field name="value">original</field>
+        <field name="name">Original (dot shading)</field>
+        <field name="sequence">1</field>
+    </record>
+    <record id="selection_stock_warehouse_x_dm_logo_bill_style_stroke" model="ir.model.fields.selection">
+        <field name="field_id" ref="field_stock_warehouse_x_dm_logo_bill_style"/>
+        <field name="value">stroke</field>
+        <field name="name">Outline</field>
+        <field name="sequence">2</field>
+    </record>
+    <record id="default_stock_warehouse_x_dm_logo_bill_style" model="ir.default">
+        <field name="field_id" ref="field_stock_warehouse_x_dm_logo_bill_style"/>
+        <field name="json_value">"original"</field>
+    </record>
+    <record id="field_stock_warehouse_x_dm_logo_rbill_source" model="ir.model.fields">
+        <field name="name">x_dm_logo_rbill_source</field>
+        <field name="field_description">Vendor Credit Note Logo</field>
+        <field name="help">Logo beside this warehouse's Vendor Credit Note letterhead: no logo (default), company logo, or custom logo.</field>
+        <field name="model_id" ref="stock.model_stock_warehouse"/>
+        <field name="ttype">selection</field>
+        <field name="store" eval="True"/>
+        <field name="copied" eval="True"/>
+    </record>
+    <record id="selection_stock_warehouse_x_dm_logo_rbill_source_without" model="ir.model.fields.selection">
+        <field name="field_id" ref="field_stock_warehouse_x_dm_logo_rbill_source"/>
+        <field name="value">none</field>
+        <field name="name">No logo</field>
+        <field name="sequence">1</field>
+    </record>
+    <record id="selection_stock_warehouse_x_dm_logo_rbill_source_company" model="ir.model.fields.selection">
+        <field name="field_id" ref="field_stock_warehouse_x_dm_logo_rbill_source"/>
+        <field name="value">company</field>
+        <field name="name">Company logo</field>
+        <field name="sequence">2</field>
+    </record>
+    <record id="selection_stock_warehouse_x_dm_logo_rbill_source_custom" model="ir.model.fields.selection">
+        <field name="field_id" ref="field_stock_warehouse_x_dm_logo_rbill_source"/>
+        <field name="value">custom</field>
+        <field name="name">Custom logo</field>
+        <field name="sequence">3</field>
+    </record>
+    <record id="default_stock_warehouse_x_dm_logo_rbill_source" model="ir.default">
+        <field name="field_id" ref="field_stock_warehouse_x_dm_logo_rbill_source"/>
+        <field name="json_value">"none"</field>
+    </record>
+    <record id="field_stock_warehouse_x_dm_logo_rbill" model="ir.model.fields">
+        <field name="name">x_dm_logo_rbill</field>
+        <field name="field_description">Vendor Credit Note Custom Logo</field>
+        <field name="model_id" ref="stock.model_stock_warehouse"/>
+        <field name="ttype">binary</field>
+        <field name="store" eval="True"/>
+        <field name="copied" eval="True"/>
+    </record>
+    <record id="field_stock_warehouse_x_dm_logo_rbill_style" model="ir.model.fields">
+        <field name="name">x_dm_logo_rbill_style</field>
+        <field name="field_description">Vendor Credit Note Logo Style on Dot Matrix</field>
+        <field name="help">Dot matrix printers only print black. Original: the logo colours become dot shading. Outline: only the shape edges (detected automatically). The PDF is not affected.</field>
+        <field name="model_id" ref="stock.model_stock_warehouse"/>
+        <field name="ttype">selection</field>
+        <field name="store" eval="True"/>
+        <field name="copied" eval="True"/>
+    </record>
+    <record id="selection_stock_warehouse_x_dm_logo_rbill_style_original" model="ir.model.fields.selection">
+        <field name="field_id" ref="field_stock_warehouse_x_dm_logo_rbill_style"/>
+        <field name="value">original</field>
+        <field name="name">Original (dot shading)</field>
+        <field name="sequence">1</field>
+    </record>
+    <record id="selection_stock_warehouse_x_dm_logo_rbill_style_stroke" model="ir.model.fields.selection">
+        <field name="field_id" ref="field_stock_warehouse_x_dm_logo_rbill_style"/>
+        <field name="value">stroke</field>
+        <field name="name">Outline</field>
+        <field name="sequence">2</field>
+    </record>
+    <record id="default_stock_warehouse_x_dm_logo_rbill_style" model="ir.default">
+        <field name="field_id" ref="field_stock_warehouse_x_dm_logo_rbill_style"/>
+        <field name="json_value">"original"</field>
+    </record>
+
+    <!-- Fills empty logo choices on each import; a choice already made is kept. The removed style 'silhouette' becomes
+         'original' here, before data/remove_old.xml deletes that option. -->
+    <record id="action_content_logo_source" model="ir.actions.server">
+        <field name="name">DM Format: fill default letterhead logo choices</field>
+        <field name="model_id" ref="stock.model_stock_warehouse"/>
+        <field name="state">code</field>
+        <field name="group_ids" eval="[(6, 0, [ref('base.group_system')])]"/>
+        <field name="code"><![CDATA[
+DOCUMENT = ['so', 'do', 'inv', 'rinv', 'int', 'po', 'bill', 'rbill']
+DEFAULT = dict([('x_dm_logo_%s_source' % d, 'none') for d in DOCUMENT] + [('x_dm_logo_%s_style' % d, 'original') for d in DOCUMENT])
+FIELD = list(DEFAULT)
+STYLE = ['x_dm_logo_%s_style' % d for d in DOCUMENT]
+# one search; warehouses with the same empty fields (or the old print style 'silhouette') are written together
+condition = [(f, '=', False) for f in FIELD] + [(f, '=', 'silhouette') for f in STYLE]
+empty = env['stock.warehouse'].with_context(active_test=False).search(['|'] * (len(condition) - 1) + condition)
+cluster = {}
+for w in empty:
+    key = tuple([f for f in FIELD if not w[f] or w[f] == 'silhouette'])
+    cluster[key] = cluster.get(key, w.browse()) | w
+for key, warehouse in cluster.items():
+    warehouse.write(dict([(f, DEFAULT[f]) for f in key]))
+]]></field>
+    </record>
+    <function model="ir.actions.server" name="run" eval="[ref('action_content_logo_source')]"/>
+
+    <!-- Only genuine PNG / JPEG by content, max. 1 MB, PNG max. 2000 x 2000 pixels. SVG is rejected: it can contain
+         scripts. Only the file header is decoded, so large images stay fast. -->
+    <record id="automation_logo_inspect" model="base.automation">
+        <field name="name">DM: check warehouse letterhead logo</field>
+        <field name="model_id" ref="stock.model_stock_warehouse"/>
+        <field name="trigger">on_create_or_write</field>
+        <field name="trigger_field_ids" eval="[(6, 0, [ref('field_stock_warehouse_x_dm_logo_so'), ref('field_stock_warehouse_x_dm_logo_do'), ref('field_stock_warehouse_x_dm_logo_inv'), ref('field_stock_warehouse_x_dm_logo_rinv'), ref('field_stock_warehouse_x_dm_logo_int'), ref('field_stock_warehouse_x_dm_logo_po'), ref('field_stock_warehouse_x_dm_logo_bill'), ref('field_stock_warehouse_x_dm_logo_rbill')])]"/>
+    </record>
+    <record id="action_logo_inspect" model="ir.actions.server">
+        <field name="name">DM: check warehouse letterhead logo</field>
+        <field name="model_id" ref="stock.model_stock_warehouse"/>
+        <field name="usage">base_automation</field>
+        <field name="base_automation_id" ref="automation_logo_inspect"/>
+        <field name="state">code</field>
+        <field name="code"><![CDATA[
+# Users whose language is Indonesian get the Indonesian text.
+indonesian = (env.context.get('lang') or '').startswith('id')
+DOCUMENT = ['so', 'do', 'inv', 'rinv', 'int', 'po', 'bill', 'rbill']
+MAX_BYTE = 1024 * 1024
+for rec in records:
+    for d in DOCUMENT:
+        content = rec['x_dm_logo_%s' % d]
+        if not content:
+            continue
+        label = rec._fields['x_dm_logo_%s' % d].string
+        if len(content) * 3 // 4 > MAX_BYTE:
+            raise UserError(("%s gudang %s lebih dari 1 MB. Unggah ulang lewat Atur Kop dan Footer per Gudang: gambar otomatis diperkecil." if indonesian else "%s of warehouse %s is larger than 1 MB. Upload it again through Set Letterhead and Footer per Warehouse: the image is "
+                            "scaled down automatically.") % (label, rec.name))
+        header = b64decode(content[:32])
+        if header[:8] == b'\x89PNG\r\n\x1a\n':
+            width = header[16] * 16777216 + header[17] * 65536 + header[18] * 256 + header[19]
+            height = header[20] * 16777216 + header[21] * 65536 + header[22] * 256 + header[23]
+            if not (0 < width <= 2000 and 0 < height <= 2000):
+                raise UserError(("%s gudang %s terlalu besar (%s x %s piksel, maks. 2000 x 2000)." if indonesian else "%s of warehouse %s is too large (%s x %s pixels, max. 2000 x 2000).") % (label, rec.name, width, height))
+        elif header[:3] != b'\xff\xd8\xff':
+            raise UserError(("%s gudang %s harus gambar PNG atau JPEG." if indonesian else "%s of warehouse %s must be a PNG or JPEG image.") % (label, rec.name))
+]]></field>
+    </record>
+
+    <!-- Logo "Apply" buttons. Context dm_logo_mode: 'document' = all sales and purchase documents of this warehouse, 'warehouse' =
+         this document in all warehouses of the company, 'all' = both. Runs with the user's rights. -->
+    <record id="action_logo_apply" model="ir.actions.server">
+        <field name="name">Apply letterhead logo</field>
+        <field name="model_id" ref="stock.model_stock_warehouse"/>
+        <field name="state">code</field>
+        <field name="code"><![CDATA[
+DOCUMENT = ['so', 'do', 'inv', 'rinv', 'int', 'po', 'bill', 'rbill']
+source = env.context.get('dm_logo_source')
+mode = env.context.get('dm_logo_mode')
+if records and source in DOCUMENT and mode in ('document', 'warehouse', 'all'):
+    all_ = env['stock.warehouse'].search([('company_id', 'in', records.company_id.ids)]) if mode != 'document' else records
+    kind = [source] if mode == 'warehouse' else DOCUMENT
+    for w in records:
+        choice = w['x_dm_logo_%s_source' % source] or 'none'
+        image = w['x_dm_logo_%s' % source] or False
+        style = w['x_dm_logo_%s_style' % source] or 'original'
+        vals = {}
+        for j in kind:
+            vals['x_dm_logo_%s_source' % j] = choice
+            vals['x_dm_logo_%s' % j] = image
+            vals['x_dm_logo_%s_style' % j] = style
+        warehouse = w if mode == 'document' else all_.filtered(lambda x: x.company_id == w.company_id)
+        warehouse.write(vals)
+]]></field>
+    </record>
+</odoo>

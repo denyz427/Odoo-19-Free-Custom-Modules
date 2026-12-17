@@ -1,0 +1,20 @@
+{
+ 'rankdir': 'TB',
+ 'fontsize': 11,
+ 'nodes': [
+  ('a', 'start', {'en': 'Cashier validates payment\n(sale, refund or inserted order)'}),
+  ('b', 'box', {'en': 'Record: next number of this device (1, 2, 3 …),\norder content + SHA-256 hash, signed with the device\'s\nnon-extractable ECDSA P-256 key'}),
+  ('c', 'data', {'en': 'Browser queue (IndexedDB)\n+ seal inside the backup file'}),
+  ('d', 'box', {'en': 'Uploaded separately from the order\n(waits up to 10 min for the order)'}),
+  ('e', 'dec', {'en': 'Server: same number already\nreceived for this device?'}),
+  ('g', 'end', {'en': '"Sent twice (identical)" / "Same number, different contents"'}),
+  ('f', 'dec', {'en': 'Order with this uuid paid on the server?'}),
+  ('h', 'warn', {'en': '"Order not on the server yet" → Orders Not Received\n(checked again on payment and every 10 min)'}),
+  ('i', 'dec', {'en': 'Total, lines and payments equal?'}),
+  ('j', 'start', {'en': '"Matches" (full copy discarded)'}),
+  ('k', 'warn', {'en': '"Differs from the order on the server" → Differences (old → new)'}),
+  ('l', 'note', {'en': 'Missing numbers before it → Number Gaps\n(also from heartbeat "last number" and backup-folder journal)'}),
+ ],
+ 'edges': [('a','b'),('b','c'),('c','d'),('d','e'),('e','g',{'en':'yes'}),('e','f',{'en':'no'}),('e','l',None,{'style':'dashed'}),
+           ('f','h',{'en':'no'}),('f','i',{'en':'yes'}),('i','j',{'en':'yes'}),('i','k',{'en':'no'})],
+}

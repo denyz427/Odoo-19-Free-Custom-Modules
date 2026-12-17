@@ -1,0 +1,24 @@
+// Dot matrix preview in the "Receipt layout" dialog (backend/preview_dot.js).
+.o_dm_receipt_dialog {
+    .o_dm_dot_container {
+        // margin auto instead of align-items center keeps the left edge reachable when zoomed
+        align-items: flex-start;
+        max-height: 80vh;
+        overflow: auto;
+    }
+    .o_dm_dot_canvas {
+        display: block;
+        flex: none;
+        margin: 0 auto;
+        box-shadow: 0 1px 4px rgba(0, 0, 0, .25);
+    }
+    .o_dm_dot_info { font-variant-numeric: tabular-nums; }
+    // Off screen but rendered, like the POS .render-container-parent; not visibility:hidden, which the
+    // style copy would carry into the image.
+    .o_dm_dot_source {
+        position: fixed;
+        left: -10000px;
+        top: 0;
+        pointer-events: none;
+    }
+}

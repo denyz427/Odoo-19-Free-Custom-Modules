@@ -1,0 +1,640 @@
+<?xml version="1.0" encoding="utf-8"?>
+<odoo>
+    <!-- Seal models: a record of every paid sale kept outside the POS's own data, so a deleted or edited sale is detected.
+         Uninstalling the module deletes these models and all their records. Access: data/security.xml.
+         Logic: data/rules.xml. Screens: views/seal_views.xml. POS side: static/src/seal. -->
+
+    <!-- Devices: one per browser profile and POS, written by the POS; only server-stamped values are trusted -->
+    <record id="model_x_dm_seal_device" model="ir.model">
+        <field name="name">POS Seal Device</field>
+        <field name="model">x_dm_seal_device</field>
+        <field name="info">One browser (profile) on one POS that records transaction seals (module dm_transaction_seal).</field>
+    </record>
+    <record id="field_x_dm_seal_device__x_name" model="ir.model.fields">
+        <field name="model_id" ref="model_x_dm_seal_device"/>
+        <field name="name">x_name</field>
+        <field name="field_description">Name</field>
+        <field name="ttype">char</field>
+    </record>
+    <record id="field_x_dm_seal_device__x_lock" model="ir.model.fields">
+        <field name="model_id" ref="model_x_dm_seal_device"/>
+        <field name="name">x_lock</field>
+        <field name="field_description">Device ID</field>
+        <field name="help">Generated randomly by the browser the first time it records; different for every browser and profile.</field>
+        <field name="ttype">char</field>
+        <field name="index" eval="True"/>
+    </record>
+    <record id="field_x_dm_seal_device__x_config_id" model="ir.model.fields">
+        <field name="model_id" ref="model_x_dm_seal_device"/>
+        <field name="name">x_config_id</field>
+        <field name="field_description">POS</field>
+        <field name="ttype">many2one</field>
+        <field name="relation">pos.config</field>
+        <field name="on_delete">set null</field>
+    </record>
+    <record id="field_x_dm_seal_device__x_browser" model="ir.model.fields">
+        <field name="model_id" ref="model_x_dm_seal_device"/>
+        <field name="name">x_browser</field>
+        <field name="field_description">Browser</field>
+        <field name="ttype">char</field>
+    </record>
+    <record id="field_x_dm_seal_device__x_code_odoo" model="ir.model.fields">
+        <field name="model_id" ref="model_x_dm_seal_device"/>
+        <field name="name">x_code_odoo</field>
+        <field name="field_description">Odoo Device Code</field>
+        <field name="help">Device number in the Odoo receipt number (e.g. 59 in 2659-3-1000152). Can change by itself; information only.</field>
+        <field name="ttype">char</field>
+    </record>
+    <record id="field_x_dm_seal_device__x_number_reporting" model="ir.model.fields">
+        <field name="model_id" ref="model_x_dm_seal_device"/>
+        <field name="name">x_number_reporting</field>
+        <field name="field_description">Last Number (POS Report)</field>
+        <field name="ttype">integer</field>
+    </record>
+    <record id="field_x_dm_seal_device__x_pending_sent" model="ir.model.fields">
+        <field name="model_id" ref="model_x_dm_seal_device"/>
+        <field name="name">x_pending_sent</field>
+        <field name="field_description">Unsent Records</field>
+        <field name="ttype">integer</field>
+    </record>
+    <record id="field_x_dm_seal_device__x_number_base" model="ir.model.fields">
+        <field name="model_id" ref="model_x_dm_seal_device"/>
+        <field name="name">x_number_base</field>
+        <field name="field_description">Baseline Number</field>
+        <field name="help">Numbers up to this one were used before the server lost this device's data (module reinstalled or database replaced); they are not counted as a gap. Filled in by the POS when the device registers again.</field>
+        <field name="ttype">integer</field>
+    </record>
+    <record id="field_x_dm_seal_device__x_heartbeat_pc" model="ir.model.fields">
+        <field name="model_id" ref="model_x_dm_seal_device"/>
+        <field name="name">x_heartbeat_pc</field>
+        <field name="field_description">Last Heartbeat (PC Clock)</field>
+        <field name="ttype">datetime</field>
+    </record>
+    <record id="field_x_dm_seal_device__x_last_online" model="ir.model.fields">
+        <field name="model_id" ref="model_x_dm_seal_device"/>
+        <field name="name">x_last_online</field>
+        <field name="field_description">Last Online (Server Clock)</field>
+        <field name="ttype">datetime</field>
+    </record>
+    <!-- Written by the server whenever it works on this device's numbers, so two uploads for one device wait for each
+         other and see each other's records and gaps. Never a trigger field of a rule. -->
+    <record id="field_x_dm_seal_device__x_last_memo" model="ir.model.fields">
+        <field name="model_id" ref="model_x_dm_seal_device"/>
+        <field name="name">x_last_memo</field>
+        <field name="field_description">Last Processed by Server</field>
+        <field name="ttype">datetime</field>
+    </record>
+    <!-- Company of the POS: the company rules of data/security.xml show each company only its own rows -->
+    <record id="field_x_dm_seal_device__x_company_id" model="ir.model.fields">
+        <field name="model_id" ref="model_x_dm_seal_device"/>
+        <field name="name">x_company_id</field>
+        <field name="field_description">Company</field>
+        <field name="ttype">many2one</field>
+        <field name="relation">res.company</field>
+        <field name="related">x_config_id.company_id</field>
+        <field name="readonly" eval="True"/>
+        <field name="store" eval="True"/>
+        <field name="index" eval="True"/>
+        <field name="on_delete">set null</field>
+    </record>
+
+    <!-- Records: POS users create and read, only the server fills the result fields -->
+    <record id="model_x_dm_seal_memo" model="ir.model">
+        <field name="name">Transaction Seal Record</field>
+        <field name="model">x_dm_seal_memo</field>
+        <field name="info">Record of every paid transaction and POS event, made by the POS on the spot (module dm_transaction_seal).</field>
+    </record>
+    <record id="field_x_dm_seal_memo__x_name" model="ir.model.fields">
+        <field name="model_id" ref="model_x_dm_seal_memo"/>
+        <field name="name">x_name</field>
+        <field name="field_description">Record</field>
+        <field name="ttype">char</field>
+    </record>
+    <record id="field_x_dm_seal_memo__x_device_id" model="ir.model.fields">
+        <field name="model_id" ref="model_x_dm_seal_memo"/>
+        <field name="name">x_device_id</field>
+        <field name="field_description">Device</field>
+        <field name="ttype">many2one</field>
+        <field name="relation">x_dm_seal_device</field>
+        <field name="on_delete">restrict</field>
+        <field name="required" eval="True"/>
+        <field name="index" eval="True"/>
+    </record>
+    <record id="field_x_dm_seal_memo__x_kind" model="ir.model.fields">
+        <field name="model_id" ref="model_x_dm_seal_memo"/>
+        <field name="name">x_kind</field>
+        <field name="field_description">Kind</field>
+        <field name="ttype">selection</field>
+        <field name="required" eval="True"/>
+    </record>
+    <record id="selection_x_dm_seal_memo__x_kind_sell" model="ir.model.fields.selection">
+        <field name="field_id" ref="field_x_dm_seal_memo__x_kind"/>
+        <field name="value">sell</field>
+        <field name="name">Sale</field>
+        <field name="sequence">1</field>
+    </record>
+    <record id="selection_x_dm_seal_memo__x_kind_refund" model="ir.model.fields.selection">
+        <field name="field_id" ref="field_x_dm_seal_memo__x_kind"/>
+        <field name="value">refund</field>
+        <field name="name">Refund</field>
+        <field name="sequence">2</field>
+    </record>
+    <record id="selection_x_dm_seal_memo__x_kind_insertion" model="ir.model.fields.selection">
+        <field name="field_id" ref="field_x_dm_seal_memo__x_kind"/>
+        <field name="value">insertion</field>
+        <field name="name">Inserted order (Administrator)</field>
+        <field name="sequence">3</field>
+    </record>
+    <record id="selection_x_dm_seal_memo__x_kind_start" model="ir.model.fields.selection">
+        <field name="field_id" ref="field_x_dm_seal_memo__x_kind"/>
+        <field name="value">start</field>
+        <field name="name">New key</field>
+        <field name="sequence">4</field>
+    </record>
+    <record id="selection_x_dm_seal_memo__x_kind_conn" model="ir.model.fields.selection">
+        <field name="field_id" ref="field_x_dm_seal_memo__x_kind"/>
+        <field name="value">resume</field>
+        <field name="name">Replaces an old device</field>
+        <field name="sequence">5</field>
+    </record>
+    <record id="selection_x_dm_seal_memo__x_kind_reset" model="ir.model.fields.selection">
+        <field name="field_id" ref="field_x_dm_seal_memo__x_kind"/>
+        <field name="value">reset</field>
+        <field name="name">Data reload</field>
+        <field name="sequence">6</field>
+    </record>
+    <record id="selection_x_dm_seal_memo__x_kind_offline" model="ir.model.fields.selection">
+        <field name="field_id" ref="field_x_dm_seal_memo__x_kind"/>
+        <field name="value">offline</field>
+        <field name="name">Offline period</field>
+        <field name="sequence">7</field>
+    </record>
+    <record id="selection_x_dm_seal_memo__x_kind_code_odoo" model="ir.model.fields.selection">
+        <field name="field_id" ref="field_x_dm_seal_memo__x_kind"/>
+        <field name="value">code_odoo</field>
+        <field name="name">Odoo device code changed</field>
+        <field name="sequence">8</field>
+    </record>
+    <record id="selection_x_dm_seal_memo__x_kind_browser" model="ir.model.fields.selection">
+        <field name="field_id" ref="field_x_dm_seal_memo__x_kind"/>
+        <field name="value">browser</field>
+        <field name="name">Opened in a browser that is not allowed</field>
+        <field name="sequence">9</field>
+    </record>
+    <record id="field_x_dm_seal_memo__x_number" model="ir.model.fields">
+        <field name="model_id" ref="model_x_dm_seal_memo"/>
+        <field name="name">x_number</field>
+        <field name="field_description">Number</field>
+        <field name="help">Sequence number of the transaction on this device (1, 2, 3, ...). A number that never arrives = gap.</field>
+        <field name="ttype">integer</field>
+        <field name="index" eval="True"/>
+    </record>
+    <record id="field_x_dm_seal_memo__x_order_uuid" model="ir.model.fields">
+        <field name="model_id" ref="model_x_dm_seal_memo"/>
+        <field name="name">x_order_uuid</field>
+        <field name="field_description">UUID Order</field>
+        <field name="ttype">char</field>
+        <field name="index" eval="True"/>
+    </record>
+    <record id="field_x_dm_seal_memo__x_ticket" model="ir.model.fields">
+        <field name="model_id" ref="model_x_dm_seal_memo"/>
+        <field name="name">x_ticket</field>
+        <field name="field_description">Receipt Number</field>
+        <field name="ttype">char</field>
+    </record>
+    <record id="field_x_dm_seal_memo__x_config_id" model="ir.model.fields">
+        <field name="model_id" ref="model_x_dm_seal_memo"/>
+        <field name="name">x_config_id</field>
+        <field name="field_description">POS</field>
+        <field name="ttype">many2one</field>
+        <field name="relation">pos.config</field>
+        <field name="on_delete">set null</field>
+    </record>
+    <record id="field_x_dm_seal_memo__x_cashier" model="ir.model.fields">
+        <field name="model_id" ref="model_x_dm_seal_memo"/>
+        <field name="name">x_cashier</field>
+        <field name="field_description">Cashier</field>
+        <field name="ttype">char</field>
+    </record>
+    <record id="field_x_dm_seal_memo__x_browser" model="ir.model.fields">
+        <field name="model_id" ref="model_x_dm_seal_memo"/>
+        <field name="name">x_browser</field>
+        <field name="field_description">Browser</field>
+        <field name="ttype">char</field>
+    </record>
+    <record id="field_x_dm_seal_memo__x_code_odoo" model="ir.model.fields">
+        <field name="model_id" ref="model_x_dm_seal_memo"/>
+        <field name="name">x_code_odoo</field>
+        <field name="field_description">Odoo Device Code</field>
+        <field name="ttype">char</field>
+    </record>
+    <record id="field_x_dm_seal_memo__x_time_pc" model="ir.model.fields">
+        <field name="model_id" ref="model_x_dm_seal_memo"/>
+        <field name="name">x_time_pc</field>
+        <field name="field_description">Time (PC Clock)</field>
+        <field name="ttype">datetime</field>
+    </record>
+    <record id="field_x_dm_seal_memo__x_time_done" model="ir.model.fields">
+        <field name="model_id" ref="model_x_dm_seal_memo"/>
+        <field name="name">x_time_done</field>
+        <field name="field_description">Finished (PC Clock)</field>
+        <field name="ttype">datetime</field>
+    </record>
+    <record id="field_x_dm_seal_memo__x_total" model="ir.model.fields">
+        <field name="model_id" ref="model_x_dm_seal_memo"/>
+        <field name="name">x_total</field>
+        <field name="field_description">Total</field>
+        <field name="ttype">float</field>
+    </record>
+    <record id="field_x_dm_seal_memo__x_summary" model="ir.model.fields">
+        <field name="model_id" ref="model_x_dm_seal_memo"/>
+        <field name="name">x_summary</field>
+        <field name="field_description">Summary</field>
+        <field name="ttype">text</field>
+    </record>
+    <record id="field_x_dm_seal_memo__x_data" model="ir.model.fields">
+        <field name="model_id" ref="model_x_dm_seal_memo"/>
+        <field name="name">x_data</field>
+        <field name="field_description">Full Order Data</field>
+        <field name="help">Order data exactly as sent by the POS. Cleared by the server when the same order already exists and matches (saves space).</field>
+        <field name="ttype">text</field>
+    </record>
+    <record id="field_x_dm_seal_memo__x_hash" model="ir.model.fields">
+        <field name="model_id" ref="model_x_dm_seal_memo"/>
+        <field name="name">x_hash</field>
+        <field name="field_description">Data Fingerprint (SHA-256)</field>
+        <field name="ttype">char</field>
+    </record>
+    <record id="field_x_dm_seal_memo__x_mark_hand" model="ir.model.fields">
+        <field name="model_id" ref="model_x_dm_seal_memo"/>
+        <field name="name">x_mark_hand</field>
+        <field name="field_description">Signature</field>
+        <field name="ttype">text</field>
+    </record>
+    <record id="field_x_dm_seal_memo__x_lock_public" model="ir.model.fields">
+        <field name="model_id" ref="model_x_dm_seal_memo"/>
+        <field name="name">x_lock_public</field>
+        <field name="field_description">Public Key</field>
+        <field name="ttype">text</field>
+    </record>
+    <record id="field_x_dm_seal_memo__x_info" model="ir.model.fields">
+        <field name="model_id" ref="model_x_dm_seal_memo"/>
+        <field name="name">x_info</field>
+        <field name="field_description">Info</field>
+        <field name="ttype">text</field>
+    </record>
+    <record id="field_x_dm_seal_memo__x_order_id" model="ir.model.fields">
+        <field name="model_id" ref="model_x_dm_seal_memo"/>
+        <field name="name">x_order_id</field>
+        <field name="field_description">Order on Server</field>
+        <field name="ttype">many2one</field>
+        <field name="relation">pos.order</field>
+        <field name="on_delete">set null</field>
+    </record>
+    <record id="field_x_dm_seal_memo__x_status" model="ir.model.fields">
+        <field name="model_id" ref="model_x_dm_seal_memo"/>
+        <field name="name">x_status</field>
+        <field name="field_description">Status</field>
+        <field name="ttype">selection</field>
+    </record>
+    <record id="selection_x_dm_seal_memo__x_status_waiting" model="ir.model.fields.selection">
+        <field name="field_id" ref="field_x_dm_seal_memo__x_status"/>
+        <field name="value">waiting</field>
+        <field name="name">Order not on the server yet</field>
+        <field name="sequence">1</field>
+    </record>
+    <record id="selection_x_dm_seal_memo__x_status_match" model="ir.model.fields.selection">
+        <field name="field_id" ref="field_x_dm_seal_memo__x_status"/>
+        <field name="value">match</field>
+        <field name="name">Matches</field>
+        <field name="sequence">2</field>
+    </record>
+    <record id="selection_x_dm_seal_memo__x_status_different" model="ir.model.fields.selection">
+        <field name="field_id" ref="field_x_dm_seal_memo__x_status"/>
+        <field name="value">different</field>
+        <field name="name">Differs from the order on the server</field>
+        <field name="sequence">3</field>
+    </record>
+    <record id="selection_x_dm_seal_memo__x_status_double" model="ir.model.fields.selection">
+        <field name="field_id" ref="field_x_dm_seal_memo__x_status"/>
+        <field name="value">double</field>
+        <field name="name">Sent twice (identical)</field>
+        <field name="sequence">4</field>
+    </record>
+    <record id="selection_x_dm_seal_memo__x_status_conflict" model="ir.model.fields.selection">
+        <field name="field_id" ref="field_x_dm_seal_memo__x_status"/>
+        <field name="value">conflict</field>
+        <field name="name">Same number, different contents</field>
+        <field name="sequence">5</field>
+    </record>
+    <record id="selection_x_dm_seal_memo__x_status_info" model="ir.model.fields.selection">
+        <field name="field_id" ref="field_x_dm_seal_memo__x_status"/>
+        <field name="value">info</field>
+        <field name="name">Information</field>
+        <field name="sequence">6</field>
+    </record>
+    <record id="field_x_dm_seal_memo__x_difference" model="ir.model.fields">
+        <field name="model_id" ref="model_x_dm_seal_memo"/>
+        <field name="name">x_difference</field>
+        <field name="field_description">Differences</field>
+        <field name="ttype">text</field>
+    </record>
+    <record id="field_x_dm_seal_memo__x_company_id" model="ir.model.fields">
+        <field name="model_id" ref="model_x_dm_seal_memo"/>
+        <field name="name">x_company_id</field>
+        <field name="field_description">Company</field>
+        <field name="ttype">many2one</field>
+        <field name="relation">res.company</field>
+        <field name="readonly" eval="True"/>
+        <field name="store" eval="True"/>
+        <field name="index" eval="True"/>
+        <field name="on_delete">set null</field>
+        <field name="depends">x_config_id.company_id, x_device_id.x_config_id.company_id</field>
+        <field name="compute"><![CDATA[
+for rec in self:
+    rec['x_company_id'] = (rec.x_config_id or rec.x_device_id.x_config_id).company_id
+]]></field>
+    </record>
+
+    <!-- Gaps: maintained by the server only -->
+    <record id="model_x_dm_seal_gap" model="ir.model">
+        <field name="name">Seal Number Gap</field>
+        <field name="model">x_dm_seal_gap</field>
+        <field name="info">Transaction numbers missing on one POS device, logged by the server (module dm_transaction_seal).</field>
+    </record>
+    <record id="field_x_dm_seal_gap__x_name" model="ir.model.fields">
+        <field name="model_id" ref="model_x_dm_seal_gap"/>
+        <field name="name">x_name</field>
+        <field name="field_description">Gap</field>
+        <field name="ttype">char</field>
+    </record>
+    <record id="field_x_dm_seal_gap__x_device_id" model="ir.model.fields">
+        <field name="model_id" ref="model_x_dm_seal_gap"/>
+        <field name="name">x_device_id</field>
+        <field name="field_description">Device</field>
+        <field name="ttype">many2one</field>
+        <field name="relation">x_dm_seal_device</field>
+        <field name="on_delete">restrict</field>
+        <field name="index" eval="True"/>
+    </record>
+    <record id="field_x_dm_seal_gap__x_config_id" model="ir.model.fields">
+        <field name="model_id" ref="model_x_dm_seal_gap"/>
+        <field name="name">x_config_id</field>
+        <field name="field_description">POS</field>
+        <field name="ttype">many2one</field>
+        <field name="relation">pos.config</field>
+        <field name="on_delete">set null</field>
+    </record>
+    <record id="field_x_dm_seal_gap__x_since" model="ir.model.fields">
+        <field name="model_id" ref="model_x_dm_seal_gap"/>
+        <field name="name">x_since</field>
+        <field name="field_description">From Number</field>
+        <field name="ttype">integer</field>
+    </record>
+    <record id="field_x_dm_seal_gap__x_until" model="ir.model.fields">
+        <field name="model_id" ref="model_x_dm_seal_gap"/>
+        <field name="name">x_until</field>
+        <field name="field_description">To Number</field>
+        <field name="ttype">integer</field>
+    </record>
+    <record id="field_x_dm_seal_gap__x_amount" model="ir.model.fields">
+        <field name="model_id" ref="model_x_dm_seal_gap"/>
+        <field name="name">x_amount</field>
+        <field name="field_description">Missing Count</field>
+        <field name="ttype">integer</field>
+    </record>
+    <record id="field_x_dm_seal_gap__x_time_since" model="ir.model.fields">
+        <field name="model_id" ref="model_x_dm_seal_gap"/>
+        <field name="name">x_time_since</field>
+        <field name="field_description">Between (Start)</field>
+        <field name="help">Time of the last existing record before the gap (server clock).</field>
+        <field name="ttype">datetime</field>
+    </record>
+    <record id="field_x_dm_seal_gap__x_time_until" model="ir.model.fields">
+        <field name="model_id" ref="model_x_dm_seal_gap"/>
+        <field name="name">x_time_until</field>
+        <field name="field_description">Between (End)</field>
+        <field name="help">Time of the first record after the gap, or when the gap was detected (server clock).</field>
+        <field name="ttype">datetime</field>
+    </record>
+    <record id="field_x_dm_seal_gap__x_source" model="ir.model.fields">
+        <field name="model_id" ref="model_x_dm_seal_gap"/>
+        <field name="name">x_source</field>
+        <field name="field_description">Detected from</field>
+        <field name="ttype">selection</field>
+    </record>
+    <record id="selection_x_dm_seal_gap__x_source_sequence" model="ir.model.fields.selection">
+        <field name="field_id" ref="field_x_dm_seal_gap__x_source"/>
+        <field name="value">sequence</field>
+        <field name="name">A later number has arrived</field>
+        <field name="sequence">1</field>
+    </record>
+    <record id="selection_x_dm_seal_gap__x_source_endpoint" model="ir.model.fields.selection">
+        <field name="field_id" ref="field_x_dm_seal_gap__x_source"/>
+        <field name="value">edge</field>
+        <field name="name">POS report (last number)</field>
+        <field name="sequence">2</field>
+    </record>
+    <record id="selection_x_dm_seal_gap__x_source_journal" model="ir.model.fields.selection">
+        <field name="field_id" ref="field_x_dm_seal_gap__x_source"/>
+        <field name="value">journal</field>
+        <field name="name">Journal in the backup folder</field>
+        <field name="sequence">3</field>
+    </record>
+    <record id="field_x_dm_seal_gap__x_status" model="ir.model.fields">
+        <field name="model_id" ref="model_x_dm_seal_gap"/>
+        <field name="name">x_status</field>
+        <field name="field_description">Status</field>
+        <field name="ttype">selection</field>
+    </record>
+    <record id="selection_x_dm_seal_gap__x_status_unclosed" model="ir.model.fields.selection">
+        <field name="field_id" ref="field_x_dm_seal_gap__x_status"/>
+        <field name="value">open</field>
+        <field name="name">Open</field>
+        <field name="sequence">1</field>
+    </record>
+    <record id="selection_x_dm_seal_gap__x_status_populated" model="ir.model.fields.selection">
+        <field name="field_id" ref="field_x_dm_seal_gap__x_status"/>
+        <field name="value">populated</field>
+        <field name="name">Filled</field>
+        <field name="sequence">2</field>
+    </record>
+    <record id="selection_x_dm_seal_gap__x_status_explained" model="ir.model.fields.selection">
+        <field name="field_id" ref="field_x_dm_seal_gap__x_status"/>
+        <field name="value">explained</field>
+        <field name="name">Explained</field>
+        <field name="sequence">3</field>
+    </record>
+    <record id="field_x_dm_seal_gap__x_memo" model="ir.model.fields">
+        <field name="model_id" ref="model_x_dm_seal_gap"/>
+        <field name="name">x_memo</field>
+        <field name="field_description">Explanation</field>
+        <field name="ttype">text</field>
+    </record>
+    <record id="field_x_dm_seal_gap__x_order_id" model="ir.model.fields">
+        <field name="model_id" ref="model_x_dm_seal_gap"/>
+        <field name="name">x_order_id</field>
+        <field name="field_description">Filled with Order</field>
+        <field name="ttype">many2one</field>
+        <field name="relation">pos.order</field>
+        <field name="on_delete">set null</field>
+    </record>
+    <record id="field_x_dm_seal_gap__x_decided_by" model="ir.model.fields">
+        <field name="model_id" ref="model_x_dm_seal_gap"/>
+        <field name="name">x_decided_by</field>
+        <field name="field_description">Status Changed by</field>
+        <field name="ttype">many2one</field>
+        <field name="relation">res.users</field>
+        <field name="on_delete">set null</field>
+    </record>
+    <record id="field_x_dm_seal_gap__x_decided_at" model="ir.model.fields">
+        <field name="model_id" ref="model_x_dm_seal_gap"/>
+        <field name="name">x_decided_at</field>
+        <field name="field_description">Status Changed on</field>
+        <field name="ttype">datetime</field>
+    </record>
+    <record id="field_x_dm_seal_gap__x_company_id" model="ir.model.fields">
+        <field name="model_id" ref="model_x_dm_seal_gap"/>
+        <field name="name">x_company_id</field>
+        <field name="field_description">Company</field>
+        <field name="ttype">many2one</field>
+        <field name="relation">res.company</field>
+        <field name="related">x_config_id.company_id</field>
+        <field name="readonly" eval="True"/>
+        <field name="store" eval="True"/>
+        <field name="index" eval="True"/>
+        <field name="on_delete">set null</field>
+    </record>
+
+    <!-- Needs Review: backup files the POS refused to restore -->
+    <record id="model_x_dm_seal_check" model="ir.model">
+        <field name="name">Needs Review (Seal)</field>
+        <field name="model">x_dm_seal_check</field>
+        <field name="info">Backup files the POS did not restore because they did not pass the seal check (module dm_transaction_seal).</field>
+    </record>
+    <record id="field_x_dm_seal_check__x_name" model="ir.model.fields">
+        <field name="model_id" ref="model_x_dm_seal_check"/>
+        <field name="name">x_name</field>
+        <field name="field_description">Name</field>
+        <field name="ttype">char</field>
+    </record>
+    <record id="field_x_dm_seal_check__x_device_id" model="ir.model.fields">
+        <field name="model_id" ref="model_x_dm_seal_check"/>
+        <field name="name">x_device_id</field>
+        <field name="field_description">Reported by Device</field>
+        <field name="ttype">many2one</field>
+        <field name="relation">x_dm_seal_device</field>
+        <field name="on_delete">set null</field>
+    </record>
+    <record id="field_x_dm_seal_check__x_config_id" model="ir.model.fields">
+        <field name="model_id" ref="model_x_dm_seal_check"/>
+        <field name="name">x_config_id</field>
+        <field name="field_description">POS</field>
+        <field name="ttype">many2one</field>
+        <field name="relation">pos.config</field>
+        <field name="on_delete">set null</field>
+    </record>
+    <record id="field_x_dm_seal_check__x_order_uuid" model="ir.model.fields">
+        <field name="model_id" ref="model_x_dm_seal_check"/>
+        <field name="name">x_order_uuid</field>
+        <field name="field_description">UUID Order</field>
+        <field name="ttype">char</field>
+        <field name="index" eval="True"/>
+    </record>
+    <record id="field_x_dm_seal_check__x_ticket" model="ir.model.fields">
+        <field name="model_id" ref="model_x_dm_seal_check"/>
+        <field name="name">x_ticket</field>
+        <field name="field_description">Receipt Number</field>
+        <field name="ttype">char</field>
+    </record>
+    <record id="field_x_dm_seal_check__x_reason" model="ir.model.fields">
+        <field name="model_id" ref="model_x_dm_seal_check"/>
+        <field name="name">x_reason</field>
+        <field name="field_description">Reason</field>
+        <field name="ttype">text</field>
+    </record>
+    <record id="field_x_dm_seal_check__x_data_file" model="ir.model.fields">
+        <field name="model_id" ref="model_x_dm_seal_check"/>
+        <field name="name">x_data_file</field>
+        <field name="field_description">Order Data in File</field>
+        <field name="ttype">text</field>
+    </record>
+    <record id="field_x_dm_seal_check__x_memo_id" model="ir.model.fields">
+        <field name="model_id" ref="model_x_dm_seal_check"/>
+        <field name="name">x_memo_id</field>
+        <field name="field_description">Record at Payment</field>
+        <field name="ttype">many2one</field>
+        <field name="relation">x_dm_seal_memo</field>
+        <field name="on_delete">set null</field>
+    </record>
+    <record id="field_x_dm_seal_check__x_status" model="ir.model.fields">
+        <field name="model_id" ref="model_x_dm_seal_check"/>
+        <field name="name">x_status</field>
+        <field name="field_description">Status</field>
+        <field name="ttype">selection</field>
+    </record>
+    <record id="selection_x_dm_seal_check__x_status_fresh" model="ir.model.fields.selection">
+        <field name="field_id" ref="field_x_dm_seal_check__x_status"/>
+        <field name="value">new</field>
+        <field name="name">To review</field>
+        <field name="sequence">1</field>
+    </record>
+    <record id="selection_x_dm_seal_check__x_status_original" model="ir.model.fields.selection">
+        <field name="field_id" ref="field_x_dm_seal_check__x_status"/>
+        <field name="value">original</field>
+        <field name="name">Order created from the original version</field>
+        <field name="sequence">2</field>
+    </record>
+    <record id="selection_x_dm_seal_check__x_status_file" model="ir.model.fields.selection">
+        <field name="field_id" ref="field_x_dm_seal_check__x_status"/>
+        <field name="value">file</field>
+        <field name="name">Order created from the file version</field>
+        <field name="sequence">3</field>
+    </record>
+    <record id="selection_x_dm_seal_check__x_status_exists" model="ir.model.fields.selection">
+        <field name="field_id" ref="field_x_dm_seal_check__x_status"/>
+        <field name="value">found</field>
+        <field name="name">Order already on the server</field>
+        <field name="sequence">4</field>
+    </record>
+    <record id="selection_x_dm_seal_check__x_status_reject" model="ir.model.fields.selection">
+        <field name="field_id" ref="field_x_dm_seal_check__x_status"/>
+        <field name="value">reject</field>
+        <field name="name">Rejected</field>
+        <field name="sequence">5</field>
+    </record>
+    <record id="field_x_dm_seal_check__x_decided_by" model="ir.model.fields">
+        <field name="model_id" ref="model_x_dm_seal_check"/>
+        <field name="name">x_decided_by</field>
+        <field name="field_description">Decided by</field>
+        <field name="ttype">many2one</field>
+        <field name="relation">res.users</field>
+        <field name="on_delete">set null</field>
+    </record>
+    <record id="field_x_dm_seal_check__x_decided_at" model="ir.model.fields">
+        <field name="model_id" ref="model_x_dm_seal_check"/>
+        <field name="name">x_decided_at</field>
+        <field name="field_description">Decided on</field>
+        <field name="ttype">datetime</field>
+    </record>
+    <record id="field_x_dm_seal_check__x_order_id" model="ir.model.fields">
+        <field name="model_id" ref="model_x_dm_seal_check"/>
+        <field name="name">x_order_id</field>
+        <field name="field_description">Order</field>
+        <field name="ttype">many2one</field>
+        <field name="relation">pos.order</field>
+        <field name="on_delete">set null</field>
+    </record>
+    <record id="field_x_dm_seal_check__x_company_id" model="ir.model.fields">
+        <field name="model_id" ref="model_x_dm_seal_check"/>
+        <field name="name">x_company_id</field>
+        <field name="field_description">Company</field>
+        <field name="ttype">many2one</field>
+        <field name="relation">res.company</field>
+        <field name="related">x_config_id.company_id</field>
+        <field name="readonly" eval="True"/>
+        <field name="store" eval="True"/>
+        <field name="index" eval="True"/>
+        <field name="on_delete">set null</field>
+    </record>
+</odoo>

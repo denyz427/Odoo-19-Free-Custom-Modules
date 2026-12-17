@@ -1,0 +1,70 @@
+<section class="container py-4">
+  <h1>Packaging Search More</h1>
+  <p class="lead">Pick a unit or packaging (for example "Box of 12") from the <strong>Search More...</strong> dialog instead
+    of a long drop-down list, on the lines of sales orders, purchase orders, invoices and other documents. For users
+    whose products have many packagings.</p>
+  <h2>The problem it solves</h2>
+  <ul>
+    <li>Products sold or bought in many packagings (Box of 6, Box of 12, Carton and so on) give a long Unit drop-down on every document line, where the right packaging is easy to miss.</li>
+  </ul>
+
+  <p style="margin-top: 16px; margin-bottom: 4px"><img src="screenshot_1_unit_search_more.png" alt="A click on the Unit field of a quotation line opens the &quot;Search: Unit&quot; dialog listing Units and seven packagings from Pack of 6 to Pallet of 1000, with the Contains and Reference Unit columns." class="img img-fluid" style="border: 1px solid #ced4da"/></p>
+  <p class="text-muted small" style="margin-bottom: 16px">A click on the Unit field of a quotation line opens the &quot;Search: Unit&quot; dialog listing Units and seven packagings from Pack of 6 to Pallet of 1000, with the Contains and Reference Unit columns.</p>
+
+  <h2>What it does</h2>
+  <ul>
+    <li>A click on the <strong>Unit</strong> field of a line opens the <strong>Search More...</strong> dialog when the
+      product has more than 5 packagings. The base unit of the product is not counted.</li>
+    <li>The dialog has a search box and the columns <strong>Contains</strong> and <strong>Reference Unit</strong>.</li>
+    <li>Products with 5 packagings or fewer keep the normal drop-down list.</li>
+    <li>Typing in the field or pressing an arrow key still shows the normal drop-down list for a quick search. If you
+      typed something and then click, the typed text is used as the search in the dialog.</li>
+    <li>A click right after choosing a product waits until the product has loaded, then opens the right dialog or list.
+      If you typed or moved to another field in the meantime, nothing pops up later.</li>
+    <li>A Unit field that does not know its product (for example a vendor price without a variant) counts the units it
+      can offer: more than 6 opens the dialog.</li>
+  </ul>
+
+  <h2>Where you find it</h2>
+  <p>Everywhere Odoo uses its product Unit picker: lines of Sales Orders, Purchase Orders, Invoices and Bills,
+    Deliveries and Receipts, stock moves, scrap, returns, replenishment, vendor prices, Bills of Materials,
+    Manufacturing, Repair, Expenses, Purchase Agreements and any other screen that uses the same picker.</p>
+  <p>The module adds no menu, button or setting. There is nothing to set up: import the module and it works.</p>
+
+  <h2>What it needs</h2>
+  <table class="table table-sm table-bordered">
+    <tbody>
+      <tr><th>Odoo version</th><td>19.0</td></tr>
+      <tr><th>Edition</th><td>Community and Enterprise</td></tr>
+      <tr><th>Odoo apps it depends on</th><td>Units of Measure (<code>uom</code>) and Web (<code>web</code>), both part
+        of standard Odoo</td></tr>
+      <tr><th>Other modules of this author</th><td>None</td></tr>
+      <tr><th>Anything outside Odoo</th><td>Nothing</td></tr>
+      <tr><th>Odoo Online</th><td>Yes: an importable data module (no Python files)</td></tr>
+    </tbody>
+  </table>
+
+  <h2>What it adds and what an uninstall removes</h2>
+  <p>Nothing is added to the database: no fields, no models, no access rights, no data. The module is one JavaScript
+    file that changes only how the Unit field reacts to a click. Nothing is written to the database. After an
+    uninstall, the Unit field works as in standard Odoo again.</p>
+
+  <h2>Good to know</h2>
+  <ul>
+    <li>The limit of 5 packagings is a constant in the module's JavaScript file. To change it, edit the file and import
+      the module again.</li>
+    <li>Packaging counts are kept in the browser for 60 seconds. After you add or remove packagings, an open page can
+      use the old count for up to 60 seconds; reloading the page uses the new count at once.</li>
+    <li>On a line that is not in edit mode yet, the first click opens the line as in standard Odoo; the second click
+      opens the dialog or the list.</li>
+    <li>Not changed: the <strong>Packagings</strong> field on the product form, the unit buttons of the sales Product
+      Configurator and the <strong>Multiple</strong> field in Replenishment.</li>
+    <li>On phones Odoo already always opens the dialog; that stays as it is.</li>
+    <li>If the number of packagings cannot be read (for example without read access to the product), the normal list is
+      used. If an Odoo update changes the part of Odoo this module adjusts, the module switches itself off and Odoo
+      works as standard.</li>
+  </ul>
+
+  <h2>Languages</h2>
+  <p>English.</p>
+</section>

@@ -1,0 +1,85 @@
+// Receipt layout dialog in the POS Settings; scoped to .o_dm_receipt_dialog so other Odoo pages are untouched.
+.o_dm_receipt_dialog {
+    .o_dm_group {
+        border-top: 1px solid var(--border-color, #dee2e6);
+        padding-top: .75rem;
+    }
+    .o_dm_group_title {
+        font-size: 1rem;
+        font-weight: 600;
+        margin-bottom: .25rem;
+    }
+    .o_dm_line { margin-bottom: .35rem; }
+    .o_dm_narrow { max-width: 10rem; }
+    .o_dm_numeric { width: 5rem; }
+    .o_dm_column input[type="text"] { max-width: 14rem; }
+
+    .o_dm_preview_pinned {
+        position: sticky;
+        top: 0;
+    }
+
+    .o_dm_paper {
+        display: flex;
+        flex-direction: column;
+        align-items: center;
+        gap: 1rem;
+        padding: 1rem .5rem;
+        background: #e9e9e6;
+        border-radius: .25rem;
+        overflow-x: auto;
+        color: #000;
+
+        > .pos-receipt {
+            background: #fff;
+            box-shadow: 0 1px 4px rgba(0, 0, 0, .25);
+        }
+    }
+
+    // Plain text preview logo; the large one sits left-aligned in its box, like the image sent to DmPOS.
+    .o_dm_logo_text {
+        display: block;
+        margin: 0 auto .3em;
+    }
+    .o_dm_page_content { position: relative; }
+    .o_dm_logo_big {
+        position: absolute;
+        object-fit: contain;
+        object-position: left center;
+    }
+
+    // Text mode: one character = one printer column.
+    .o_dm_text {
+        background: #fff;
+        box-shadow: 0 1px 4px rgba(0, 0, 0, .25);
+        padding: 1.2em 1em;
+        box-sizing: content-box;
+        font: 13px/1.25 "Courier New", Consolas, monospace;
+        white-space: pre;
+        .o_dm_b { height: 1.25em; }
+        .o_dm_b.o_dm_h2 { height: 2.5em; }
+        span { display: inline-block; transform-origin: left top; }
+        .o_dm_lg { transform: scaleX(2); margin-right: calc(var(--n) * 1ch); }
+        .o_dm_tg { transform: scaleY(2); }
+        .o_dm_lg.o_dm_tg { transform: scale(2, 2); }
+    }
+
+    // Large receipt: 12 characters per inch, 6 lines per inch (line height = 2 x character width).
+    .o_dm_paper_big { align-items: flex-start; }
+    .o_dm_page {
+        background: #fff;
+        box-shadow: 0 1px 4px rgba(0, 0, 0, .25);
+        padding: .8em 1em;
+        width: 96ch;
+        box-sizing: content-box;
+        font: 12px/1.2 "Courier New", Consolas, monospace;
+        white-space: pre;
+        .o_dm_b { min-height: 1.2em; }
+    }
+    .o_dm_page_label {
+        font: 11px/1.4 system-ui, sans-serif;
+        color: #777;
+        border-bottom: 1px dashed #bbb;
+        margin-bottom: .4em;
+    }
+}

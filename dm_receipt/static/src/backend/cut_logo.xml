@@ -1,0 +1,30 @@
+<?xml version="1.0" encoding="UTF-8"?>
+<templates id="template" xml:space="preserve">
+
+    <!-- Custom receipt logo crop dialog (backend/cut_logo.js). -->
+    <t t-name="dm_receipt.CutLogo">
+        <Dialog title="titleDialog" size="'lg'" contentClass="'o_dm_cut_dialog'">
+            <p class="text-muted small">Move the box or drag its corners to choose the part of the logo that is printed
+                (e.g. only the emblem when the logo is very long). Default: the whole image. Transparent parts
+                become white like receipt paper.</p>
+            <div t-if="state.fail" class="alert alert-danger py-2" t-out="state.fail"/>
+            <div class="o_dm_cut mx-auto" t-attf-style="width: {{ state.width or 560 }}px; height: {{ state.height or 360 }}px;">
+                <img t-att-src="props.src" t-on-load="onLoad" t-on-error="onWrong" draggable="false" alt=""
+                     t-attf-style="width: {{ state.width }}px; height: {{ state.height }}px;"/>
+                <div t-if="state.ready" class="o_dm_cut_box" t-att-style="styleBox"
+                     t-on-pointerdown="(ev) => this.start(ev, 'shift')">
+                    <span class="o_dm_cut_corner nw" t-on-pointerdown.stop="(ev) => this.start(ev, 'nw')"/>
+                    <span class="o_dm_cut_corner ne" t-on-pointerdown.stop="(ev) => this.start(ev, 'ne')"/>
+                    <span class="o_dm_cut_corner sw" t-on-pointerdown.stop="(ev) => this.start(ev, 'sw')"/>
+                    <span class="o_dm_cut_corner se" t-on-pointerdown.stop="(ev) => this.start(ev, 'se')"/>
+                </div>
+            </div>
+            <t t-set-slot="footer">
+                <button class="btn btn-primary" t-on-click="save" t-att-disabled="!state.ready">Use</button>
+                <button class="btn btn-secondary" t-on-click="whole" t-att-disabled="!state.ready">Whole image</button>
+                <button class="btn btn-secondary" t-on-click="props.close">Cancel</button>
+            </t>
+        </Dialog>
+    </t>
+
+</templates>

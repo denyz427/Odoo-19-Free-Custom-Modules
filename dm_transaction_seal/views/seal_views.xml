@@ -1,0 +1,396 @@
+<?xml version="1.0" encoding="utf-8"?>
+<odoo>
+    <!-- Point of Sale > Transaction Seal (data/models.xml), for Point of Sale / Administrator and
+         Role = Administrator. Everything is read-only except the explanation of a gap and the decision buttons;
+         the server refuses the rest anyway (data/rules.xml). Also: the Insertion tab on POS orders. -->
+
+    <!-- Needs Review -->
+    <record id="view_seal_check_list" model="ir.ui.view">
+        <field name="name">x_dm_seal_check.list</field>
+        <field name="model">x_dm_seal_check</field>
+        <field name="arch" type="xml">
+            <list string="Needs Review" create="0" delete="0" default_order="create_date desc"
+                  decoration-danger="x_status == 'new'" decoration-muted="x_status in ('reject', 'found')">
+                <field name="create_date" string="Received"/>
+                <field name="x_config_id"/>
+                <field name="x_ticket"/>
+                <field name="x_reason"/>
+                <field name="x_device_id" optional="hide"/>
+                <field name="x_status"/>
+                <field name="x_decided_by" optional="show"/>
+            </list>
+        </field>
+    </record>
+    <record id="view_seal_check_form" model="ir.ui.view">
+        <field name="name">x_dm_seal_check.form</field>
+        <field name="model">x_dm_seal_check</field>
+        <field name="arch" type="xml">
+            <form string="Needs Review" create="0" delete="0" edit="0">
+                <header>
+                    <button name="%(action_seal_check_original)d" type="action" string="Create Order from Original Version" class="btn-primary"
+                            groups="base.group_system" invisible="x_status != 'new'"
+                            confirm="The order is created from the record made at payment, with its original date, in the POS session that is open now. Continue?"/>
+                    <button name="%(action_seal_check_file)d" type="action" string="Create Order from File Version"
+                            groups="base.group_system" invisible="x_status != 'new'"
+                            confirm="The order is created from the contents of the BACKUP FILE (which did not pass the check), with the date in the file, in the POS session that is open now. Continue?"/>
+                    <button name="%(action_seal_check_reject)d" type="action" string="Reject"
+                            groups="base.group_system,point_of_sale.group_pos_manager" invisible="x_status != 'new'"
+                            confirm="No order will be created from this entry. Continue?"/>
+                    <field name="x_status" widget="statusbar"/>
+                </header>
+                <sheet>
+                    <group>
+                        <group>
+                            <field name="x_ticket"/>
+                            <field name="x_config_id"/>
+                            <field name="x_device_id"/>
+                            <field name="x_order_uuid"/>
+                        </group>
+                        <group>
+                            <field name="create_date" string="Received"/>
+                            <field name="x_memo_id"/>
+                            <field name="x_order_id"/>
+                            <field name="x_decided_by"/>
+                            <field name="x_decided_at"/>
+                        </group>
+                    </group>
+                    <group string="Reason it was not restored automatically">
+                        <field name="x_reason" nolabel="1" colspan="2"/>
+                    </group>
+                    <group string="Order data in the backup file">
+                        <field name="x_data_file" nolabel="1" colspan="2" class="text-break"/>
+                    </group>
+                </sheet>
+            </form>
+        </field>
+    </record>
+    <record id="view_seal_check_search" model="ir.ui.view">
+        <field name="name">x_dm_seal_check.search</field>
+        <field name="model">x_dm_seal_check</field>
+        <field name="arch" type="xml">
+            <search>
+                <field name="x_ticket"/>
+                <field name="x_config_id"/>
+                <filter name="new" string="To review" domain="[('x_status', '=', 'new')]"/>
+                <filter name="decided" string="Decided" domain="[('x_status', '!=', 'new')]"/>
+                <group>
+                    <filter name="by_config" string="POS" context="{'group_by': 'x_config_id'}"/>
+                </group>
+            </search>
+        </field>
+    </record>
+    <record id="action_seal_check_list" model="ir.actions.act_window">
+        <field name="name">Needs Review</field>
+        <field name="res_model">x_dm_seal_check</field>
+        <field name="view_mode">list,form</field>
+        <field name="context">{'search_default_new': 1}</field>
+        <field name="help" type="html"><p>No backup files held by the POS yet.</p>
+            <p>Backup files whose contents changed, have no seal, or do not match the record made at payment are not sent to
+               the server automatically; they appear here to be decided.</p></field>
+    </record>
+
+    <!-- Gaps -->
+    <record id="view_seal_gap_list" model="ir.ui.view">
+        <field name="name">x_dm_seal_gap.list</field>
+        <field name="model">x_dm_seal_gap</field>
+        <field name="arch" type="xml">
+            <list string="Number Gaps" create="0" delete="0" default_order="x_time_since desc"
+                  decoration-danger="x_status == 'open'" decoration-muted="x_status != 'open'">
+                <field name="x_config_id"/>
+                <field name="x_device_id"/>
+                <field name="x_since"/>
+                <field name="x_until"/>
+                <field name="x_amount" sum="Total"/>
+                <field name="x_time_since"/>
+                <field name="x_time_until"/>
+                <field name="x_source" optional="show"/>
+                <field name="x_status"/>
+            </list>
+        </field>
+    </record>
+    <record id="view_seal_gap_form" model="ir.ui.view">
+        <field name="name">x_dm_seal_gap.form</field>
+        <field name="model">x_dm_seal_gap</field>
+        <field name="arch" type="xml">
+            <form string="Number Gaps" create="0" delete="0">
+                <header>
+                    <field name="x_status" widget="statusbar" options="{'clickable': '1'}"
+                           readonly="x_status == 'populated'"/>
+                </header>
+                <sheet>
+                    <div class="text-muted mb-3">Transaction numbers of this device that never reached the server. Filled
+                        automatically when the record arrives late, or by Insert Order (Administrator, in the POS).
+                        If there is a cause (e.g. a test), write the explanation and then choose Explained.</div>
+                    <group>
+                        <group>
+                            <field name="x_config_id" readonly="1"/>
+                            <field name="x_device_id" readonly="1"/>
+                            <field name="x_since" readonly="1"/>
+                            <field name="x_until" readonly="1"/>
+                            <field name="x_amount" readonly="1"/>
+                        </group>
+                        <group>
+                            <field name="x_time_since" readonly="1"/>
+                            <field name="x_time_until" readonly="1"/>
+                            <field name="x_source" readonly="1"/>
+                            <field name="x_order_id" readonly="1"/>
+                            <field name="x_decided_by" readonly="1"/>
+                            <field name="x_decided_at" readonly="1"/>
+                        </group>
+                    </group>
+                    <group string="Explanation">
+                        <field name="x_memo" nolabel="1" colspan="2" readonly="x_status == 'populated'"/>
+                    </group>
+                </sheet>
+            </form>
+        </field>
+    </record>
+    <record id="view_seal_gap_search" model="ir.ui.view">
+        <field name="name">x_dm_seal_gap.search</field>
+        <field name="model">x_dm_seal_gap</field>
+        <field name="arch" type="xml">
+            <search>
+                <field name="x_config_id"/>
+                <field name="x_device_id"/>
+                <filter name="open" string="Open" domain="[('x_status', '=', 'open')]"/>
+                <filter name="done" string="Filled / explained" domain="[('x_status', '!=', 'open')]"/>
+                <group>
+                    <filter name="by_config" string="POS" context="{'group_by': 'x_config_id'}"/>
+                    <filter name="by_device" string="Device" context="{'group_by': 'x_device_id'}"/>
+                </group>
+            </search>
+        </field>
+    </record>
+    <record id="action_seal_gap_list" model="ir.actions.act_window">
+        <field name="name">Number Gaps</field>
+        <field name="res_model">x_dm_seal_gap</field>
+        <field name="view_mode">list,form</field>
+        <field name="context">{'search_default_open': 1}</field>
+        <field name="help" type="html"><p>No transaction numbers are missing.</p></field>
+    </record>
+
+    <!-- Records -->
+    <record id="view_seal_memo_list" model="ir.ui.view">
+        <field name="name">x_dm_seal_memo.list</field>
+        <field name="model">x_dm_seal_memo</field>
+        <field name="arch" type="xml">
+            <list string="Transaction Records" create="0" delete="0" edit="0" default_order="create_date desc"
+                  decoration-danger="x_status in ('different', 'conflict')" decoration-warning="x_status == 'waiting'"
+                  decoration-muted="x_status in ('double', 'info')">
+                <field name="create_date" string="Received"/>
+                <field name="x_time_pc"/>
+                <field name="x_config_id"/>
+                <field name="x_device_id" optional="show"/>
+                <field name="x_number"/>
+                <field name="x_kind"/>
+                <field name="x_ticket"/>
+                <field name="x_cashier" optional="show"/>
+                <field name="x_total" sum="Total"/>
+                <field name="x_status"/>
+                <field name="x_browser" optional="hide"/>
+                <field name="x_code_odoo" optional="hide"/>
+            </list>
+        </field>
+    </record>
+    <record id="view_seal_memo_form" model="ir.ui.view">
+        <field name="name">x_dm_seal_memo.form</field>
+        <field name="model">x_dm_seal_memo</field>
+        <field name="arch" type="xml">
+            <form string="Transaction Records" create="0" delete="0" edit="0">
+                <header>
+                    <button name="%(action_seal_memo_create_order)d" type="action" string="Create Order from This Record"
+                            class="btn-primary" groups="base.group_system"
+                            invisible="x_status != 'waiting' or x_kind not in ('sell', 'refund', 'insertion')"
+                            confirm="This order never reached the server. Create it now from the record made at payment, with its original date, in the POS session that is open now?"/>
+                    <field name="x_status" widget="statusbar"/>
+                </header>
+                <sheet>
+                    <group>
+                        <group>
+                            <field name="x_kind"/>
+                            <field name="x_config_id"/>
+                            <field name="x_device_id"/>
+                            <field name="x_number"/>
+                            <field name="x_ticket"/>
+                            <field name="x_cashier"/>
+                            <field name="x_total"/>
+                        </group>
+                        <group>
+                            <field name="x_time_pc"/>
+                            <field name="x_time_done" invisible="not x_time_done"/>
+                            <field name="create_date" string="Received by Server"/>
+                            <field name="x_order_id"/>
+                            <field name="x_browser"/>
+                            <field name="x_code_odoo"/>
+                        </group>
+                    </group>
+                    <group string="Differences" invisible="not x_difference">
+                        <field name="x_difference" nolabel="1" colspan="2"/>
+                    </group>
+                    <group string="Summary" invisible="not x_summary">
+                        <field name="x_summary" nolabel="1" colspan="2"/>
+                    </group>
+                    <group string="Info" invisible="not x_info">
+                        <field name="x_info" nolabel="1" colspan="2"/>
+                    </group>
+                    <group string="Technical">
+                        <field name="x_order_uuid"/>
+                        <field name="x_hash"/>
+                        <field name="x_mark_hand" class="text-break"/>
+                        <field name="x_lock_public" invisible="not x_lock_public" class="text-break"/>
+                        <field name="x_data" class="text-break"/>
+                    </group>
+                </sheet>
+            </form>
+        </field>
+    </record>
+    <record id="view_seal_memo_search" model="ir.ui.view">
+        <field name="name">x_dm_seal_memo.search</field>
+        <field name="model">x_dm_seal_memo</field>
+        <field name="arch" type="xml">
+            <search>
+                <field name="x_ticket"/>
+                <field name="x_config_id"/>
+                <field name="x_device_id"/>
+                <field name="x_cashier"/>
+                <filter name="transaction" string="Transactions" domain="[('x_kind', 'in', ['sell', 'refund', 'insertion'])]"/>
+                <filter name="event" string="Events" domain="[('x_kind', 'not in', ['sell', 'refund', 'insertion'])]"/>
+                <separator/>
+                <filter name="waiting" string="Order not received yet" domain="[('x_status', '=', 'waiting')]"/>
+                <filter name="different" string="Different / conflict" domain="[('x_status', 'in', ['different', 'conflict'])]"/>
+                <group>
+                    <filter name="by_config" string="POS" context="{'group_by': 'x_config_id'}"/>
+                    <filter name="by_device" string="Device" context="{'group_by': 'x_device_id'}"/>
+                    <filter name="by_kind" string="Kind" context="{'group_by': 'x_kind'}"/>
+                    <filter name="by_status" string="Status" context="{'group_by': 'x_status'}"/>
+                </group>
+            </search>
+        </field>
+    </record>
+    <record id="action_seal_memo_list" model="ir.actions.act_window">
+        <field name="name">Transaction Records</field>
+        <field name="res_model">x_dm_seal_memo</field>
+        <field name="view_mode">list,form</field>
+    </record>
+    <record id="action_seal_no_until" model="ir.actions.act_window">
+        <field name="name">Orders Not Received</field>
+        <field name="res_model">x_dm_seal_memo</field>
+        <field name="view_mode">list,form</field>
+        <field name="domain">[('x_status', '=', 'waiting'), ('x_kind', 'in', ['sell', 'refund', 'insertion'])]</field>
+        <field name="help" type="html"><p>All recorded transactions have reached the server.</p>
+            <p>Here: transactions recorded at payment whose order is not on the server yet. Normal for a short while
+               (POS offline); if it lasts long, the order may have been deleted from the POS before it was sent.</p></field>
+    </record>
+    <record id="action_seal_difference" model="ir.actions.act_window">
+        <field name="name">Differences</field>
+        <field name="res_model">x_dm_seal_memo</field>
+        <field name="view_mode">list,form</field>
+        <field name="domain">[('x_status', 'in', ['different', 'conflict'])]</field>
+        <field name="help" type="html"><p>No orders differ from the record made at payment.</p></field>
+    </record>
+
+    <!-- Devices -->
+    <record id="view_seal_device_list" model="ir.ui.view">
+        <field name="name">x_dm_seal_device.list</field>
+        <field name="model">x_dm_seal_device</field>
+        <field name="arch" type="xml">
+            <list string="Device" create="0" delete="0" default_order="x_last_online desc">
+                <field name="x_name"/>
+                <field name="x_config_id"/>
+                <field name="x_browser"/>
+                <field name="x_code_odoo" optional="show"/>
+                <field name="x_number_reporting"/>
+                <field name="x_pending_sent"/>
+                <field name="x_number_base" optional="hide"/>
+                <field name="x_last_online"/>
+                <field name="create_date" string="First Seen" optional="show"/>
+            </list>
+        </field>
+    </record>
+    <record id="view_seal_device_form" model="ir.ui.view">
+        <field name="name">x_dm_seal_device.form</field>
+        <field name="model">x_dm_seal_device</field>
+        <field name="arch" type="xml">
+            <form string="Device" create="0" delete="0">
+                <sheet>
+                    <div class="oe_title"><h1><field name="x_name"/></h1></div>
+                    <group>
+                        <group>
+                            <field name="x_config_id" readonly="1"/>
+                            <field name="x_browser" readonly="1"/>
+                            <field name="x_code_odoo" readonly="1"/>
+                            <field name="x_lock" readonly="1"/>
+                        </group>
+                        <group>
+                            <field name="x_number_reporting" readonly="1"/>
+                            <field name="x_pending_sent" readonly="1"/>
+                            <field name="x_number_base" readonly="1" invisible="not x_number_base"/>
+                            <field name="x_last_online" readonly="1"/>
+                            <field name="x_heartbeat_pc" readonly="1"/>
+                            <field name="create_date" string="First Seen" readonly="1"/>
+                        </group>
+                    </group>
+                </sheet>
+            </form>
+        </field>
+    </record>
+    <!-- Numbers still unsent by a device that went quiet count as missing only once its journal is found ("resume") -->
+    <record id="view_seal_device_search" model="ir.ui.view">
+        <field name="name">x_dm_seal_device.search</field>
+        <field name="model">x_dm_seal_device</field>
+        <field name="arch" type="xml">
+            <search>
+                <field name="x_name"/>
+                <field name="x_config_id"/>
+                <filter name="idle_pending_sent" string="Idle, with unsent records"
+                        domain="[('x_pending_sent', '&gt;', 0), ('x_last_online', '&lt;', 'now -1d')]"/>
+                <group>
+                    <filter name="by_config" string="POS" context="{'group_by': 'x_config_id'}"/>
+                </group>
+            </search>
+        </field>
+    </record>
+    <record id="action_seal_device_list" model="ir.actions.act_window">
+        <field name="name">Devices</field>
+        <field name="res_model">x_dm_seal_device</field>
+        <field name="view_mode">list,form</field>
+    </record>
+
+    <!-- Menus -->
+    <menuitem id="menu_seal_root" name="Transaction Seal" parent="point_of_sale.menu_point_root" sequence="95"
+              groups="base.group_system,point_of_sale.group_pos_manager"/>
+    <menuitem id="menu_seal_check" name="Needs Review" parent="menu_seal_root" action="action_seal_check_list" sequence="10"/>
+    <menuitem id="menu_seal_gap" name="Number Gaps" parent="menu_seal_root" action="action_seal_gap_list" sequence="20"/>
+    <menuitem id="menu_seal_no_until" name="Orders Not Received" parent="menu_seal_root" action="action_seal_no_until" sequence="30"/>
+    <menuitem id="menu_seal_difference" name="Differences" parent="menu_seal_root" action="action_seal_difference" sequence="40"/>
+    <menuitem id="menu_seal_memo" name="Transaction Records" parent="menu_seal_root" action="action_seal_memo_list" sequence="50"/>
+    <menuitem id="menu_seal_device" name="Devices" parent="menu_seal_root" action="action_seal_device_list" sequence="60"/>
+
+    <!-- POS order: Insertion tab -->
+    <record id="view_pos_order_form_insertion" model="ir.ui.view">
+        <field name="name">pos.order.form.dm.insertion</field>
+        <field name="model">pos.order</field>
+        <field name="inherit_id" ref="point_of_sale.view_pos_pos_form"/>
+        <field name="arch" type="xml">
+            <xpath expr="//page[@name='extra']" position="after">
+                <page string="Insertion" name="dm_insertion" invisible="not x_dm_insertion">
+                    <group>
+                        <group>
+                            <field name="x_dm_insertion" readonly="1"/>
+                            <field name="x_dm_insert_date" readonly="1"/>
+                            <field name="x_dm_insert_gap_id" readonly="1"/>
+                        </group>
+                        <group>
+                            <field name="x_dm_insert_by" readonly="1"/>
+                            <field name="x_dm_insert_at" readonly="1"/>
+                        </group>
+                    </group>
+                    <group string="Reason">
+                        <field name="x_dm_insert_reason" nolabel="1" colspan="2" readonly="1"/>
+                    </group>
+                </page>
+            </xpath>
+        </field>
+    </record>
+
+</odoo>

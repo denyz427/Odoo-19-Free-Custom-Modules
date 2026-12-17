@@ -1,0 +1,66 @@
+<odoo>
+    <!-- Adds three "Print DO" rows to the dm_restriction_rules Extra Rules dialog, numbered after its last rule. No module
+         depends on the other: this runs on import here and is also called by that module on its import (keep the XML ID
+         action_install_rule_printout), so either order works. Without that module nothing is added. -->
+    <record id="action_install_rule_printout" model="ir.actions.server">
+        <field name="name">DM: install the Print DO rows in the Extra Rules (dm_restriction_rules)</field>
+        <field name="model_id" ref="base.model_res_company"/>
+        <field name="state">code</field>
+        <field name="code"><![CDATA[
+ARCH = '''<data>
+    <xpath expr="//div[@name='dm_rule_extra']" position="inside">
+            <separator string="Print DO"/>
+            <div class="d-flex align-items-start gap-3 py-2 border-bottom">
+                <field name="x_dm_rule_tick_partial" widget="boolean_toggle" options="{'autosave': False}" nolabel="1"/>
+                <div class="flex-grow-1">
+                    <label for="x_dm_rule_tick_partial" class="fw-bold" string="[N1]. Automatic: tick &quot;Partially delivered?&quot; when the DO creates a backorder"/>
+                    <div class="text-muted small">ON (default): when DO validation creates a backorder, the "Partially delivered?" box is ticked automatically, so the Ordered, Delivered and Remaining columns are printed too. OFF: not ticked automatically; tick it yourself on the DO when needed. Only for DOs printed by the dm_invoice_do_format module, not dropship.</div>
+                </div>
+            </div>
+            <div class="d-flex align-items-start gap-3 py-2 border-bottom">
+                <div>
+                    <label for="x_dm_do_column" class="fw-bold" string="[N2]. Quantity columns printed on the DO (when &quot;Partially delivered?&quot; is not ticked)"/>
+                    <field name="x_dm_do_column" widget="radio" options="{'horizontal': true}" required="1"/>
+                    <div class="text-muted small">Choose the quantity columns to print (PDF and dot matrix). Default: Delivered only. If "Partially delivered?" is ticked, Ordered, Delivered and Remaining are always printed. This setting is the same as Settings &gt; Sales &gt; Shipping &gt; Delivery Order Columns: changing one changes the other.</div>
+                </div>
+            </div>
+            <div class="d-flex align-items-start gap-3 py-2 border-bottom">
+                <field name="x_dm_do_printout_draft" widget="boolean_toggle" options="{'autosave': False}" nolabel="1"/>
+                <div class="flex-grow-1">
+                    <label for="x_dm_do_printout_draft" class="fw-bold" string="[N3]. DO can be printed before validation"/>
+                    <div class="text-muted small">OFF (default): the dot-matrix print button only appears after the DO is validated, and the contents of a Delivery Slip PDF printed before validation are replaced by a notice. ON: can be printed before validation, also while still Draft. Applies to DOs (dot matrix and the Delivery Slip PDF), Internal Transfer delivery slips and Goods Receipts (dot matrix). Picking Operations is not affected. This setting is the same as Settings &gt; Sales &gt; Shipping &gt; Print Delivery Order before validation: changing one changes the other.</div>
+                </div>
+            </div>
+    </xpath>
+</data>'''
+NAME = 'view_company_form_dm_rule_printout'
+data = env['ir.model.data'].search([('module', '=', 'dm_invoice_do_format'), ('name', '=', NAME)])
+view = env['ir.ui.view'].browse(data.res_id).exists() if data else env['ir.ui.view']
+parent = env.ref('dm_restriction_rules.view_company_form_dm_rule', raise_if_not_found=False)
+if parent and 'name="dm_rule_extra"' in (parent.arch_db or '') and (
+        'x_dm_rule_tick_partial' in env['res.company']._fields):
+    # last rule number of dm_restriction_rules = the biggest number in its toggle labels ("N. title")
+    number = 0
+    for f in env['ir.model.fields'].search([('model', '=', 'res.company'), ('name', '=like', 'x_dm_rule_%')]):
+        initial = (f.field_description or '').split('. ')[0]
+        if initial.isdigit():
+            number = max(number, int(initial))
+    arch = ARCH.replace('[N1]', str(number + 1)).replace('[N2]', str(number + 2)).replace('[N3]', str(number + 3))
+    vals = {'name': 'res.company.form.dm.rule.printout', 'model': 'res.company', 'inherit_id': parent.id, 'arch': arch}
+    if view:
+        view.write(vals)
+    else:
+        view = env['ir.ui.view'].create(vals)
+        if data:
+            data.write({'res_id': view.id})
+        else:
+            env['ir.model.data'].create({'module': 'dm_invoice_do_format', 'name': NAME, 'model': 'ir.ui.view',
+                                         'res_id': view.id})
+elif data:
+    # dm_restriction_rules uninstalled: its dialog and this view are gone, so clean up the old XML ID
+    view.unlink()
+    data.unlink()
+]]></field>
+    </record>
+    <function model="ir.actions.server" name="run" eval="[ref('action_install_rule_printout')]"/>
+</odoo>

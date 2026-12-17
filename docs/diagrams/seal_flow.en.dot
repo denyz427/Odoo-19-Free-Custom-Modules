@@ -1,0 +1,28 @@
+digraph G {
+  graph [fontname="Carlito", bgcolor="white", pad="0.25", nodesep="0.35", ranksep="0.4", rankdir=TB, newrank=true];
+  node [fontname="Carlito", fontsize=11, margin="0.15,0.07"];
+  edge [fontname="Carlito", fontsize=10, color="#595959", arrowsize=0.8];
+  a [label="Cashier validates payment\n(sale, refund or inserted order)", shape=box, style="rounded,filled", fillcolor="#E2EFDA", color="#548235"];
+  b [label="Record: next number of this device (1, 2, 3 …),\norder content + SHA-256 hash, signed with the device's\nnon-extractable ECDSA P-256 key", shape=box, style="rounded,filled", fillcolor="#DDEBF7", color="#2E75B6"];
+  c [label="Browser queue (IndexedDB)\n+ seal inside the backup file", shape=cylinder, style="filled", fillcolor="#EDE2F6", color="#7030A0"];
+  d [label="Uploaded separately from the order\n(waits up to 10 min for the order)", shape=box, style="rounded,filled", fillcolor="#DDEBF7", color="#2E75B6"];
+  e [label="Server: same number already\nreceived for this device?", shape=diamond, style="filled", fillcolor="#FFF2CC", color="#BF8F00"];
+  g [label="\"Sent twice (identical)\" / \"Same number, different contents\"", shape=box, style="rounded,filled", fillcolor="#EDEDED", color="#7F7F7F"];
+  f [label="Order with this uuid paid on the server?", shape=diamond, style="filled", fillcolor="#FFF2CC", color="#BF8F00"];
+  h [label="\"Order not on the server yet\" → Orders Not Received\n(checked again on payment and every 10 min)", shape=box, style="rounded,filled", fillcolor="#FBE5E5", color="#C00000"];
+  i [label="Total, lines and payments equal?", shape=diamond, style="filled", fillcolor="#FFF2CC", color="#BF8F00"];
+  j [label="\"Matches\" (full copy discarded)", shape=box, style="rounded,filled", fillcolor="#E2EFDA", color="#548235"];
+  k [label="\"Differs from the order on the server\" → Differences (old → new)", shape=box, style="rounded,filled", fillcolor="#FBE5E5", color="#C00000"];
+  l [label="Missing numbers before it → Number Gaps\n(also from heartbeat \"last number\" and backup-folder journal)", shape=note, style="filled", fillcolor="#FFFDE7", color="#A6A6A6"];
+  a -> b;
+  b -> c;
+  c -> d;
+  d -> e;
+  e -> g [label="yes"];
+  e -> f [label="no"];
+  e -> l [style="dashed"];
+  f -> h [label="no"];
+  f -> i [label="yes"];
+  i -> j [label="yes"];
+  i -> k [label="no"];
+}

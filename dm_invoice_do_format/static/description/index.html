@@ -1,0 +1,114 @@
+<section class="container py-4">
+  <h1>Invoice Dot Matrix &amp; PDF</h1>
+  <p class="lead">Print quotations, sales orders, invoices, credit notes and delivery slips on 9.5 &times; 5.5 inch
+    continuous-form paper, on a dot-matrix printer or as a PDF, and purchase orders and vendor bills on A4 or dot matrix.
+    The module replaces Odoo's own A4 layout of the sales documents with the continuous-form one.</p>
+  <div class="alert alert-warning">
+    <strong>Dot-matrix printing needs DmPOS</strong>, a free Windows program by the same author that runs on each PC that
+    prints. DmPOS is not part of this module and is not on the Odoo Apps store: ask for it through the support contact of this app. Without DmPOS the PDF layouts work; printing on a dot-matrix printer and
+    printing without the print dialog do not.
+  </div>
+
+  <h2>The problem it solves</h2>
+  <ul>
+    <li>Odoo has no continuous-form layout, and a PDF sent to a dot-matrix printer prints as a picture: slow, loud and less sharp than its text mode, through the print dialog each time.</li>
+  </ul>
+
+  <p style="margin-top: 16px; margin-bottom: 4px"><img src="screenshot_1_dot_matrix_preview.png" alt="The &quot;Dot matrix preview INV/2026/00010&quot; dialog shows the 80-column text page of a posted invoice with the letterhead &quot;Example Company / 12 Example Street, Tel. 000-000-0000&quot;, the SALES INVOICE title, three lines with Odoo&#x27;s own discount percentage in the &quot;Disc%&quot; column (10, 5, 0), the amount in words (always in Indonesian), Prepared By / Received By signatures, &quot;Disc. Amount&quot; and &quot;TOTAL&quot;, and the 14-day return footer." class="img img-fluid" style="border: 1px solid #ced4da"/></p>
+  <p class="text-muted small" style="margin-bottom: 16px">The &quot;Dot matrix preview INV/2026/00010&quot; dialog shows the 80-column text page of a posted invoice with the letterhead &quot;Example Company / 12 Example Street, Tel. 000-000-0000&quot;, the SALES INVOICE title, three lines with Odoo&#x27;s own discount percentage in the &quot;Disc%&quot; column (10, 5, 0), the amount in words (always in Indonesian), Prepared By / Received By signatures, &quot;Disc. Amount&quot; and &quot;TOTAL&quot;, and the 14-day return footer.</p>
+
+  <h2>What it does</h2>
+  <ul>
+    <li>Print Quotations, Sales Orders, Invoices, Credit Notes and Delivery Slips on a dot-matrix printer with the
+      printer's own fonts, with a preview on screen. Internal Transfers, Receipts, Dropships, Purchase Orders and Vendor
+      Bills can be printed the same way.</li>
+    <li>PDF layout on 9.5 &times; 5.5 inch continuous-form paper (one long folded sheet, not single pages) for
+      Quotations and Sales Orders, Invoices and Credit Notes, and Delivery Slips. Signatures and totals are printed only
+      on the last page. Picking Operations is printed on the same paper.</li>
+    <li>Print Quotations and Sales Orders without prices.</li>
+    <li>A4 PDF layout for Purchase Orders, RFQs (without prices), Vendor Bills and Vendor Credit Notes. One click sends
+      it to a laser printer, or else to the browser print dialog, or else downloads it.</li>
+    <li>Set letterhead text, logo, footer and bold style per warehouse and per document type. The invoice footer starts
+      with a 14-day return notice that can be changed or cleared.</li>
+    <li>See one discount column on every document: the stacked label (for example <code>10+2</code>) when
+      Global &amp; Fixed Discounts is installed, otherwise Odoo's own discount percentage; the Rp amount when there are
+      only Rp discounts (needs that module); no column without discount.</li>
+    <li>Credit notes print a RETURN mark and the return reason.</li>
+    <li>The name of the user who prints is written under <strong>Prepared By</strong> (transfers keep a line).</li>
+    <li>Choose a <strong>Sales (Employee)</strong> on a quotation; it is carried to the invoice and printed. Its
+      drop-down list offers employees of every company in the user's Companies.</li>
+    <li>A <strong>Partially delivered?</strong> tick on outgoing deliveries is set when validation creates a backorder
+      (the rest of the goods, delivered later); the Delivery Slip then prints Ordered, Delivered and Remaining.</li>
+  </ul>
+  <p style="margin-top: 16px; margin-bottom: 4px"><img src="screenshot_2_invoice_layout_html.png" alt="The continuous-form invoice layout as an HTML page (/report/html/account.report_invoice): the letterhead &quot;Example Company / 12 Example Street, Tel. 000-000-0000&quot;, &quot;SALES INVOICE&quot; with &quot;No. INV/2026/00010&quot;, a &quot;Disc.%&quot; column with Odoo&#x27;s discount percentage, Payment Communication and Recipient Bank lines, Prepared By / Received By signatures, &quot;Total Discount&quot; and &quot;Total&quot; in Rupiah, and the warehouse footer." class="img img-fluid" style="border: 1px solid #ced4da"/></p>
+  <p class="text-muted small" style="margin-bottom: 16px">The continuous-form invoice layout as an HTML page (/report/html/account.report_invoice): the letterhead &quot;Example Company / 12 Example Street, Tel. 000-000-0000&quot;, &quot;SALES INVOICE&quot; with &quot;No. INV/2026/00010&quot;, a &quot;Disc.%&quot; column with Odoo&#x27;s discount percentage, Payment Communication and Recipient Bank lines, Prepared By / Received By signatures, &quot;Total Discount&quot; and &quot;Total&quot; in Rupiah, and the warehouse footer.</p>
+  <p style="margin-top: 16px; margin-bottom: 4px"><img src="screenshot_3_letterhead_per_warehouse.png" alt="The &quot;Main Warehouse&quot; letterhead form, opened from the &quot;Set Letterhead and Footer per Warehouse&quot; button in Settings &gt; Sales, shows the SALES ORDER / QUOTATION letterhead text &quot;Example Company / 12 Example Street, Tel. 000-000-0000&quot;, the &quot;First line bold&quot; and &quot;Other lines bold&quot; options, the Apply buttons, the Logo choice (No logo / Company logo / Custom logo), the Footer and &quot;Footer bold&quot; fields, and the &quot;Preview PDF&quot; and &quot;Preview Dot Matrix&quot; buttons." class="img img-fluid" style="border: 1px solid #ced4da"/></p>
+  <p class="text-muted small" style="margin-bottom: 16px">The &quot;Main Warehouse&quot; letterhead form, opened from the &quot;Set Letterhead and Footer per Warehouse&quot; button in Settings &gt; Sales, shows the SALES ORDER / QUOTATION letterhead text &quot;Example Company / 12 Example Street, Tel. 000-000-0000&quot;, the &quot;First line bold&quot; and &quot;Other lines bold&quot; options, the Apply buttons, the Logo choice (No logo / Company logo / Custom logo), the Footer and &quot;Footer bold&quot; fields, and the &quot;Preview PDF&quot; and &quot;Preview Dot Matrix&quot; buttons.</p>
+
+  <h2>Where you find it</h2>
+  <ul>
+    <li>Form header buttons: <strong>Print Quotation</strong>, <strong>Print Quotation without Prices</strong>,
+      <strong>Print SO</strong>, <strong>Print SO without Prices</strong>, <strong>Print Invoice</strong>,
+      <strong>Print Invoice without Payments</strong>, <strong>Print Delivery Order</strong>, <strong>Print Goods
+      Receipt</strong>, <strong>Print Dropship</strong>, <strong>Dot Matrix Preview</strong>, <strong>Print
+      PO</strong>, <strong>Print RFQ</strong>, <strong>Print Bill</strong>, <strong>Print Bill without
+      Payments</strong>.</li>
+    <li>More dot-matrix entries in the gear menu (Print); Odoo's own Print reports use the new layouts.</li>
+    <li>Settings &gt; Sales &gt; Document Letterhead: <strong>Set Letterhead and Footer per Warehouse</strong> and
+      <strong>DmPOS Address</strong>; Settings &gt; Purchase &gt; Document Letterhead: the same button for purchase
+      documents. Each warehouse form has Apply and Preview buttons.</li>
+    <li>Settings &gt; Sales &gt; Shipping: <strong>Print Delivery Order before validation</strong> and
+      <strong>Delivery Order Columns</strong>.</li>
+  </ul>
+
+  <h2>How to set it up</h2>
+  <ol>
+    <li>Import this module. For the stacked discount label, Global &amp; Fixed Discounts (<code>dm_discount</code>)
+      3.7.0 or later can be installed before or after it; no new import of this module is needed.</li>
+    <li>For dot-matrix and direct laser printing, run DmPOS on each PC that prints. The default <strong>DmPOS
+      Address</strong> points to DmPOS on the same PC; if DmPOS uses another port, change it.</li>
+    <li>Open <strong>Set Letterhead and Footer per Warehouse</strong> and check letterhead, logo and footer of each
+      document.</li>
+  </ol>
+
+  <h2>What it needs</h2>
+  <table class="table table-sm table-bordered">
+    <tbody>
+      <tr><th>Odoo version</th><td>19.0</td></tr>
+      <tr><th>Edition</th><td>Community and Enterprise</td></tr>
+      <tr><th>Odoo apps it depends on</th><td>Invoicing (<code>account</code>), Inventory (<code>stock</code>), Sales
+        (<code>sale</code>, <code>sale_stock</code>), Purchase (<code>purchase</code>), Employees (<code>hr</code>),
+        Automation Rules (<code>base_automation</code>)</td></tr>
+      <tr><th>Other modules of this author</th><td>None needed. Works with Global &amp; Fixed Discounts (<code>dm_discount</code>), whose discount
+        label it prints when installed. Works with Restriction Rules (<code>dm_restriction_rules</code>): adds three Print DO rows to its dialog and locks
+        Sales (Employee) and Partially delivered? when that module locks the document.</td></tr>
+      <tr><th>Anything outside Odoo</th><td>For dot-matrix printing and direct laser printing: DmPOS, a free Windows
+        program by the same author, on the PC that prints.</td></tr>
+      <tr><th>Odoo Online</th><td>Yes: an importable data module (no Python files)</td></tr>
+    </tbody>
+  </table>
+
+  <h2>What it adds and what an uninstall removes</h2>
+  <p>No new models. It adds fields on warehouses (letterhead, logo, footer and bold for 8 document types), company
+    settings, the Sales (Employee) and Partially delivered? fields, 4 paper formats, report templates, 3 automation
+    rules and server actions. Logos are checked on the server: PNG or JPEG only, at most 1 MB.</p>
+  <p>An uninstall deletes all these fields and their contents (letterhead texts, logos, footers, Sales (Employee),
+    Partially delivered?). All print layouts return to Odoo's standard. Documents are not changed.</p>
+
+  <h2>Good to know</h2>
+  <ul>
+    <li>The continuous-form layouts are used whatever Document Layout the company has chosen.</li>
+    <li>Customer invoices print no Taxes column; line amounts include tax.</li>
+    <li>On dot matrix, the amount in words is always written in Indonesian with the word "rupiah" (for example
+      "satu juta ... rupiah"), whatever the currency or the user's language.</li>
+    <li>The company logo is no longer printed by itself on sales PDFs: choose <strong>Company logo</strong> or a custom
+      logo per warehouse and document to print one.</li>
+    <li>The Sales (Employee) drop-down offers employees of all the user's companies, but <strong>Search More...</strong>
+      lists only the companies ticked in the company switcher.</li>
+    <li>An outgoing delivery can be printed only after validation, unless <strong>Print Delivery Order before
+      validation</strong> is on.</li>
+  </ul>
+
+  <h2>Languages</h2>
+  <p>English. Screens are also shown in Bahasa Indonesia for users with that language.</p>
+</section>

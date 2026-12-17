@@ -1,0 +1,34 @@
+<odoo>
+    <!-- Sales (Employee) on orders and invoices. allowed_company_ids [] makes the typed-name drop-down offer employees of all
+         the user's companies, not only the ticked ones (19.0: Environment.companies); "Search More..." and the phone layout
+         keep the ticked companies. Odoo's employee rules still hide companies the user is not allowed in.
+         Printing reads the name with sudo (views/report_style.xml, views/dotmatrix_*.xml). -->
+    <record id="view_order_form_sales_employee" model="ir.ui.view">
+        <field name="name">sale.order.form.dm.sales.employee</field>
+        <field name="model">sale.order</field>
+        <field name="inherit_id" ref="sale.view_order_form"/>
+        <field name="arch" type="xml">
+            <xpath expr="//group[@name='order_details']/field[@name='payment_term_id']" position="after">
+                <!-- readonly: locked by the Extra Rules (data/sales_employee_fields.xml) -->
+                <field name="x_dm_employee_locked" invisible="1"/>
+                <field name="x_sales_employee_id" options="{'no_create': True, 'no_open': True}"
+                       context="{'allowed_company_ids': []}" readonly="x_dm_employee_locked"/>
+            </xpath>
+        </field>
+    </record>
+
+    <record id="view_move_form_sales_employee" model="ir.ui.view">
+        <field name="name">account.move.form.dm.sales.employee</field>
+        <field name="model">account.move</field>
+        <field name="inherit_id" ref="account.view_move_form"/>
+        <field name="arch" type="xml">
+            <xpath expr="//group[@id='header_right_group']" position="inside">
+                <field name="x_dm_employee_locked" invisible="1"/>
+                <field name="x_sales_employee_id" options="{'no_create': True, 'no_open': True}"
+                       context="{'allowed_company_ids': []}"
+                       invisible="move_type not in ('out_invoice', 'out_refund')" readonly="x_dm_employee_locked"/>
+            </xpath>
+        </field>
+    </record>
+
+</odoo>

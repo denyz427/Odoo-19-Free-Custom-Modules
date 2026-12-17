@@ -1,0 +1,357 @@
+<odoo>
+    <!-- Letterhead text per warehouse and document (codes so, do, inv, rinv, int = Internal Transfer and Receipt; po, bill,
+         rbill). It replaces the whole default left letterhead, max. 3 lines so the fixed letterhead height holds. Form in
+         views/letterhead_warehouse_views.xml, logo in data/logo_letterhead.xml. The text follows the company data until it
+         is changed (marker x_dm_letterhead_<doc>_change). Invoices / bills use the warehouse of their SO / PO; from several
+         warehouses or none, the company letterhead is printed.
+         The default text is in each compute AND in action_letterhead_change: change both. -->
+    <record id="field_stock_warehouse_x_dm_letterhead_so_change" model="ir.model.fields">
+        <field name="name">x_dm_letterhead_so_change</field>
+        <field name="field_description">Sales Order / Quotation Letterhead Changed</field>
+        <field name="help">This warehouse's Sales Order / Quotation letterhead text differs from the company letterhead (it was changed), so it no longer follows the company data.</field>
+        <field name="model_id" ref="stock.model_stock_warehouse"/>
+        <field name="ttype">boolean</field>
+        <field name="store" eval="True"/>
+        <field name="readonly" eval="True"/>
+        <field name="copied" eval="True"/>
+    </record>
+    <record id="field_stock_warehouse_x_dm_letterhead_do_change" model="ir.model.fields">
+        <field name="name">x_dm_letterhead_do_change</field>
+        <field name="field_description">Delivery Order Letterhead Changed</field>
+        <field name="help">This warehouse's Delivery Order letterhead text differs from the company letterhead (it was changed), so it no longer follows the company data.</field>
+        <field name="model_id" ref="stock.model_stock_warehouse"/>
+        <field name="ttype">boolean</field>
+        <field name="store" eval="True"/>
+        <field name="readonly" eval="True"/>
+        <field name="copied" eval="True"/>
+    </record>
+    <record id="field_stock_warehouse_x_dm_letterhead_inv_change" model="ir.model.fields">
+        <field name="name">x_dm_letterhead_inv_change</field>
+        <field name="field_description">Invoice Letterhead Changed</field>
+        <field name="help">This warehouse's Invoice letterhead text differs from the company letterhead (it was changed), so it no longer follows the company data.</field>
+        <field name="model_id" ref="stock.model_stock_warehouse"/>
+        <field name="ttype">boolean</field>
+        <field name="store" eval="True"/>
+        <field name="readonly" eval="True"/>
+        <field name="copied" eval="True"/>
+    </record>
+    <record id="field_stock_warehouse_x_dm_letterhead_rinv_change" model="ir.model.fields">
+        <field name="name">x_dm_letterhead_rinv_change</field>
+        <field name="field_description">Credit Note Letterhead Changed</field>
+        <field name="help">This warehouse's Credit Note letterhead text differs from the company letterhead (it was changed), so it no longer follows the company data.</field>
+        <field name="model_id" ref="stock.model_stock_warehouse"/>
+        <field name="ttype">boolean</field>
+        <field name="store" eval="True"/>
+        <field name="readonly" eval="True"/>
+        <field name="copied" eval="True"/>
+    </record>
+    <record id="field_stock_warehouse_x_dm_letterhead_int_change" model="ir.model.fields">
+        <field name="name">x_dm_letterhead_int_change</field>
+        <field name="field_description">Internal Transfer / Receipt Letterhead Changed</field>
+        <field name="help">This warehouse's Internal Transfer / Receipt letterhead text differs from the company name (it was changed), so it no longer follows the company data.</field>
+        <field name="model_id" ref="stock.model_stock_warehouse"/>
+        <field name="ttype">boolean</field>
+        <field name="store" eval="True"/>
+        <field name="readonly" eval="True"/>
+        <field name="copied" eval="True"/>
+    </record>
+    <record id="field_stock_warehouse_x_dm_letterhead_po_change" model="ir.model.fields">
+        <field name="name">x_dm_letterhead_po_change</field>
+        <field name="field_description">Purchase Order / RFQ Letterhead Changed</field>
+        <field name="help">This warehouse's Purchase Order / RFQ letterhead text differs from the company name (it was changed), so it no longer follows the company data.</field>
+        <field name="model_id" ref="stock.model_stock_warehouse"/>
+        <field name="ttype">boolean</field>
+        <field name="store" eval="True"/>
+        <field name="readonly" eval="True"/>
+        <field name="copied" eval="True"/>
+    </record>
+    <record id="field_stock_warehouse_x_dm_letterhead_bill_change" model="ir.model.fields">
+        <field name="name">x_dm_letterhead_bill_change</field>
+        <field name="field_description">Vendor Bill Letterhead Changed</field>
+        <field name="help">This warehouse's Vendor Bill letterhead text differs from the company name (it was changed), so it no longer follows the company data.</field>
+        <field name="model_id" ref="stock.model_stock_warehouse"/>
+        <field name="ttype">boolean</field>
+        <field name="store" eval="True"/>
+        <field name="readonly" eval="True"/>
+        <field name="copied" eval="True"/>
+    </record>
+    <record id="field_stock_warehouse_x_dm_letterhead_rbill_change" model="ir.model.fields">
+        <field name="name">x_dm_letterhead_rbill_change</field>
+        <field name="field_description">Vendor Credit Note Letterhead Changed</field>
+        <field name="help">This warehouse's Vendor Credit Note letterhead text differs from the company name (it was changed), so it no longer follows the company data.</field>
+        <field name="model_id" ref="stock.model_stock_warehouse"/>
+        <field name="ttype">boolean</field>
+        <field name="store" eval="True"/>
+        <field name="readonly" eval="True"/>
+        <field name="copied" eval="True"/>
+    </record>
+
+    <record id="field_stock_warehouse_x_dm_letterhead_so" model="ir.model.fields">
+        <field name="name">x_dm_letterhead_so</field>
+        <field name="field_description">Sales Order / Quotation Letterhead</field>
+        <field name="help">Free text at the top left of this warehouse's Sales Orders / Quotations (e.g. shop name, address, phone). Max. 3 lines; bold is set per line below it (default: only the first line bold). Default content: the letterhead of the company owning the warehouse, following it until this text is changed. Cleared: the current company letterhead is printed.</field>
+        <field name="model_id" ref="stock.model_stock_warehouse"/>
+        <field name="ttype">text</field>
+        <field name="store" eval="True"/>
+        <field name="readonly" eval="False"/>
+        <field name="copied" eval="True"/>
+        <field name="depends">company_id, company_id.name, company_id.street, company_id.city, company_id.state_id, company_id.country_id, company_id.phone</field>
+        <field name="compute"><![CDATA[for rec in self:
+    c = rec.company_id
+    address = (c.street or '').strip() or ', '.join([x for x in [c.city, c.state_id.name, c.country_id.name] if x])
+    default = '\n'.join([x for x in [c.name, ', '.join([x for x in [address, c.phone and ('Telp: ' + c.phone)] if x])] if x])
+    rec['x_dm_letterhead_so'] = rec.x_dm_letterhead_so if rec.x_dm_letterhead_so_change else default
+]]></field>
+    </record>
+    <record id="field_stock_warehouse_x_dm_letterhead_do" model="ir.model.fields">
+        <field name="name">x_dm_letterhead_do</field>
+        <field name="field_description">Delivery Order Letterhead</field>
+        <field name="help">Free text at the top left of this warehouse's Delivery Orders (e.g. shop name, address, phone). Max. 3 lines; bold is set per line below it (default: only the first line bold). Default content: the letterhead of the company owning the warehouse, following it until this text is changed. Cleared: the current company letterhead is printed.</field>
+        <field name="model_id" ref="stock.model_stock_warehouse"/>
+        <field name="ttype">text</field>
+        <field name="store" eval="True"/>
+        <field name="readonly" eval="False"/>
+        <field name="copied" eval="True"/>
+        <field name="depends">company_id, company_id.name, company_id.street, company_id.city, company_id.state_id, company_id.country_id, company_id.phone</field>
+        <!-- without phone -->
+        <field name="compute"><![CDATA[for rec in self:
+    c = rec.company_id
+    address = (c.street or '').strip() or ', '.join([x for x in [c.city, c.state_id.name, c.country_id.name] if x])
+    default = '\n'.join([x for x in [c.name, address] if x])
+    rec['x_dm_letterhead_do'] = rec.x_dm_letterhead_do if rec.x_dm_letterhead_do_change else default
+]]></field>
+    </record>
+    <record id="field_stock_warehouse_x_dm_letterhead_inv" model="ir.model.fields">
+        <field name="name">x_dm_letterhead_inv</field>
+        <field name="field_description">Invoice Letterhead</field>
+        <field name="help">Free text at the top left of this warehouse's Invoices (e.g. shop name, address, phone). Max. 3 lines; bold is set per line below it (default: only the first line bold). Default content: the letterhead of the company owning the warehouse, following it until this text is changed. Cleared: the current company letterhead is printed.</field>
+        <field name="model_id" ref="stock.model_stock_warehouse"/>
+        <field name="ttype">text</field>
+        <field name="store" eval="True"/>
+        <field name="readonly" eval="False"/>
+        <field name="copied" eval="True"/>
+        <field name="depends">company_id, company_id.name, company_id.street, company_id.city, company_id.state_id, company_id.country_id, company_id.phone</field>
+        <field name="compute"><![CDATA[for rec in self:
+    c = rec.company_id
+    address = (c.street or '').strip() or ', '.join([x for x in [c.city, c.state_id.name, c.country_id.name] if x])
+    default = '\n'.join([x for x in [c.name, ', '.join([x for x in [address, c.phone and ('Telp: ' + c.phone)] if x])] if x])
+    rec['x_dm_letterhead_inv'] = rec.x_dm_letterhead_inv if rec.x_dm_letterhead_inv_change else default
+]]></field>
+    </record>
+    <record id="field_stock_warehouse_x_dm_letterhead_rinv" model="ir.model.fields">
+        <field name="name">x_dm_letterhead_rinv</field>
+        <field name="field_description">Credit Note Letterhead</field>
+        <field name="help">Free text at the top left of this warehouse's Credit Notes (e.g. shop name, address, phone). Max. 3 lines; bold is set per line below it (default: only the first line bold). Default content: the letterhead of the company owning the warehouse, following it until this text is changed. Cleared: the current company letterhead is printed.</field>
+        <field name="model_id" ref="stock.model_stock_warehouse"/>
+        <field name="ttype">text</field>
+        <field name="store" eval="True"/>
+        <field name="readonly" eval="False"/>
+        <field name="copied" eval="True"/>
+        <field name="depends">company_id, company_id.name, company_id.street, company_id.city, company_id.state_id, company_id.country_id, company_id.phone</field>
+        <field name="compute"><![CDATA[for rec in self:
+    c = rec.company_id
+    address = (c.street or '').strip() or ', '.join([x for x in [c.city, c.state_id.name, c.country_id.name] if x])
+    default = '\n'.join([x for x in [c.name, ', '.join([x for x in [address, c.phone and ('Telp: ' + c.phone)] if x])] if x])
+    rec['x_dm_letterhead_rinv'] = rec.x_dm_letterhead_rinv if rec.x_dm_letterhead_rinv_change else default
+]]></field>
+    </record>
+    <record id="field_stock_warehouse_x_dm_letterhead_int" model="ir.model.fields">
+        <field name="name">x_dm_letterhead_int</field>
+        <field name="field_description">Internal Transfer / Receipt Letterhead</field>
+        <field name="help">Free text at the top left of this warehouse's Internal Transfer and Goods Receipt delivery slips (dot matrix). Max. 3 lines; bold is set per line below it (default: only the first line bold). Default content: the name of the company owning the warehouse (without address and phone), following it until this text is changed. Cleared: the current company name is printed.</field>
+        <field name="model_id" ref="stock.model_stock_warehouse"/>
+        <field name="ttype">text</field>
+        <field name="store" eval="True"/>
+        <field name="readonly" eval="False"/>
+        <field name="copied" eval="True"/>
+        <field name="depends">company_id, company_id.name</field>
+        <!-- company name only -->
+        <field name="compute"><![CDATA[for rec in self:
+    rec['x_dm_letterhead_int'] = rec.x_dm_letterhead_int if rec.x_dm_letterhead_int_change else (rec.company_id.name or '')
+]]></field>
+    </record>
+    <!-- Purchase documents: default only the company name, same as Internal Transfer / Receipt -->
+    <record id="field_stock_warehouse_x_dm_letterhead_po" model="ir.model.fields">
+        <field name="name">x_dm_letterhead_po</field>
+        <field name="field_description">Purchase Order / RFQ Letterhead</field>
+        <field name="help">Free text at the top left of this warehouse's Purchase Orders and RFQs (PDF and dot matrix). Max. 3 lines; bold is set per line below it (default: only the first line bold). Default content: the name of the company owning the warehouse, following it until this text is changed. Cleared: the current company name is printed.</field>
+        <field name="model_id" ref="stock.model_stock_warehouse"/>
+        <field name="ttype">text</field>
+        <field name="store" eval="True"/>
+        <field name="readonly" eval="False"/>
+        <field name="copied" eval="True"/>
+        <field name="depends">company_id, company_id.name</field>
+        <field name="compute"><![CDATA[for rec in self:
+    rec['x_dm_letterhead_po'] = rec.x_dm_letterhead_po if rec.x_dm_letterhead_po_change else (rec.company_id.name or '')
+]]></field>
+    </record>
+    <record id="field_stock_warehouse_x_dm_letterhead_bill" model="ir.model.fields">
+        <field name="name">x_dm_letterhead_bill</field>
+        <field name="field_description">Vendor Bill Letterhead</field>
+        <field name="help">Free text at the top left of this warehouse's Vendor Bills (PDF and dot matrix). Max. 3 lines; bold is set per line below it (default: only the first line bold). Default content: the name of the company owning the warehouse, following it until this text is changed. Cleared: the current company name is printed.</field>
+        <field name="model_id" ref="stock.model_stock_warehouse"/>
+        <field name="ttype">text</field>
+        <field name="store" eval="True"/>
+        <field name="readonly" eval="False"/>
+        <field name="copied" eval="True"/>
+        <field name="depends">company_id, company_id.name</field>
+        <field name="compute"><![CDATA[for rec in self:
+    rec['x_dm_letterhead_bill'] = rec.x_dm_letterhead_bill if rec.x_dm_letterhead_bill_change else (rec.company_id.name or '')
+]]></field>
+    </record>
+    <record id="field_stock_warehouse_x_dm_letterhead_rbill" model="ir.model.fields">
+        <field name="name">x_dm_letterhead_rbill</field>
+        <field name="field_description">Vendor Credit Note Letterhead</field>
+        <field name="help">Free text at the top left of this warehouse's Vendor Credit Notes (PDF and dot matrix). Max. 3 lines; bold is set per line below it (default: only the first line bold). Default content: the name of the company owning the warehouse, following it until this text is changed. Cleared: the current company name is printed.</field>
+        <field name="model_id" ref="stock.model_stock_warehouse"/>
+        <field name="ttype">text</field>
+        <field name="store" eval="True"/>
+        <field name="readonly" eval="False"/>
+        <field name="copied" eval="True"/>
+        <field name="depends">company_id, company_id.name</field>
+        <field name="compute"><![CDATA[for rec in self:
+    rec['x_dm_letterhead_rbill'] = rec.x_dm_letterhead_rbill if rec.x_dm_letterhead_rbill_change else (rec.company_id.name or '')
+]]></field>
+    </record>
+
+    <!-- Sets the "changed" marker after the text is stored, by comparing it with the current company letterhead; text
+         updated automatically from the company always matches, so its marker stays off. -->
+    <record id="automation_letterhead_change" model="base.automation">
+        <field name="name">DM: mark changed warehouse letterheads</field>
+        <field name="model_id" ref="stock.model_stock_warehouse"/>
+        <field name="trigger">on_create_or_write</field>
+        <field name="trigger_field_ids" eval="[(6, 0, [ref('field_stock_warehouse_x_dm_letterhead_so'), ref('field_stock_warehouse_x_dm_letterhead_do'),
+                                                      ref('field_stock_warehouse_x_dm_letterhead_inv'), ref('field_stock_warehouse_x_dm_letterhead_rinv'),
+                                                      ref('field_stock_warehouse_x_dm_letterhead_int'), ref('field_stock_warehouse_x_dm_letterhead_po'),
+                                                      ref('field_stock_warehouse_x_dm_letterhead_bill'), ref('field_stock_warehouse_x_dm_letterhead_rbill')])]"/>
+    </record>
+    <record id="action_letterhead_change" model="ir.actions.server">
+        <field name="name">DM: mark changed warehouse letterheads</field>
+        <field name="model_id" ref="stock.model_stock_warehouse"/>
+        <field name="usage">base_automation</field>
+        <field name="base_automation_id" ref="automation_letterhead_change"/>
+        <field name="state">code</field>
+        <field name="code"><![CDATA[
+for rec in records:
+    # default text per document, same as the compute of the fields x_dm_letterhead_<doc>
+    c = rec.company_id
+    address = (c.street or '').strip() or ', '.join([x for x in [c.city, c.state_id.name, c.country_id.name] if x])
+    complete = '\n'.join([x for x in [c.name, ', '.join([x for x in [address, c.phone and ('Telp: ' + c.phone)] if x])] if x])
+    default = {
+        'so': complete,
+        'do': '\n'.join([x for x in [c.name, address] if x]),
+        'inv': complete,
+        'rinv': complete,
+        'int': c.name or '',
+        'po': c.name or '',
+        'bill': c.name or '',
+        'rbill': c.name or '',
+    }
+    vals = {}
+    for doc_, text_default in default.items():
+        # compared per line, without edge spaces and empty lines (as printed)
+        text = '\n'.join([x.strip() for x in (rec['x_dm_letterhead_%s' % doc_] or '').splitlines() if x.strip()])
+        change = text != text_default
+        if change != rec['x_dm_letterhead_%s_change' % doc_]:
+            vals['x_dm_letterhead_%s_change' % doc_] = change
+    if vals:
+        rec.write(vals)
+]]></field>
+    </record>
+
+    <!-- Letterhead "Apply" buttons. Context dm_letterhead_mode: 'document' = all documents of this warehouse, 'warehouse' = this
+         document in all warehouses of the company, 'all' = both; "all documents" stays inside the sales or purchase group.
+         Runs with the user's rights. Logo buttons: action_logo_apply (data/logo_letterhead.xml). -->
+    <record id="action_letterhead_apply" model="ir.actions.server">
+        <field name="name">Apply document letterhead</field>
+        <field name="model_id" ref="stock.model_stock_warehouse"/>
+        <field name="state">code</field>
+        <field name="code"><![CDATA[
+CLUSTER = [['so', 'do', 'inv', 'rinv', 'int'], ['po', 'bill', 'rbill']]
+source = env.context.get('dm_letterhead_source')
+mode = env.context.get('dm_letterhead_mode')
+KIND = ([k for k in CLUSTER if source in k] or [[]])[0]
+if records and KIND and mode in ('document', 'warehouse', 'all'):
+    all_ = env['stock.warehouse'].search([('company_id', 'in', records.company_id.ids)]) if mode != 'document' else records
+    kind = [source] if mode == 'warehouse' else KIND
+    for w in records:
+        text = w['x_dm_letterhead_%s' % source] or False
+        # the letterhead bold settings (data/bold_warehouse.xml) are copied too: the letterhead is applied exactly as printed
+        bold = [(suffix, w['x_dm_letterhead_%s_%s' % (source, suffix)]) for suffix in ('bold_first', 'bold_other')]
+        warehouse = w if mode == 'document' else all_.filtered(lambda x: x.company_id == w.company_id)
+        value = dict([('x_dm_letterhead_%s' % j, text) for j in kind])
+        value.update(dict([('x_dm_letterhead_%s_%s' % (j, suffix), b) for j in kind for suffix, b in bold]))
+        warehouse.write(value)
+]]></field>
+    </record>
+
+    <!-- Letterhead "Preview" buttons: the latest document of this warehouse that uses this letterhead, as PDF or dot matrix.
+         Context dm_preview_kind: 'pdf' = Print button PDF, 'pdf_wheel' = purchase gear-menu PDF, 'dm' = dot matrix.
+         Invoices / bills only when all goods come from this warehouse, as only those print its letterhead. -->
+    <record id="action_letterhead_preview" model="ir.actions.server">
+        <field name="name">Preview document letterhead</field>
+        <field name="model_id" ref="stock.model_stock_warehouse"/>
+        <field name="state">code</field>
+        <field name="code"><![CDATA[
+# Users whose language is Indonesian get the Indonesian text.
+indonesian = (env.context.get('lang') or '').startswith('id')
+doc_ = env.context.get('dm_preview')
+kind = env.context.get('dm_preview_kind')
+w = records[:1]
+INVOICE = lambda m: m.line_ids.sale_line_ids.order_id.warehouse_id
+BILL = lambda m: m.invoice_line_ids.purchase_line_id.order_id.picking_type_id.warehouse_id
+RFQ = ('draft', 'sent', 'to approve')
+# document: name, model, domain, preferred domain, the document's letterhead warehouse (None = always this warehouse),
+#          PDF {kind: report (function state -> report)}, dot-matrix preview params
+DOCUMENT = {
+    'so': ('Sales Order / Quotation', 'sale.order', [('warehouse_id', '=', w.id)], [], None,
+           {'pdf': lambda st: 'sale.report_saleorder'}, {}),
+    'do': ('Delivery Order', 'stock.picking', [('picking_type_id.warehouse_id', '=', w.id), ('picking_type_code', '=', 'outgoing')],
+           [('state', '=', 'done')], None, {'pdf': lambda st: 'stock.report_deliveryslip'}, {}),
+    'int': (("Internal Transfer / Penerimaan" if indonesian else 'Internal Transfer / Receipt'), 'stock.picking',
+            [('picking_type_id.warehouse_id', '=', w.id), ('picking_type_code', 'in', ('internal', 'incoming'))],
+            [('state', '=', 'done')], None, {}, {}),
+    'inv': (("Faktur" if indonesian else 'Invoice'), 'account.move', [('move_type', '=', 'out_invoice'), ('line_ids.sale_line_ids.order_id.warehouse_id', '=', w.id)],
+            [('state', '=', 'posted')], INVOICE, {'pdf': lambda st: 'account.report_invoice_with_payments'}, {}),
+    'rinv': (("Nota Kredit" if indonesian else 'Credit Note'), 'account.move', [('move_type', '=', 'out_refund'), ('line_ids.sale_line_ids.order_id.warehouse_id', '=', w.id)],
+             [('state', '=', 'posted')], INVOICE, {'pdf': lambda st: 'account.report_invoice_with_payments'}, {'without_pay': True}),
+    'po': ('Purchase Order / RFQ', 'purchase.order', [('picking_type_id.warehouse_id', '=', w.id)], [], None,
+           {'pdf': lambda st: 'dm_invoice_do_format.report_rfq' if st in RFQ else 'dm_invoice_do_format.report_po',
+            'pdf_wheel': lambda st: 'purchase.report_purchasequotation' if st in RFQ else 'purchase.report_purchaseorder'},
+           {'report': 'dm_invoice_do_format.dm_purchase_preview'}),
+    'bill': (("Tagihan Vendor" if indonesian else 'Vendor Bill'), 'account.move',
+             [('move_type', '=', 'in_invoice'), ('invoice_line_ids.purchase_line_id.order_id.picking_type_id.warehouse_id', '=', w.id)],
+             [('state', '=', 'posted')], BILL,
+             {'pdf': lambda st: 'dm_invoice_do_format.report_bill', 'pdf_wheel': lambda st: 'account.report_invoice_with_payments'},
+             {'report': 'dm_invoice_do_format.dm_bill'}),
+    'rbill': (("Nota Kredit Vendor" if indonesian else 'Vendor Credit Note'), 'account.move',
+              [('move_type', '=', 'in_refund'), ('invoice_line_ids.purchase_line_id.order_id.picking_type_id.warehouse_id', '=', w.id)],
+              [('state', '=', 'posted')], BILL,
+              {'pdf': lambda st: 'dm_invoice_do_format.report_bill_without_pay', 'pdf_wheel': lambda st: 'account.report_invoice_with_payments'},
+              {'report': 'dm_invoice_do_format.dm_bill_without_pay'}),
+}
+if w and doc_ in DOCUMENT and (kind == 'dm' or kind in DOCUMENT[doc_][5]):
+    name, model, condition, main, warehouse, pdf, dm = DOCUMENT[doc_]
+    Model = env[model]
+    select = Model.browse()
+    if Model.has_access('read'):
+        # sudo: the domain goes through other models (e.g. SO lines); then keep only what the user may read, as the
+        # report renders with the user's rights. Printable ones come first.
+        prospect = Model.sudo().search(condition + [('state', '!=', 'cancel')], order='id desc', limit=50)
+        allowed = Model.search([('id', 'in', prospect.ids)])
+        match = prospect.filtered(lambda m: m in allowed and (not warehouse or warehouse(m) == w))
+        select = (match.filtered_domain(main) if main else match)[:1] or match[:1]
+    if not select:
+        action = {'type': 'ir.actions.client', 'tag': 'display_notification', 'params': {
+            'type': 'warning', 'title': ("Pratinjau kop" if indonesian else 'Letterhead preview'),
+            'message': ("Belum ada %s di gudang %s yang bisa dipratinjau." if indonesian else 'There is no %s in warehouse %s to preview yet.') % (name, w.name)}}
+    elif kind == 'dm':
+        action = {'type': 'ir.actions.client', 'tag': 'dm_dotmatrix', 'name': ("Pratinjau Dot Matrix" if indonesian else 'Dot Matrix Preview'),
+                  'params': dict(dm, mode='preview'),
+                  'context': {'active_model': model, 'active_id': select.id, 'active_ids': select.ids}}
+    else:
+        action = {'type': 'ir.actions.act_url', 'target': 'new',
+                  'url': '/report/pdf/%s/%s' % (pdf[kind](select.state), select.id)}
+]]></field>
+    </record>
+</odoo>

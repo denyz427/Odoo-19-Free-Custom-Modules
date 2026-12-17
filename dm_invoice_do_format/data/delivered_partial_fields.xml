@@ -1,0 +1,29 @@
+<odoo>
+    <!-- "Partially delivered?" on deliveries: ticked prints Ordered, Delivered and Remaining; ticked automatically in
+         data/delivered_partial_automatic.xml. No default, so adding the column does not rewrite old transfers. -->
+    <record id="field_stock_picking_x_delivered_partial" model="ir.model.fields">
+        <field name="name">x_delivered_partial</field>
+        <field name="field_description">Partially delivered?</field>
+        <field name="help">Ticked: the Delivery Order (PDF and dot matrix) prints Ordered (original order), Delivered and Remaining. Unticked: columns as set in Settings &gt; Sales &gt; Shipping (default: Delivered only). Ticked automatically on validation when there is a backorder (the rest is delivered later). Locked after validation, unless the transfer is unlocked (gear menu: Lock/Unlock).</field>
+        <field name="model_id" ref="stock.model_stock_picking"/>
+        <field name="ttype">boolean</field>
+        <field name="store" eval="True"/>
+        <field name="copied" eval="False"/>
+    </record>
+
+    <!-- Locks "Partially delivered?" in the form while dm_restriction_rules (1.6.2+) sets x_dm_custom_locked; False when that
+         module is missing. Display only: the automatic tick still runs. Same pattern in data/sales_employee_fields.xml. -->
+    <record id="field_stock_picking_x_dm_partial_locked" model="ir.model.fields">
+        <field name="name">x_dm_partial_locked</field>
+        <field name="field_description">Partially delivered? locked</field>
+        <field name="model_id" ref="stock.model_stock_picking"/>
+        <field name="ttype">boolean</field>
+        <field name="store" eval="False"/>
+        <field name="readonly" eval="True"/>
+        <field name="copied" eval="False"/>
+        <field name="depends">state,picking_type_code,company_id</field>
+        <field name="compute"><![CDATA[for rec in self:
+    rec['x_dm_partial_locked'] = bool(rec['x_dm_custom_locked']) if 'x_dm_custom_locked' in rec else False
+]]></field>
+    </record>
+</odoo>

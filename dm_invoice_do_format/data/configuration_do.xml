@@ -1,0 +1,87 @@
+<odoo>
+    <!-- Settings > Sales > Shipping, stored per company: print transfers before validation (Dot Matrix Preview follows it,
+         Picking Operations does not) and the DO quantity columns. The res.config.settings and stock.picking fields are
+         unstored mirrors of the company fields. -->
+    <record id="field_res_company_x_dm_do_printout_draft" model="ir.model.fields">
+        <field name="name">x_dm_do_printout_draft</field>
+        <field name="field_description">Print Delivery Order before validation</field>
+        <field name="help">Ticked: Delivery Orders (dot matrix and the Delivery Slip PDF), Internal Transfer delivery slips and Goods Receipts (dot matrix) can be printed before validation. Unticked (default): only after validation. Same as &quot;DO can be printed before validation&quot; in the Extra Rules (if the dm_restriction_rules module is installed).</field>
+        <field name="model_id" ref="base.model_res_company"/>
+        <field name="ttype">boolean</field>
+        <field name="store" eval="True"/>
+    </record>
+    <record id="field_res_company_x_dm_do_column" model="ir.model.fields">
+        <field name="name">x_dm_do_column</field>
+        <field name="field_description">Delivery Order Columns (not partially delivered)</field>
+        <field name="help">Quantity columns printed on the Delivery Order (PDF and dot matrix) when "Partially delivered?" is not ticked. When ticked: always Ordered, Delivered and Remaining. Same as &quot;Quantity columns printed on the DO&quot; in the Extra Rules (if the dm_restriction_rules module is installed).</field>
+        <field name="model_id" ref="base.model_res_company"/>
+        <field name="ttype">selection</field>
+        <field name="store" eval="True"/>
+    </record>
+    <record id="field_res_company_x_dm_do_column_delivered" model="ir.model.fields.selection">
+        <field name="field_id" ref="field_res_company_x_dm_do_column"/>
+        <field name="value">delivered</field>
+        <field name="name">Delivered only</field>
+        <field name="sequence">1</field>
+    </record>
+    <record id="field_res_company_x_dm_do_column_ordered" model="ir.model.fields.selection">
+        <field name="field_id" ref="field_res_company_x_dm_do_column"/>
+        <field name="value">ordered</field>
+        <field name="name">Ordered only</field>
+        <field name="sequence">2</field>
+    </record>
+    <record id="field_res_company_x_dm_do_column_both" model="ir.model.fields.selection">
+        <field name="field_id" ref="field_res_company_x_dm_do_column"/>
+        <field name="value">both</field>
+        <field name="name">Ordered and Delivered</field>
+        <field name="sequence">3</field>
+    </record>
+
+    <record id="field_res_config_settings_x_dm_do_printout_draft" model="ir.model.fields">
+        <field name="name">x_dm_do_printout_draft</field>
+        <field name="field_description">Print Delivery Order before validation</field>
+        <field name="model_id" ref="base.model_res_config_settings"/>
+        <field name="ttype">boolean</field>
+        <field name="related">company_id.x_dm_do_printout_draft</field>
+        <field name="readonly" eval="False"/>
+        <field name="store" eval="False"/>
+    </record>
+    <record id="field_res_config_settings_x_dm_do_column" model="ir.model.fields">
+        <field name="name">x_dm_do_column</field>
+        <field name="field_description">Delivery Order Columns (not partially delivered)</field>
+        <field name="model_id" ref="base.model_res_config_settings"/>
+        <field name="ttype">selection</field>
+        <field name="related">company_id.x_dm_do_column</field>
+        <field name="readonly" eval="False"/>
+        <field name="store" eval="False"/>
+    </record>
+    <!-- For the dot-matrix print buttons on the transfer form (views/dotmatrix_button.xml) -->
+    <record id="field_stock_picking_x_dm_do_printout_draft" model="ir.model.fields">
+        <field name="name">x_dm_do_printout_draft</field>
+        <field name="field_description">Print Delivery Order before validation</field>
+        <field name="model_id" ref="stock.model_stock_picking"/>
+        <field name="ttype">boolean</field>
+        <field name="related">company_id.x_dm_do_printout_draft</field>
+        <!-- Read only: without this, saving a new transfer would also write the Company setting (rejected for non-admins). -->
+        <field name="readonly" eval="True"/>
+        <field name="store" eval="False"/>
+    </record>
+
+    <!-- Default for new companies (ir.default) and for existing empty ones on each import; a chosen value is kept. -->
+    <record id="default_res_company_x_dm_do_column" model="ir.default">
+        <field name="field_id" ref="field_res_company_x_dm_do_column"/>
+        <field name="json_value">"delivered"</field>
+    </record>
+    <record id="action_content_column_do" model="ir.actions.server">
+        <field name="name">DM Format: fill default Delivery Order Columns</field>
+        <field name="model_id" ref="base.model_res_company"/>
+        <field name="state">code</field>
+        <field name="group_ids" eval="[(6, 0, [ref('base.group_system')])]"/>
+        <field name="code"><![CDATA[
+empty = env['res.company'].with_context(active_test=False).search([('x_dm_do_column', '=', False)])
+if empty:
+    empty.write({'x_dm_do_column': 'delivered'})
+]]></field>
+    </record>
+    <function model="ir.actions.server" name="run" eval="[ref('action_content_column_do')]"/>
+</odoo>

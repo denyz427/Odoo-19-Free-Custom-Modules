@@ -1,0 +1,18 @@
+<odoo>
+    <!-- "Partially delivered?" on outgoing deliveries. Read-only when done or cancelled while Odoo's is_locked is set
+         (gear menu > Lock/Unlock, Inventory Administrator only), or when x_dm_partial_locked
+         (data/delivered_partial_fields.xml) says Extra Rules lock the transfer's custom fields. -->
+    <record id="view_picking_form_delivered_partial" model="ir.ui.view">
+        <field name="name">stock.picking.form.dm.delivered.partial</field>
+        <field name="model">stock.picking</field>
+        <field name="inherit_id" ref="stock.view_picking_form"/>
+        <field name="arch" type="xml">
+            <field name="origin" position="after">
+                <field name="is_locked" invisible="1"/>
+                <field name="x_dm_partial_locked" invisible="1"/>
+                <field name="x_delivered_partial" invisible="picking_type_code != 'outgoing'"
+                       readonly="(state in ('done', 'cancel') and is_locked) or x_dm_partial_locked"/>
+            </field>
+        </field>
+    </record>
+</odoo>

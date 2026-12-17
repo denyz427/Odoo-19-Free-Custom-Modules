@@ -1,0 +1,65 @@
+<?xml version="1.0" encoding="utf-8"?>
+<odoo>
+    <!-- Access to the seal models (data/models.xml) and one company rule per model. Nobody gets delete: records
+         are evidence.
+         Created by code, not CSV: 19.0 to saas-19.3 use ir.model.access and ir.rule, saas-19.4 and later ir.access.
+         Safe on re-import; removed on uninstall through the External IDs below. Operations are letters of "crud". -->
+    <record id="action_seal_grant_access" model="ir.actions.server">
+        <field name="name">DM POS: Transaction Seal access rights</field>
+        <field name="model_id" ref="model_x_dm_seal_memo"/>
+        <field name="state">code</field>
+        <field name="group_ids" eval="[(6, 0, [ref('base.group_system')])]"/>
+        <field name="code"><![CDATA[
+IMD = env['ir.model.data']
+MODULE = 'dm_transaction_seal'
+RULES = (
+    ('x_dm_seal_device', 'point_of_sale.group_pos_user', 'cru'),
+    ('x_dm_seal_device', 'point_of_sale.group_pos_manager', 'cru'),
+    ('x_dm_seal_device', 'base.group_system', 'ru'),
+    ('x_dm_seal_memo', 'point_of_sale.group_pos_user', 'cr'),
+    ('x_dm_seal_memo', 'point_of_sale.group_pos_manager', 'cr'),
+    ('x_dm_seal_memo', 'base.group_system', 'r'),
+    ('x_dm_seal_gap', 'point_of_sale.group_pos_manager', 'ru'),
+    ('x_dm_seal_gap', 'base.group_system', 'ru'),
+    ('x_dm_seal_check', 'point_of_sale.group_pos_user', 'cr'),
+    ('x_dm_seal_check', 'point_of_sale.group_pos_manager', 'cru'),
+    ('x_dm_seal_check', 'base.group_system', 'ru'),
+)
+for model_name, group_xmlid, operation in RULES:
+    model_ir = env['ir.model'].search([('model', '=', model_name)], limit=1)
+    group = env.ref(group_xmlid)
+    xml_name = 'access_%s_%s' % (model_name, group_xmlid.replace('.', '_'))
+    name = '%s %s' % (model_name, group_xmlid)
+    if 'ir.access' in env:
+        Access = env['ir.access'].with_context(active_test=False)
+        access = Access.search([('model_id', '=', model_ir.id), ('group_id', '=', group.id)], limit=1)
+        if not access:
+            access = Access.create({'name': name, 'model_id': model_ir.id, 'group_id': group.id, 'operation': operation})
+    else:
+        Access = env['ir.model.access'].with_context(active_test=False)
+        access = Access.search([('model_id', '=', model_ir.id), ('group_id', '=', group.id)], limit=1)
+        if not access:
+            access = Access.create({'name': name, 'model_id': model_ir.id, 'group_id': group.id,
+                                    'perm_create': 'c' in operation, 'perm_read': 'r' in operation,
+                                    'perm_write': 'u' in operation, 'perm_unlink': 'd' in operation})
+    # External ID of this module (noupdate: kept on re-import), so that uninstalling removes the rule
+    if not IMD.search_count([('module', '=', MODULE), ('name', '=', xml_name)]):
+        IMD.create({'module': MODULE, 'name': xml_name, 'model': access._name, 'res_id': access.id, 'noupdate': True})
+# Each company sees only its own POS rows; the server's own work runs as superuser and is not limited.
+# Without a group this is a rule for everyone (ir.rule) or a restriction (ir.access).
+DOMAIN = "['|', ('x_company_id', '=', False), ('x_company_id', 'in', company_ids)]"
+for model_name in ('x_dm_seal_device', 'x_dm_seal_memo', 'x_dm_seal_gap', 'x_dm_seal_check'):
+    xml_name = 'rule_%s_company' % model_name
+    if IMD.search_count([('module', '=', MODULE), ('name', '=', xml_name)]):
+        continue
+    model_ir = env['ir.model'].search([('model', '=', model_name)], limit=1)
+    name = '%s: POS company' % model_name
+    if 'ir.access' in env:
+        rule = env['ir.access'].create({'name': name, 'model_id': model_ir.id, 'operation': 'crud', 'domain': DOMAIN})
+    else:
+        rule = env['ir.rule'].create({'name': name, 'model_id': model_ir.id, 'domain_force': DOMAIN})
+    IMD.create({'module': MODULE, 'name': xml_name, 'model': rule._name, 'res_id': rule.id, 'noupdate': True})
+]]></field>
+    </record>
+    <function model="ir.actions.server" name="run" eval="[ref('action_seal_grant_access')]"/>
+</odoo>

@@ -1,0 +1,2305 @@
+# Indonesian translation of the module dm_invoice_do_format.
+# Shown to users whose language is Indonesian (Bahasa Indonesia); everyone else sees the English text.
+msgid ""
+msgstr ""
+"Project-Id-Version: Odoo Server 19.0\n"
+"Language: id\n"
+"MIME-Version: 1.0\n"
+"Content-Type: text/plain; charset=UTF-8\n"
+"Content-Transfer-Encoding: \n"
+"Plural-Forms: nplurals=1; plural=0;\n"
+
+#. module: dm_invoice_do_format
+#. odoo-javascript
+#: code:addons/dm_invoice_do_format/static/src/dmpos.js:0
+msgid "DmPOS Address \"%s\" in Settings > Sales > Document Letterhead is not valid. Example: https://127.0.0.1 or https://127.0.0.1:8443"
+msgstr "Alamat DmPOS \"%s\" di Pengaturan > Penjualan > Kop Dokumen tidak sah. Contoh: https://127.0.0.1 atau https://127.0.0.1:8443"
+
+#. module: dm_invoice_do_format
+#. odoo-javascript
+#: code:addons/dm_invoice_do_format/static/src/dmpos.js:0
+msgid "Example: https://127.0.0.1 or https://127.0.0.1:8443"
+msgstr "Contoh: https://127.0.0.1 atau https://127.0.0.1:8443"
+
+#. module: dm_invoice_do_format
+#. odoo-javascript
+#: code:addons/dm_invoice_do_format/static/src/dotmatrix/action.js:0
+msgid "Open an invoice, delivery, quotation or purchase document first."
+msgstr "Buka invoice, pengiriman, quotation, atau dokumen pembelian dulu."
+
+#. module: dm_invoice_do_format
+#. odoo-javascript
+#: code:addons/dm_invoice_do_format/static/src/dotmatrix/action.js:0
+msgid "The dot-matrix layout could not be composed: %s"
+msgstr "Tata letak dot matrix tidak bisa disusun: %s"
+
+#. module: dm_invoice_do_format
+#. odoo-javascript
+#: code:addons/dm_invoice_do_format/static/src/dotmatrix/action.js:0
+msgid "Dot matrix preview %s"
+msgstr "Pratinjau dot matrix %s"
+
+#. module: dm_invoice_do_format
+#. odoo-javascript
+#: code:addons/dm_invoice_do_format/static/src/dotmatrix/action.js:0
+msgid "%s characters per line (%s cpi), %s lines per sheet (%s lpi), %s pages. The printer's characters look different, but the arrangement of characters and lines is exactly the same."
+msgstr "%s huruf per baris (%s cpi), %s baris per lembar (%s lpi), %s halaman. Huruf di printer berbeda bentuk, tetapi susunan huruf dan barisnya sama persis."
+
+#. module: dm_invoice_do_format
+#. odoo-javascript
+#: code:addons/dm_invoice_do_format/static/src/dotmatrix/action.js:0
+msgid " Logo: 9-pin printer dots as DmPOS prints them."
+msgstr " Logo: titik printer 9 jarum seperti dicetak DmPOS."
+
+#. module: dm_invoice_do_format
+#. odoo-javascript
+#: code:addons/dm_invoice_do_format/static/src/dotmatrix/action.js:0
+msgid "DmPOS cannot be reached at %s. Make sure DmPOS is installed and running, then if the browser asks about local network access, choose Allow. The DmPOS address and port are set in Settings > Sales > Document Letterhead > DmPOS Address."
+msgstr "DmPOS tidak dapat dihubungi di %s. Pastikan DmPOS terpasang dan berjalan, lalu bila browser bertanya tentang akses jaringan lokal, pilih Izinkan (Allow). Alamat dan port DmPOS diatur di Pengaturan > Penjualan > Kop Dokumen > Alamat DmPOS."
+
+#. module: dm_invoice_do_format
+#. odoo-javascript
+#: code:addons/dm_invoice_do_format/static/src/dotmatrix/action.js:0
+msgid "DmPOS rejected the request from %s. In DmPOS: on the Odoo & Security tab, type or paste this address in the Odoo addresses allowed to print, then Save."
+msgstr "DmPOS menolak permintaan dari %s. Di DmPOS: tab Odoo & Keamanan, ketik atau tempel alamat ini di Alamat Odoo yang boleh mencetak, lalu Simpan."
+
+#. module: dm_invoice_do_format
+#. odoo-javascript
+#: code:addons/dm_invoice_do_format/static/src/dotmatrix/action.js:0
+#: code:addons/dm_invoice_do_format/static/src/printout_pdf.js:0
+msgid "Already sent a few seconds ago; double click ignored."
+msgstr "Sudah dikirim beberapa detik lalu; klik ganda diabaikan."
+
+#. module: dm_invoice_do_format
+#. odoo-javascript
+#: code:addons/dm_invoice_do_format/static/src/dotmatrix/action.js:0
+msgid "Sent to the dot matrix printer (%s pages)."
+msgstr "Dikirim ke printer dot matrix (%s halaman)."
+
+#. module: dm_invoice_do_format
+#. odoo-javascript
+#: code:addons/dm_invoice_do_format/static/src/dotmatrix/action.js:0
+msgid "Printing failed: %s"
+msgstr "Gagal mencetak: %s"
+
+#. module: dm_invoice_do_format
+#. odoo-javascript
+#: code:addons/dm_invoice_do_format/static/src/dotmatrix/action.js:0
+msgid "but the arrangement of characters and lines is exactly the same."
+msgstr "tetapi susunan huruf dan barisnya sama persis."
+
+#. module: dm_invoice_do_format
+#. odoo-javascript
+#: code:addons/dm_invoice_do_format/static/src/dotmatrix/action.js:0
+msgid "browser asks about local network access, choose Allow. The DmPOS address and port "
+msgstr "browser bertanya tentang akses jaringan lokal, pilih Izinkan (Allow). Alamat dan port DmPOS "
+
+#. module: dm_invoice_do_format
+#. odoo-javascript
+#: code:addons/dm_invoice_do_format/static/src/dotmatrix/action.js:0
+msgid "are set in Settings > Sales > Document Letterhead > DmPOS Address."
+msgstr "diatur di Pengaturan > Penjualan > Kop Dokumen > Alamat DmPOS."
+
+#. module: dm_invoice_do_format
+#. odoo-javascript
+#: code:addons/dm_invoice_do_format/static/src/dotmatrix/action.js:0
+msgid "or paste this address in the Odoo addresses allowed to print, then Save."
+msgstr "atau tempel alamat ini di Alamat Odoo yang boleh mencetak, lalu Simpan."
+
+#. module: dm_invoice_do_format
+#. odoo-javascript
+#: code:addons/dm_invoice_do_format/static/src/dotmatrix/render.js:0
+msgid "%s: \"%s\" is not a number"
+msgstr "%s: \"%s\" bukan angka"
+
+#. module: dm_invoice_do_format
+#. odoo-javascript
+#: code:addons/dm_invoice_do_format/static/src/dotmatrix/render.js:0
+msgid "column 0 characters wide"
+msgstr "kolom selebar 0 huruf"
+
+#. module: dm_invoice_do_format
+#. odoo-javascript
+#: code:addons/dm_invoice_do_format/static/src/dotmatrix/render.js:0
+msgid "text \"%s\" is wider than its column (%s)"
+msgstr "teks \"%s\" lebih lebar dari kolomnya (%s)"
+
+#. module: dm_invoice_do_format
+#. odoo-javascript
+#: code:addons/dm_invoice_do_format/static/src/dotmatrix/render.js:0
+msgid "attribute %s must be a number"
+msgstr "atribut %s harus angka"
+
+#. module: dm_invoice_do_format
+#. odoo-javascript
+#: code:addons/dm_invoice_do_format/static/src/dotmatrix/render.js:0
+msgid "cpi must be 10, 12 or 17"
+msgstr "cpi harus 10, 12, atau 17"
+
+#. module: dm_invoice_do_format
+#. odoo-javascript
+#: code:addons/dm_invoice_do_format/static/src/dotmatrix/render.js:0
+msgid "lpi must be 6 or 8"
+msgstr "lpi harus 6 atau 8"
+
+#. module: dm_invoice_do_format
+#. odoo-javascript
+#: code:addons/dm_invoice_do_format/static/src/dotmatrix/render.js:0
+msgid "paper height must be 3 to 22 inches (7.6 to 55.8 cm)"
+msgstr "tinggi kertas harus 3 sampai 22 inci (7,6 sampai 55,8 cm)"
+
+#. module: dm_invoice_do_format
+#. odoo-javascript
+#: code:addons/dm_invoice_do_format/static/src/dotmatrix/render.js:0
+msgid "print area width must be 4 to 13.6 inches"
+msgstr "lebar area cetak harus 4 sampai 13,6 inci"
+
+#. module: dm_invoice_do_format
+#. odoo-javascript
+#: code:addons/dm_invoice_do_format/static/src/dotmatrix/render.js:0
+msgid "margin-top must be 0 to 10 lines"
+msgstr "margin-top harus 0 sampai 10 baris"
+
+#. module: dm_invoice_do_format
+#. odoo-javascript
+#: code:addons/dm_invoice_do_format/static/src/dotmatrix/render.js:0
+msgid "margin-bottom must be 1 to 10 lines"
+msgstr "margin-bottom harus 1 sampai 10 baris"
+
+#. module: dm_invoice_do_format
+#. odoo-javascript
+#: code:addons/dm_invoice_do_format/static/src/dotmatrix/render.js:0
+msgid "margin-left-mm must be 0 to 40"
+msgstr "margin-left-mm harus 0 sampai 40"
+
+#. module: dm_invoice_do_format
+#. odoo-javascript
+#: code:addons/dm_invoice_do_format/static/src/dotmatrix/render.js:0
+msgid "quality must be draft or nlq"
+msgstr "kualitas harus draft atau nlq"
+
+#. module: dm_invoice_do_format
+#. odoo-javascript
+#: code:addons/dm_invoice_do_format/static/src/dotmatrix/render.js:0
+msgid "paper too tall for this lpi"
+msgstr "kertas terlalu tinggi untuk lpi ini"
+
+#. module: dm_invoice_do_format
+#. odoo-javascript
+#: code:addons/dm_invoice_do_format/static/src/dotmatrix/render.js:0
+msgid "only %s characters per line: reduce the left margin or use a larger cpi"
+msgstr "hanya %s huruf per baris: kurangi margin kiri atau pakai cpi lebih besar"
+
+#. module: dm_invoice_do_format
+#. odoo-javascript
+#: code:addons/dm_invoice_do_format/static/src/dotmatrix/render.js:0
+msgid "unknown format \"%s\" (use money, qty, inWords or html)"
+msgstr "format \"%s\" tidak dikenal (pakai uang, qty, terbilang, atau html)"
+
+#. module: dm_invoice_do_format
+#. odoo-javascript
+#: code:addons/dm_invoice_do_format/static/src/dotmatrix/render.js:0
+msgid "label \"%s\" is too long for its block"
+msgstr "label \"%s\" terlalu panjang untuk bloknya"
+
+#. module: dm_invoice_do_format
+#. odoo-javascript
+#: code:addons/dm_invoice_do_format/static/src/dotmatrix/render.js:0
+msgid "number %s does not fit in its block: widen the block or use a larger cpi"
+msgstr "angka %s tidak muat di bloknya: lebarkan blok atau pakai cpi lebih besar"
+
+#. module: dm_invoice_do_format
+#. odoo-javascript
+#: code:addons/dm_invoice_do_format/static/src/dotmatrix/render.js:0
+msgid "number %s does not fit in its block"
+msgstr "angka %s tidak muat di bloknya"
+
+#. module: dm_invoice_do_format
+#. odoo-javascript
+#: code:addons/dm_invoice_do_format/static/src/dotmatrix/render.js:0
+msgid "<block right> must be 10 to 90 (percent)"
+msgstr "<block right> harus 10 sampai 90 (persen)"
+
+#. module: dm_invoice_do_format
+#. odoo-javascript
+#: code:addons/dm_invoice_do_format/static/src/dotmatrix/render.js:0
+msgid "block too narrow"
+msgstr "blok terlalu sempit"
+
+#. module: dm_invoice_do_format
+#. odoo-javascript
+#: code:addons/dm_invoice_do_format/static/src/dotmatrix/render.js:0
+msgid "<block> may contain only one <middle>"
+msgstr "<block> hanya boleh berisi satu <middle>"
+
+#. module: dm_invoice_do_format
+#. odoo-javascript
+#: code:addons/dm_invoice_do_format/static/src/dotmatrix/render.js:0
+msgid "<signature height> 1 to 10"
+msgstr "<signature height> 1 sampai 10"
+
+#. module: dm_invoice_do_format
+#. odoo-javascript
+#: code:addons/dm_invoice_do_format/static/src/dotmatrix/render.js:0
+msgid "too many signature columns for the paper width"
+msgstr "terlalu banyak kolom tanda tangan untuk lebar kertas"
+
+#. module: dm_invoice_do_format
+#. odoo-javascript
+#: code:addons/dm_invoice_do_format/static/src/dotmatrix/render.js:0
+msgid "unknown element <%s> in <%s>"
+msgstr "elemen <%s> tidak dikenal di <%s>"
+
+#. module: dm_invoice_do_format
+#. odoo-javascript
+#: code:addons/dm_invoice_do_format/static/src/dotmatrix/render.js:0
+msgid "<table> without <column>"
+msgstr "<table> tanpa <column>"
+
+#. module: dm_invoice_do_format
+#. odoo-javascript
+#: code:addons/dm_invoice_do_format/static/src/dotmatrix/render.js:0
+msgid "row %s has %s cells, there are %s columns"
+msgstr "baris ke-%s punya %s sel, kolom ada %s"
+
+#. module: dm_invoice_do_format
+#. odoo-javascript
+#: code:addons/dm_invoice_do_format/static/src/dotmatrix/render.js:0
+msgid "row %s column %s"
+msgstr "baris %s kolom %s"
+
+#. module: dm_invoice_do_format
+#. odoo-javascript
+#: code:addons/dm_invoice_do_format/static/src/dotmatrix/render.js:0
+msgid "unknown column format \"%s\""
+msgstr "format kolom \"%s\" tidak dikenal"
+
+#. module: dm_invoice_do_format
+#. odoo-javascript
+#: code:addons/dm_invoice_do_format/static/src/dotmatrix/render.js:0
+msgid "invalid column width \"%s\" (a number, auto or rest)"
+msgstr "lebar kolom \"%s\" tidak sah (angka, auto, atau sisa)"
+
+#. module: dm_invoice_do_format
+#. odoo-javascript
+#: code:addons/dm_invoice_do_format/static/src/dotmatrix/render.js:0
+msgid "space-left of column \"%s\" must be 1 to 5"
+msgstr "space-left kolom \"%s\" harus 1 sampai 5"
+
+#. module: dm_invoice_do_format
+#. odoo-javascript
+#: code:addons/dm_invoice_do_format/static/src/dotmatrix/render.js:0
+msgid "the table does not fit in %s characters per line (remaining column width %s). Use a larger cpi (e.g. 17), reduce the left margin, or narrow other columns."
+msgstr "tabel tidak muat di %s huruf per baris (kolom lebar tersisa %s). Pakai cpi lebih besar (mis. 17), perkecil margin kiri, atau sempitkan kolom lain."
+
+#. module: dm_invoice_do_format
+#. odoo-javascript
+#: code:addons/dm_invoice_do_format/static/src/dotmatrix/render.js:0
+msgid "the table is %s characters wide, the paper only %s. Use a larger cpi."
+msgstr "tabel selebar %s huruf, kertas hanya %s. Pakai cpi lebih besar."
+
+#. module: dm_invoice_do_format
+#. odoo-javascript
+#: code:addons/dm_invoice_do_format/static/src/dotmatrix/render.js:0
+msgid "space-line must be 0 to 3"
+msgstr "space-line harus 0 sampai 3"
+
+#. module: dm_invoice_do_format
+#. odoo-javascript
+#: code:addons/dm_invoice_do_format/static/src/dotmatrix/render.js:0
+msgid "markup is not valid XML: %s"
+msgstr "markup bukan XML yang sah: %s"
+
+#. module: dm_invoice_do_format
+#. odoo-javascript
+#: code:addons/dm_invoice_do_format/static/src/dotmatrix/render.js:0
+msgid "the markup root must be <document>"
+msgstr "markup harus berakar <document>"
+
+#. module: dm_invoice_do_format
+#. odoo-javascript
+#: code:addons/dm_invoice_do_format/static/src/dotmatrix/render.js:0
+msgid "page too short: letterhead %s + table header %s + closing %s + footer %s + 1 page number line > %s lines available. Reduce the letterhead/closing/footer content, use lpi 8, or check the paper height."
+msgstr "halaman terlalu pendek: kop %s + judul tabel %s + penutup %s + footer %s + 1 baris nomor halaman > %s baris tersedia. Kurangi isi kop/penutup/footer, pakai lpi 8, atau periksa tinggi kertas."
+
+#. module: dm_invoice_do_format
+#. odoo-javascript
+#: code:addons/dm_invoice_do_format/static/src/dotmatrix/render.js:0
+msgid "document longer than 60 pages"
+msgstr "dokumen lebih dari 60 halaman"
+
+#. module: dm_invoice_do_format
+#. odoo-javascript
+#: code:addons/dm_invoice_do_format/static/src/dotmatrix/render.js:0
+msgid "Page %s/%s"
+msgstr "Halaman %s/%s"
+
+#. module: dm_invoice_do_format
+#. odoo-javascript
+#: code:addons/dm_invoice_do_format/static/src/dotmatrix/render.js:0
+msgid "internal layout error"
+msgstr "kesalahan internal tata letak"
+
+#. module: dm_invoice_do_format
+#. odoo-javascript
+#: code:addons/dm_invoice_do_format/static/src/dotmatrix/render.js:0
+msgid "suffix"
+msgstr "akhiran"
+
+#. module: dm_invoice_do_format
+#. odoo-javascript
+#: code:addons/dm_invoice_do_format/static/src/dotmatrix/render.js:0
+msgid "character"
+msgstr "karakter"
+
+#. module: dm_invoice_do_format
+#. odoo-javascript
+#: code:addons/dm_invoice_do_format/static/src/dotmatrix/render.js:0
+msgid "Use a larger cpi (e.g. 17), reduce the left margin, or narrow other columns."
+msgstr "Pakai cpi lebih besar (mis. 17), perkecil margin kiri, atau sempitkan kolom lain."
+
+#. module: dm_invoice_do_format
+#. odoo-javascript
+#: code:addons/dm_invoice_do_format/static/src/dotmatrix/render.js:0
+msgid "letterhead"
+msgstr "kop"
+
+#. module: dm_invoice_do_format
+#. odoo-javascript
+#: code:addons/dm_invoice_do_format/static/src/dotmatrix/render.js:0
+msgid "available. Reduce the letterhead/closing/footer content, use lpi 8, or check the paper height."
+msgstr "tersedia. Kurangi isi kop/penutup/footer, pakai lpi 8, atau periksa tinggi kertas."
+
+#. module: dm_invoice_do_format
+#. odoo-javascript
+#: code:addons/dm_invoice_do_format/static/src/logo_letterhead/logo_letterhead.js:0
+#: code:addons/dm_invoice_do_format/static/src/logo_letterhead/logo_letterhead.xml:0
+msgid "Logo letterhead"
+msgstr "Logo kop"
+
+#. module: dm_invoice_do_format
+#. odoo-javascript
+#: code:addons/dm_invoice_do_format/static/src/logo_letterhead/logo_letterhead.js:0
+msgid "The logo must be a PNG or JPEG image."
+msgstr "Logo harus gambar PNG atau JPEG."
+
+#. module: dm_invoice_do_format
+#. odoo-javascript
+#: code:addons/dm_invoice_do_format/static/src/logo_letterhead/logo_letterhead.js:0
+msgid "The logo file is larger than 10 MB."
+msgstr "Berkas logo lebih dari 10 MB."
+
+#. module: dm_invoice_do_format
+#. odoo-javascript
+#: code:addons/dm_invoice_do_format/static/src/logo_letterhead/logo_letterhead.js:0
+msgid "The logo file cannot be read."
+msgstr "Berkas logo tidak bisa dibaca."
+
+#. module: dm_invoice_do_format
+#. odoo-javascript
+#: code:addons/dm_invoice_do_format/static/src/logo_letterhead/logo_letterhead.js:0
+msgid "The company of this warehouse is unknown."
+msgstr "Perusahaan gudang ini tidak diketahui."
+
+#. module: dm_invoice_do_format
+#. odoo-javascript
+#: code:addons/dm_invoice_do_format/static/src/logo_letterhead/logo_letterhead.js:0
+msgid "This company has no logo yet (Settings > Companies)."
+msgstr "Perusahaan ini belum punya logo (Pengaturan > Perusahaan)."
+
+#. module: dm_invoice_do_format
+#. odoo-javascript
+#: code:addons/dm_invoice_do_format/static/src/logo_letterhead/logo_letterhead.js:0
+msgid "Crop logo"
+msgstr "Potong logo"
+
+#. module: dm_invoice_do_format
+#. odoo-javascript
+#: code:addons/dm_invoice_do_format/static/src/logo_letterhead/logo_letterhead.js:0
+msgid "Logo letterhead (DM)"
+msgstr "Logo kop (DM)"
+
+#. module: dm_invoice_do_format
+#. odoo-javascript
+#: code:addons/dm_invoice_do_format/static/src/logo_letterhead/logo_letterhead.xml:0
+msgid "Broken image"
+msgstr "Gambar rusak"
+
+#. module: dm_invoice_do_format
+#. odoo-javascript
+#: code:addons/dm_invoice_do_format/static/src/logo_letterhead/logo_letterhead.xml:0
+msgid "No logo yet"
+msgstr "Belum ada logo"
+
+#. module: dm_invoice_do_format
+#. odoo-javascript
+#: code:addons/dm_invoice_do_format/static/src/logo_letterhead/logo_letterhead.xml:0
+msgid "Upload image..."
+msgstr "Unggah gambar..."
+
+#. module: dm_invoice_do_format
+#. odoo-javascript
+#: code:addons/dm_invoice_do_format/static/src/logo_letterhead/logo_letterhead.xml:0
+msgid "Take from company logo"
+msgstr "Ambil dari logo perusahaan"
+
+#. module: dm_invoice_do_format
+#. odoo-javascript
+#: code:addons/dm_invoice_do_format/static/src/logo_letterhead/logo_letterhead.xml:0
+msgid "Crop again"
+msgstr "Potong ulang"
+
+#. module: dm_invoice_do_format
+#. odoo-javascript
+#: code:addons/dm_invoice_do_format/static/src/logo_letterhead/logo_letterhead.xml:0
+msgid "Remove logo"
+msgstr "Hapus logo"
+
+#. module: dm_invoice_do_format
+#. odoo-javascript
+#: code:addons/dm_invoice_do_format/static/src/logo_letterhead/logo_letterhead.xml:0
+msgid "PNG or JPEG. The part to use can be chosen; scaled down automatically."
+msgstr "PNG atau JPEG. Bagian yang dipakai bisa dipilih; otomatis diperkecil."
+
+#. module: dm_invoice_do_format
+#. odoo-javascript
+#: code:addons/dm_invoice_do_format/static/src/logo_letterhead/logo_letterhead.xml:0
+msgid "Move the box or drag its corners to choose the part of the logo that is printed (e.g. only\n                the emblem if the logo is very long). Default: the whole image. The logo is scaled down automatically on every document."
+msgstr "Geser kotak atau tarik sudutnya untuk memilih bagian logo yang dicetak (mis. hanya\n                lambangnya bila logo sangat panjang). Bawaan: seluruh gambar. Logo diperkecil otomatis di setiap dokumen."
+
+#. module: dm_invoice_do_format
+#. odoo-javascript
+#: code:addons/dm_invoice_do_format/static/src/logo_letterhead/logo_letterhead.xml:0
+msgid "Save"
+msgstr "Simpan"
+
+#. module: dm_invoice_do_format
+#. odoo-javascript
+#: code:addons/dm_invoice_do_format/static/src/logo_letterhead/logo_letterhead.xml:0
+msgid "Whole image"
+msgstr "Seluruh gambar"
+
+#. module: dm_invoice_do_format
+#. odoo-javascript
+#: code:addons/dm_invoice_do_format/static/src/logo_letterhead/logo_letterhead.xml:0
+msgid "Cancel"
+msgstr "Batal"
+
+#. module: dm_invoice_do_format
+#. odoo-javascript
+#: code:addons/dm_invoice_do_format/static/src/printout_pdf.js:0
+#: model:ir.actions.client,name:dm_invoice_do_format.action_pdf_printout
+msgid "Print PDF"
+msgstr "Cetak PDF"
+
+#. module: dm_invoice_do_format
+#. odoo-javascript
+#: code:addons/dm_invoice_do_format/static/src/printout_pdf.js:0
+msgid "Open the document to print first."
+msgstr "Buka dokumen yang akan dicetak dulu."
+
+#. module: dm_invoice_do_format
+#. odoo-javascript
+#: code:addons/dm_invoice_do_format/static/src/printout_pdf.js:0
+msgid "%s The print dialog is opened."
+msgstr "%s Dialog cetak dibuka."
+
+#. module: dm_invoice_do_format
+#. odoo-javascript
+#: code:addons/dm_invoice_do_format/static/src/printout_pdf.js:0
+msgid "The PDF could not be made: %s"
+msgstr "PDF tidak bisa dibuat: %s"
+
+#. module: dm_invoice_do_format
+#. odoo-javascript
+#: code:addons/dm_invoice_do_format/static/src/printout_pdf.js:0
+msgid "Sent to laser printer%s (%s pages)."
+msgstr "Dikirim ke printer laser%s (%s halaman)."
+
+#. module: dm_invoice_do_format
+#. odoo-javascript
+#: code:addons/dm_invoice_do_format/static/src/printout_pdf.js:0
+msgid "The DmPOS laser printer failed to print (%s). The print dialog is opened."
+msgstr "Printer laser DmPOS gagal mencetak (%s). Dialog cetak dibuka."
+
+#. module: dm_invoice_do_format
+#. odoo-javascript
+#: code:addons/dm_invoice_do_format/static/src/printout_pdf.js:0
+msgid "This browser cannot open the PDF print dialog, so the PDF is downloaded."
+msgstr "Browser ini tidak bisa membuka dialog cetak PDF, jadi PDF diunduh."
+
+#. module: dm_invoice_do_format
+#. odoo-javascript
+#: code:addons/dm_invoice_do_format/static/src/printout_pdf.js:0
+msgid "The PDF did not load"
+msgstr "PDF tidak termuat"
+
+#. module: dm_invoice_do_format
+#. odoo-javascript
+#: code:addons/dm_invoice_do_format/static/src/printout_pdf.js:0
+msgid "document"
+msgstr "dokumen"
+
+#. module: dm_invoice_do_format
+#: model:base.automation,name:dm_invoice_do_format.automation_delivered_partial
+#: model:ir.actions.server,name:dm_invoice_do_format.action_delivered_partial_automatic
+msgid "DM: tick \"Partially delivered?\" when validation creates a backorder"
+msgstr "DM: centang \"Dikirim sebagian?\" bila validasi membuat backorder"
+
+#. module: dm_invoice_do_format
+#: model:base.automation,name:dm_invoice_do_format.automation_letterhead_change
+#: model:ir.actions.server,name:dm_invoice_do_format.action_letterhead_change
+msgid "DM: mark changed warehouse letterheads"
+msgstr "DM: tandai kop gudang yang sudah diubah"
+
+#. module: dm_invoice_do_format
+#: model:base.automation,name:dm_invoice_do_format.automation_logo_inspect
+#: model:ir.actions.server,name:dm_invoice_do_format.action_logo_inspect
+msgid "DM: check warehouse letterhead logo"
+msgstr "DM: periksa logo kop gudang"
+
+#. module: dm_invoice_do_format
+#: model:ir.actions.act_window,name:dm_invoice_do_format.action_warehouse_letterhead
+#: model_terms:ir.ui.view,arch_db:dm_invoice_do_format.res_config_settings_view_form_dm_letterhead_purchase
+#: model_terms:ir.ui.view,arch_db:dm_invoice_do_format.res_config_settings_view_form_dm_letterhead_warehouse
+#: model_terms:ir.ui.view,arch_db:dm_invoice_do_format.view_warehouse_letterhead_list
+msgid "Document Letterhead and Footer per Warehouse"
+msgstr "Kop dan Footer Dokumen per Gudang"
+
+#. module: dm_invoice_do_format
+#: model:ir.actions.act_window,name:dm_invoice_do_format.action_warehouse_letterhead_purchase
+msgid "Purchase Document Letterhead and Footer per Warehouse"
+msgstr "Kop dan Footer Dokumen Pembelian per Gudang"
+
+#. module: dm_invoice_do_format
+#: model:ir.actions.client,name:dm_invoice_do_format.action_dm_preview
+#: model:ir.actions.report,name:dm_invoice_do_format.dm_report_bill_preview
+#: model:ir.actions.report,name:dm_invoice_do_format.dm_report_bill_preview_without_pay
+#: model:ir.actions.report,name:dm_invoice_do_format.dm_report_purchase_preview
+#: model_terms:ir.ui.view,arch_db:dm_invoice_do_format.view_move_form_dotmatrix
+#: model_terms:ir.ui.view,arch_db:dm_invoice_do_format.view_order_form_dotmatrix
+#: model_terms:ir.ui.view,arch_db:dm_invoice_do_format.view_picking_form_dotmatrix
+msgid "Dot Matrix Preview"
+msgstr "Pratinjau Dot Matrix"
+
+#. module: dm_invoice_do_format
+#: model:ir.actions.client,name:dm_invoice_do_format.action_dm_preview_without_pay
+msgid "Dot Matrix Preview without Payments"
+msgstr "Pratinjau Dot Matrix tanpa Pembayaran"
+
+#. module: dm_invoice_do_format
+#: model:ir.actions.client,name:dm_invoice_do_format.action_dm_preview_without_price
+msgid "Preview without Prices"
+msgstr "Pratinjau tanpa Harga"
+
+#. module: dm_invoice_do_format
+#: model:ir.actions.client,name:dm_invoice_do_format.action_dm_printout
+msgid "Print Dot Matrix"
+msgstr "Cetak Dot Matrix"
+
+#. module: dm_invoice_do_format
+#: model:ir.actions.client,name:dm_invoice_do_format.action_dm_printout_without_pay
+#: model_terms:ir.ui.view,arch_db:dm_invoice_do_format.view_move_form_dotmatrix
+msgid "Print Invoice without Payments"
+msgstr "Cetak Invoice tanpa Pembayaran"
+
+#. module: dm_invoice_do_format
+#: model:ir.actions.client,name:dm_invoice_do_format.action_dm_printout_without_price
+msgid "Print without Prices"
+msgstr "Cetak tanpa Harga"
+
+#. module: dm_invoice_do_format
+#: model:ir.actions.report,name:dm_invoice_do_format.action_report_bill
+msgid "Vendor Bill (PDF DM)"
+msgstr "Tagihan Vendor (PDF DM)"
+
+#. module: dm_invoice_do_format
+#: model:ir.actions.report,name:dm_invoice_do_format.action_report_bill_without_pay
+msgid "Vendor Bill without Payments (PDF DM)"
+msgstr "Tagihan Vendor tanpa Pembayaran (PDF DM)"
+
+#. module: dm_invoice_do_format
+#: model:ir.actions.report,name:dm_invoice_do_format.dm_report_bill
+msgid "Print Bill (Dot Matrix)"
+msgstr "Cetak Tagihan (Dot Matrix)"
+
+#. module: dm_invoice_do_format
+#: model:ir.actions.report,name:dm_invoice_do_format.dm_report_bill_without_pay
+msgid "Print Bill without Payments (Dot Matrix)"
+msgstr "Cetak Tagihan tanpa Pembayaran (Dot Matrix)"
+
+#. module: dm_invoice_do_format
+#: model:ir.actions.report,name:dm_invoice_do_format.dm_report_dispatch_slip
+msgid "Dot Matrix Delivery Slip"
+msgstr "Dot Matrix Surat Jalan"
+
+#. module: dm_invoice_do_format
+#: model:ir.actions.report,name:dm_invoice_do_format.dm_report_invoice
+msgid "Print Invoice with Payments"
+msgstr "Cetak Invoice dengan Pembayaran"
+
+#. module: dm_invoice_do_format
+#: model:ir.actions.report,name:dm_invoice_do_format.dm_report_invoice_without_pay
+msgid "Dot Matrix Invoice without Payments"
+msgstr "Dot Matrix Faktur tanpa Pembayaran"
+
+#. module: dm_invoice_do_format
+#: model:ir.actions.report,name:dm_invoice_do_format.dm_report_offer_without_price
+msgid "Preview Quotation without Prices"
+msgstr "Pratinjau Penawaran tanpa Harga"
+
+#. module: dm_invoice_do_format
+#: model:ir.actions.report,name:dm_invoice_do_format.dm_report_purchase_po
+msgid "Print PO (Dot Matrix)"
+msgstr "Cetak PO (Dot Matrix)"
+
+#. module: dm_invoice_do_format
+#: model:ir.actions.report,name:dm_invoice_do_format.dm_report_purchase_rfq
+msgid "Print RFQ (Dot Matrix)"
+msgstr "Cetak RFQ (Dot Matrix)"
+
+#. module: dm_invoice_do_format
+#: model:ir.actions.report,name:dm_invoice_do_format.dm_report_quotation_without_price
+msgid "Preview SO without Prices"
+msgstr "Pratinjau SO tanpa Harga"
+
+#. module: dm_invoice_do_format
+#: model:ir.actions.server,name:dm_invoice_do_format.action_bold_default
+msgid "DM: default bold letterhead and footer"
+msgstr "DM: bold kop dan footer bawaan"
+
+#. module: dm_invoice_do_format
+#: model:ir.actions.server,name:dm_invoice_do_format.action_content_address_dmpos
+msgid "DM Format: fill default DmPOS Address"
+msgstr "DM Format: isi Alamat DmPOS bawaan"
+
+#. module: dm_invoice_do_format
+#: model:ir.actions.server,name:dm_invoice_do_format.action_content_column_do
+msgid "DM Format: fill default Delivery Order Columns"
+msgstr "DM Format: isi Kolom Delivery Order bawaan"
+
+#. module: dm_invoice_do_format
+#: model:ir.actions.server,name:dm_invoice_do_format.action_content_logo_source
+msgid "DM Format: fill default letterhead logo choices"
+msgstr "DM Format: isi pilihan logo kop bawaan"
+
+#. module: dm_invoice_do_format
+#: model:ir.actions.server,name:dm_invoice_do_format.action_footer_default
+msgid "DM: default Invoice footer"
+msgstr "DM: footer Faktur bawaan"
+
+#. module: dm_invoice_do_format
+#: model:ir.actions.server,name:dm_invoice_do_format.action_install_rule_printout
+msgid "DM: install the Print DO rows in the Extra Rules (dm_restriction_rules)"
+msgstr "DM: pasang baris Cetak DO di Aturan Tambahan (dm_restriction_rules)"
+
+#. module: dm_invoice_do_format
+#: model:ir.actions.server,name:dm_invoice_do_format.action_letterhead_apply
+msgid "Apply document letterhead"
+msgstr "Terapkan kop dokumen"
+
+#. module: dm_invoice_do_format
+#: model:ir.actions.server,name:dm_invoice_do_format.action_letterhead_preview
+msgid "Preview document letterhead"
+msgstr "Pratinjau kop dokumen"
+
+#. module: dm_invoice_do_format
+#: model:ir.actions.server,name:dm_invoice_do_format.action_logo_apply
+msgid "Apply letterhead logo"
+msgstr "Terapkan logo kop"
+
+#. module: dm_invoice_do_format
+#: model:ir.model.fields,field_description:dm_invoice_do_format.field_account_move_x_dm_column_discount
+#: model:ir.model.fields,field_description:dm_invoice_do_format.field_purchase_order_x_dm_column_discount
+#: model:ir.model.fields,field_description:dm_invoice_do_format.field_sale_order_x_dm_column_discount
+msgid "Printed Discount Column"
+msgstr "Kolom Diskon Cetak"
+
+#. module: dm_invoice_do_format
+#: model:ir.model.fields,field_description:dm_invoice_do_format.field_account_move_x_dm_employee_locked
+#: model:ir.model.fields,field_description:dm_invoice_do_format.field_sale_order_x_dm_employee_locked
+msgid "Sales (Employee) locked"
+msgstr "Sales (Karyawan) terkunci"
+
+#. module: dm_invoice_do_format
+#: model:ir.model.fields,field_description:dm_invoice_do_format.field_account_move_x_sales_employee_id
+#: model:ir.model.fields,field_description:dm_invoice_do_format.field_sale_order_x_sales_employee_id
+msgid "Sales (Employee)"
+msgstr "Sales (Karyawan)"
+
+#. module: dm_invoice_do_format
+#: model:ir.model.fields,field_description:dm_invoice_do_format.field_res_company_x_dm_dmpos_address
+#: model:ir.model.fields,field_description:dm_invoice_do_format.field_res_config_settings_x_dm_dmpos_address
+#: model_terms:ir.ui.view,arch_db:dm_invoice_do_format.res_config_settings_view_form_dm_address_dmpos
+msgid "DmPOS Address"
+msgstr "Alamat DmPOS"
+
+#. module: dm_invoice_do_format
+#: model:ir.model.fields,field_description:dm_invoice_do_format.field_res_company_x_dm_do_column
+#: model:ir.model.fields,field_description:dm_invoice_do_format.field_res_config_settings_x_dm_do_column
+msgid "Delivery Order Columns (not partially delivered)"
+msgstr "Kolom Delivery Order (tidak dikirim sebagian)"
+
+#. module: dm_invoice_do_format
+#: model:ir.model.fields,field_description:dm_invoice_do_format.field_res_company_x_dm_do_printout_draft
+#: model:ir.model.fields,field_description:dm_invoice_do_format.field_res_config_settings_x_dm_do_printout_draft
+#: model:ir.model.fields,field_description:dm_invoice_do_format.field_stock_picking_x_dm_do_printout_draft
+msgid "Print Delivery Order before validation"
+msgstr "Cetak Delivery Order sebelum divalidasi"
+
+#. module: dm_invoice_do_format
+#: model:ir.model.fields,field_description:dm_invoice_do_format.field_stock_picking_x_delivered_partial
+msgid "Partially delivered?"
+msgstr "Dikirim sebagian?"
+
+#. module: dm_invoice_do_format
+#: model:ir.model.fields,field_description:dm_invoice_do_format.field_stock_picking_x_dm_partial_locked
+msgid "Partially delivered? locked"
+msgstr "Dikirim sebagian? terkunci"
+
+#. module: dm_invoice_do_format
+#: model:ir.model.fields,field_description:dm_invoice_do_format.field_stock_warehouse_x_dm_footer_bill
+msgid "Vendor Bill Footer"
+msgstr "Footer Tagihan Vendor"
+
+#. module: dm_invoice_do_format
+#: model:ir.model.fields,field_description:dm_invoice_do_format.field_stock_warehouse_x_dm_footer_bill_bold
+msgid "Vendor Bill Footer Bold"
+msgstr "Footer Tagihan Vendor Bold"
+
+#. module: dm_invoice_do_format
+#: model:ir.model.fields,field_description:dm_invoice_do_format.field_stock_warehouse_x_dm_footer_int
+msgid "Internal Transfer / Receipt Footer"
+msgstr "Footer Internal Transfer / Penerimaan"
+
+#. module: dm_invoice_do_format
+#: model:ir.model.fields,field_description:dm_invoice_do_format.field_stock_warehouse_x_dm_footer_int_bold
+msgid "Internal Transfer / Receipt Footer Bold"
+msgstr "Footer Internal Transfer / Penerimaan Bold"
+
+#. module: dm_invoice_do_format
+#: model:ir.model.fields,field_description:dm_invoice_do_format.field_stock_warehouse_x_dm_footer_inv
+msgid "Invoice Footer"
+msgstr "Footer Faktur"
+
+#. module: dm_invoice_do_format
+#: model:ir.model.fields,field_description:dm_invoice_do_format.field_stock_warehouse_x_dm_footer_inv_bold
+msgid "Invoice Footer Bold"
+msgstr "Footer Faktur Bold"
+
+#. module: dm_invoice_do_format
+#: model:ir.model.fields,field_description:dm_invoice_do_format.field_stock_warehouse_x_dm_footer_rbill
+msgid "Vendor Credit Note Footer"
+msgstr "Footer Nota Kredit Vendor"
+
+#. module: dm_invoice_do_format
+#: model:ir.model.fields,field_description:dm_invoice_do_format.field_stock_warehouse_x_dm_footer_rbill_bold
+msgid "Vendor Credit Note Footer Bold"
+msgstr "Footer Nota Kredit Vendor Bold"
+
+#. module: dm_invoice_do_format
+#: model:ir.model.fields,field_description:dm_invoice_do_format.field_stock_warehouse_x_dm_footer_rinv
+msgid "Credit Note Footer"
+msgstr "Footer Nota Kredit"
+
+#. module: dm_invoice_do_format
+#: model:ir.model.fields,field_description:dm_invoice_do_format.field_stock_warehouse_x_dm_footer_rinv_bold
+msgid "Credit Note Footer Bold"
+msgstr "Footer Nota Kredit Bold"
+
+#. module: dm_invoice_do_format
+#: model:ir.model.fields,field_description:dm_invoice_do_format.field_stock_warehouse_x_dm_letterhead_bill
+#: model_terms:ir.ui.view,arch_db:dm_invoice_do_format.view_warehouse_letterhead_purchase_list
+msgid "Vendor Bill Letterhead"
+msgstr "Kop Tagihan Vendor"
+
+#. module: dm_invoice_do_format
+#: model:ir.model.fields,field_description:dm_invoice_do_format.field_stock_warehouse_x_dm_letterhead_bill_bold_first
+msgid "Vendor Bill Letterhead: First Line Bold"
+msgstr "Kop Tagihan Vendor: Baris Pertama Bold"
+
+#. module: dm_invoice_do_format
+#: model:ir.model.fields,field_description:dm_invoice_do_format.field_stock_warehouse_x_dm_letterhead_bill_bold_other
+msgid "Vendor Bill Letterhead: Other Lines Bold"
+msgstr "Kop Tagihan Vendor: Baris Lain Bold"
+
+#. module: dm_invoice_do_format
+#: model:ir.model.fields,field_description:dm_invoice_do_format.field_stock_warehouse_x_dm_letterhead_bill_change
+msgid "Vendor Bill Letterhead Changed"
+msgstr "Kop Tagihan Vendor Diubah"
+
+#. module: dm_invoice_do_format
+#: model:ir.model.fields,field_description:dm_invoice_do_format.field_stock_warehouse_x_dm_letterhead_do
+#: model_terms:ir.ui.view,arch_db:dm_invoice_do_format.view_warehouse_letterhead_list
+msgid "Delivery Order Letterhead"
+msgstr "Kop Delivery Order"
+
+#. module: dm_invoice_do_format
+#: model:ir.model.fields,field_description:dm_invoice_do_format.field_stock_warehouse_x_dm_letterhead_do_bold_first
+msgid "Delivery Order Letterhead: First Line Bold"
+msgstr "Kop Delivery Order: Baris Pertama Bold"
+
+#. module: dm_invoice_do_format
+#: model:ir.model.fields,field_description:dm_invoice_do_format.field_stock_warehouse_x_dm_letterhead_do_bold_other
+msgid "Delivery Order Letterhead: Other Lines Bold"
+msgstr "Kop Delivery Order: Baris Lain Bold"
+
+#. module: dm_invoice_do_format
+#: model:ir.model.fields,field_description:dm_invoice_do_format.field_stock_warehouse_x_dm_letterhead_do_change
+msgid "Delivery Order Letterhead Changed"
+msgstr "Kop Delivery Order Diubah"
+
+#. module: dm_invoice_do_format
+#: model:ir.model.fields,field_description:dm_invoice_do_format.field_stock_warehouse_x_dm_letterhead_int
+#: model_terms:ir.ui.view,arch_db:dm_invoice_do_format.view_warehouse_letterhead_list
+msgid "Internal Transfer / Receipt Letterhead"
+msgstr "Kop Internal Transfer / Penerimaan"
+
+#. module: dm_invoice_do_format
+#: model:ir.model.fields,field_description:dm_invoice_do_format.field_stock_warehouse_x_dm_letterhead_int_bold_first
+msgid "Internal Transfer / Receipt Letterhead: First Line Bold"
+msgstr "Kop Internal Transfer / Penerimaan: Baris Pertama Bold"
+
+#. module: dm_invoice_do_format
+#: model:ir.model.fields,field_description:dm_invoice_do_format.field_stock_warehouse_x_dm_letterhead_int_bold_other
+msgid "Internal Transfer / Receipt Letterhead: Other Lines Bold"
+msgstr "Kop Internal Transfer / Penerimaan: Baris Lain Bold"
+
+#. module: dm_invoice_do_format
+#: model:ir.model.fields,field_description:dm_invoice_do_format.field_stock_warehouse_x_dm_letterhead_int_change
+msgid "Internal Transfer / Receipt Letterhead Changed"
+msgstr "Kop Internal Transfer / Penerimaan Diubah"
+
+#. module: dm_invoice_do_format
+#: model:ir.model.fields,field_description:dm_invoice_do_format.field_stock_warehouse_x_dm_letterhead_inv
+#: model_terms:ir.ui.view,arch_db:dm_invoice_do_format.view_warehouse_letterhead_list
+msgid "Invoice Letterhead"
+msgstr "Kop Faktur"
+
+#. module: dm_invoice_do_format
+#: model:ir.model.fields,field_description:dm_invoice_do_format.field_stock_warehouse_x_dm_letterhead_inv_bold_first
+msgid "Invoice Letterhead: First Line Bold"
+msgstr "Kop Faktur: Baris Pertama Bold"
+
+#. module: dm_invoice_do_format
+#: model:ir.model.fields,field_description:dm_invoice_do_format.field_stock_warehouse_x_dm_letterhead_inv_bold_other
+msgid "Invoice Letterhead: Other Lines Bold"
+msgstr "Kop Faktur: Baris Lain Bold"
+
+#. module: dm_invoice_do_format
+#: model:ir.model.fields,field_description:dm_invoice_do_format.field_stock_warehouse_x_dm_letterhead_inv_change
+msgid "Invoice Letterhead Changed"
+msgstr "Kop Faktur Diubah"
+
+#. module: dm_invoice_do_format
+#: model:ir.model.fields,field_description:dm_invoice_do_format.field_stock_warehouse_x_dm_letterhead_po
+#: model_terms:ir.ui.view,arch_db:dm_invoice_do_format.view_warehouse_letterhead_purchase_list
+msgid "Purchase Order / RFQ Letterhead"
+msgstr "Kop Purchase Order / RFQ"
+
+#. module: dm_invoice_do_format
+#: model:ir.model.fields,field_description:dm_invoice_do_format.field_stock_warehouse_x_dm_letterhead_po_bold_first
+msgid "Purchase Order / RFQ Letterhead: First Line Bold"
+msgstr "Kop Purchase Order / RFQ: Baris Pertama Bold"
+
+#. module: dm_invoice_do_format
+#: model:ir.model.fields,field_description:dm_invoice_do_format.field_stock_warehouse_x_dm_letterhead_po_bold_other
+msgid "Purchase Order / RFQ Letterhead: Other Lines Bold"
+msgstr "Kop Purchase Order / RFQ: Baris Lain Bold"
+
+#. module: dm_invoice_do_format
+#: model:ir.model.fields,field_description:dm_invoice_do_format.field_stock_warehouse_x_dm_letterhead_po_change
+msgid "Purchase Order / RFQ Letterhead Changed"
+msgstr "Kop Purchase Order / RFQ Diubah"
+
+#. module: dm_invoice_do_format
+#: model:ir.model.fields,field_description:dm_invoice_do_format.field_stock_warehouse_x_dm_letterhead_rbill
+#: model_terms:ir.ui.view,arch_db:dm_invoice_do_format.view_warehouse_letterhead_purchase_list
+msgid "Vendor Credit Note Letterhead"
+msgstr "Kop Nota Kredit Vendor"
+
+#. module: dm_invoice_do_format
+#: model:ir.model.fields,field_description:dm_invoice_do_format.field_stock_warehouse_x_dm_letterhead_rbill_bold_first
+msgid "Vendor Credit Note Letterhead: First Line Bold"
+msgstr "Kop Nota Kredit Vendor: Baris Pertama Bold"
+
+#. module: dm_invoice_do_format
+#: model:ir.model.fields,field_description:dm_invoice_do_format.field_stock_warehouse_x_dm_letterhead_rbill_bold_other
+msgid "Vendor Credit Note Letterhead: Other Lines Bold"
+msgstr "Kop Nota Kredit Vendor: Baris Lain Bold"
+
+#. module: dm_invoice_do_format
+#: model:ir.model.fields,field_description:dm_invoice_do_format.field_stock_warehouse_x_dm_letterhead_rbill_change
+msgid "Vendor Credit Note Letterhead Changed"
+msgstr "Kop Nota Kredit Vendor Diubah"
+
+#. module: dm_invoice_do_format
+#: model:ir.model.fields,field_description:dm_invoice_do_format.field_stock_warehouse_x_dm_letterhead_rinv
+#: model_terms:ir.ui.view,arch_db:dm_invoice_do_format.view_warehouse_letterhead_list
+msgid "Credit Note Letterhead"
+msgstr "Kop Nota Kredit"
+
+#. module: dm_invoice_do_format
+#: model:ir.model.fields,field_description:dm_invoice_do_format.field_stock_warehouse_x_dm_letterhead_rinv_bold_first
+msgid "Credit Note Letterhead: First Line Bold"
+msgstr "Kop Nota Kredit: Baris Pertama Bold"
+
+#. module: dm_invoice_do_format
+#: model:ir.model.fields,field_description:dm_invoice_do_format.field_stock_warehouse_x_dm_letterhead_rinv_bold_other
+msgid "Credit Note Letterhead: Other Lines Bold"
+msgstr "Kop Nota Kredit: Baris Lain Bold"
+
+#. module: dm_invoice_do_format
+#: model:ir.model.fields,field_description:dm_invoice_do_format.field_stock_warehouse_x_dm_letterhead_rinv_change
+msgid "Credit Note Letterhead Changed"
+msgstr "Kop Nota Kredit Diubah"
+
+#. module: dm_invoice_do_format
+#: model:ir.model.fields,field_description:dm_invoice_do_format.field_stock_warehouse_x_dm_letterhead_so
+msgid "Sales Order / Quotation Letterhead"
+msgstr "Kop Sales Order / Quotation"
+
+#. module: dm_invoice_do_format
+#: model:ir.model.fields,field_description:dm_invoice_do_format.field_stock_warehouse_x_dm_letterhead_so_bold_first
+msgid "Sales Order / Quotation Letterhead: First Line Bold"
+msgstr "Kop Sales Order / Quotation: Baris Pertama Bold"
+
+#. module: dm_invoice_do_format
+#: model:ir.model.fields,field_description:dm_invoice_do_format.field_stock_warehouse_x_dm_letterhead_so_bold_other
+msgid "Sales Order / Quotation Letterhead: Other Lines Bold"
+msgstr "Kop Sales Order / Quotation: Baris Lain Bold"
+
+#. module: dm_invoice_do_format
+#: model:ir.model.fields,field_description:dm_invoice_do_format.field_stock_warehouse_x_dm_letterhead_so_change
+msgid "Sales Order / Quotation Letterhead Changed"
+msgstr "Kop Sales Order / Quotation Diubah"
+
+#. module: dm_invoice_do_format
+#: model:ir.model.fields,field_description:dm_invoice_do_format.field_stock_warehouse_x_dm_logo_bill
+msgid "Vendor Bill Custom Logo"
+msgstr "Logo Kustom Tagihan Vendor"
+
+#. module: dm_invoice_do_format
+#: model:ir.model.fields,field_description:dm_invoice_do_format.field_stock_warehouse_x_dm_logo_bill_source
+msgid "Vendor Bill Logo"
+msgstr "Logo Tagihan Vendor"
+
+#. module: dm_invoice_do_format
+#: model:ir.model.fields,field_description:dm_invoice_do_format.field_stock_warehouse_x_dm_logo_bill_style
+msgid "Vendor Bill Logo Style on Dot Matrix"
+msgstr "Cara Cetak Logo Tagihan Vendor di Dot Matrix"
+
+#. module: dm_invoice_do_format
+#: model:ir.model.fields,field_description:dm_invoice_do_format.field_stock_warehouse_x_dm_logo_do
+msgid "Delivery Order Custom Logo"
+msgstr "Logo Kustom Delivery Order"
+
+#. module: dm_invoice_do_format
+#: model:ir.model.fields,field_description:dm_invoice_do_format.field_stock_warehouse_x_dm_logo_do_style
+msgid "Delivery Order Logo Style on Dot Matrix"
+msgstr "Cara Cetak Logo Delivery Order di Dot Matrix"
+
+#. module: dm_invoice_do_format
+#: model:ir.model.fields,field_description:dm_invoice_do_format.field_stock_warehouse_x_dm_logo_int
+msgid "Internal Transfer / Receipt Custom Logo"
+msgstr "Logo Kustom Internal Transfer / Penerimaan"
+
+#. module: dm_invoice_do_format
+#: model:ir.model.fields,field_description:dm_invoice_do_format.field_stock_warehouse_x_dm_logo_int_source
+msgid "Internal Transfer / Receipt Logo"
+msgstr "Logo Internal Transfer / Penerimaan"
+
+#. module: dm_invoice_do_format
+#: model:ir.model.fields,field_description:dm_invoice_do_format.field_stock_warehouse_x_dm_logo_int_style
+msgid "Internal Transfer / Receipt Logo Style on Dot Matrix"
+msgstr "Cara Cetak Logo Internal Transfer / Penerimaan di Dot Matrix"
+
+#. module: dm_invoice_do_format
+#: model:ir.model.fields,field_description:dm_invoice_do_format.field_stock_warehouse_x_dm_logo_inv
+msgid "Invoice Custom Logo"
+msgstr "Logo Kustom Faktur"
+
+#. module: dm_invoice_do_format
+#: model:ir.model.fields,field_description:dm_invoice_do_format.field_stock_warehouse_x_dm_logo_inv_source
+msgid "Invoice Logo"
+msgstr "Logo Faktur"
+
+#. module: dm_invoice_do_format
+#: model:ir.model.fields,field_description:dm_invoice_do_format.field_stock_warehouse_x_dm_logo_inv_style
+msgid "Invoice Logo Style on Dot Matrix"
+msgstr "Cara Cetak Logo Faktur di Dot Matrix"
+
+#. module: dm_invoice_do_format
+#: model:ir.model.fields,field_description:dm_invoice_do_format.field_stock_warehouse_x_dm_logo_po
+msgid "Purchase Order / RFQ Custom Logo"
+msgstr "Logo Kustom Purchase Order / RFQ"
+
+#. module: dm_invoice_do_format
+#: model:ir.model.fields,field_description:dm_invoice_do_format.field_stock_warehouse_x_dm_logo_po_style
+msgid "Purchase Order / RFQ Logo Style on Dot Matrix"
+msgstr "Cara Cetak Logo Purchase Order / RFQ di Dot Matrix"
+
+#. module: dm_invoice_do_format
+#: model:ir.model.fields,field_description:dm_invoice_do_format.field_stock_warehouse_x_dm_logo_rbill
+msgid "Vendor Credit Note Custom Logo"
+msgstr "Logo Kustom Nota Kredit Vendor"
+
+#. module: dm_invoice_do_format
+#: model:ir.model.fields,field_description:dm_invoice_do_format.field_stock_warehouse_x_dm_logo_rbill_source
+msgid "Vendor Credit Note Logo"
+msgstr "Logo Nota Kredit Vendor"
+
+#. module: dm_invoice_do_format
+#: model:ir.model.fields,field_description:dm_invoice_do_format.field_stock_warehouse_x_dm_logo_rbill_style
+msgid "Vendor Credit Note Logo Style on Dot Matrix"
+msgstr "Cara Cetak Logo Nota Kredit Vendor di Dot Matrix"
+
+#. module: dm_invoice_do_format
+#: model:ir.model.fields,field_description:dm_invoice_do_format.field_stock_warehouse_x_dm_logo_rinv
+msgid "Credit Note Custom Logo"
+msgstr "Logo Kustom Nota Kredit"
+
+#. module: dm_invoice_do_format
+#: model:ir.model.fields,field_description:dm_invoice_do_format.field_stock_warehouse_x_dm_logo_rinv_source
+msgid "Credit Note Logo"
+msgstr "Logo Nota Kredit"
+
+#. module: dm_invoice_do_format
+#: model:ir.model.fields,field_description:dm_invoice_do_format.field_stock_warehouse_x_dm_logo_rinv_style
+msgid "Credit Note Logo Style on Dot Matrix"
+msgstr "Cara Cetak Logo Nota Kredit di Dot Matrix"
+
+#. module: dm_invoice_do_format
+#: model:ir.model.fields,field_description:dm_invoice_do_format.field_stock_warehouse_x_dm_logo_so
+msgid "Sales Order / Quotation Custom Logo"
+msgstr "Logo Kustom Sales Order / Quotation"
+
+#. module: dm_invoice_do_format
+#: model:ir.model.fields,field_description:dm_invoice_do_format.field_stock_warehouse_x_dm_logo_so_style
+msgid "Sales Order / Quotation Logo Style on Dot Matrix"
+msgstr "Cara Cetak Logo Sales Order / Quotation di Dot Matrix"
+
+#. module: dm_invoice_do_format
+#: model:ir.model.fields,help:dm_invoice_do_format.field_res_company_x_dm_dmpos_address
+msgid "DmPOS address for the dot-matrix print buttons and for printing purchase document PDFs. Default https://127.0.0.1 (DmPOS on the user's PC). Change it if DmPOS uses another port, e.g. https://127.0.0.1:8443."
+msgstr "Alamat DmPOS untuk tombol cetak dot matrix dan cetak PDF dokumen pembelian. Bawaan https://127.0.0.1 (DmPOS di PC pengguna). Ganti bila DmPOS memakai port lain, mis. https://127.0.0.1:8443."
+
+#. module: dm_invoice_do_format
+#: model:ir.model.fields,help:dm_invoice_do_format.field_res_company_x_dm_do_column
+msgid "Quantity columns printed on the Delivery Order (PDF and dot matrix) when \"Partially delivered?\" is not ticked. When ticked: always Ordered, Delivered and Remaining. Same as \"Quantity columns printed on the DO\" in the Extra Rules (if the dm_restriction_rules module is installed)."
+msgstr "Kolom jumlah yang dicetak di Delivery Order (PDF dan dot matrix) bila \"Dikirim sebagian?\" tidak dicentang. Bila dicentang: selalu Dipesan, Dikirim, dan Sisa. Sama dengan \"Kolom kuantitas yang dicetak di DO\" di Aturan Tambahan (bila modul dm_restriction_rules terpasang)."
+
+#. module: dm_invoice_do_format
+#: model:ir.model.fields,help:dm_invoice_do_format.field_res_company_x_dm_do_printout_draft
+msgid "Ticked: Delivery Orders (dot matrix and the Delivery Slip PDF), Internal Transfer delivery slips and Goods Receipts (dot matrix) can be printed before validation. Unticked (default): only after validation. Same as \"DO can be printed before validation\" in the Extra Rules (if the dm_restriction_rules module is installed)."
+msgstr "Dicentang: Delivery Order (dot matrix dan PDF Delivery Slip), surat jalan Internal Transfer, dan Penerimaan Barang (dot matrix) bisa dicetak sebelum divalidasi. Tidak dicentang (bawaan): hanya setelah divalidasi. Sama dengan \"DO bisa dicetak sebelum divalidasi\" di Aturan Tambahan (bila modul dm_restriction_rules terpasang)."
+
+#. module: dm_invoice_do_format
+#: model:ir.model.fields,help:dm_invoice_do_format.field_stock_picking_x_delivered_partial
+msgid "Ticked: the Delivery Order (PDF and dot matrix) prints Ordered (original order), Delivered and Remaining. Unticked: columns as set in Settings > Sales > Shipping (default: Delivered only). Ticked automatically on validation when there is a backorder (the rest is delivered later). Locked after validation, unless the transfer is unlocked (gear menu: Lock/Unlock)."
+msgstr "Dicentang: Delivery Order (PDF dan dot matrix) mencetak Dipesan (pesanan awal), Dikirim, dan Sisa. Tidak dicentang: kolom sesuai Pengaturan > Penjualan > Pengiriman (bawaan: Dikirim saja). Dicentang otomatis saat validasi bila ada backorder (sisa dikirim belakangan). Setelah divalidasi terkunci, kecuali transfer dibuka kuncinya (menu roda gigi: Kunci/Buka Kunci)."
+
+#. module: dm_invoice_do_format
+#: model:ir.model.fields,help:dm_invoice_do_format.field_stock_warehouse_x_dm_footer_bill
+msgid "Vendor Bill text of this warehouse (PDF and dot matrix), on the last page. Dot matrix: directly above the document number and page line; the signatures move up by its number of lines. PDF: directly below the signatures. Empty = no footer (layout the same as without this feature)."
+msgstr "Teks Tagihan Vendor gudang ini (PDF dan dot matrix), di halaman terakhir. Dot matrix: tepat di atas baris nomor dokumen dan halaman; tanda tangan naik sebanyak barisnya. PDF: tepat di bawah tanda tangan. Kosong = tanpa footer (tata letak sama dengan tanpa fitur ini)."
+
+#. module: dm_invoice_do_format
+#: model:ir.model.fields,help:dm_invoice_do_format.field_stock_warehouse_x_dm_footer_bill_bold
+msgid "Vendor Bill footer of this warehouse in bold (PDF and dot matrix)."
+msgstr "Footer Tagihan Vendor gudang ini bold (PDF dan dot matrix)."
+
+#. module: dm_invoice_do_format
+#: model:ir.model.fields,help:dm_invoice_do_format.field_stock_warehouse_x_dm_footer_do
+msgid "Delivery Order text of this warehouse (dot matrix; PDF: all transfers of this warehouse, same as its PDF letterhead), on the last page. Dot matrix: directly above the document number and page line; the signatures move up by its number of lines. PDF: directly below the signatures. Empty = no footer (layout the same as without this feature)."
+msgstr "Teks Delivery Order gudang ini (dot matrix; PDF: semua transfer gudang ini, sama dengan kop PDF-nya), di halaman terakhir. Dot matrix: tepat di atas baris nomor dokumen dan halaman; tanda tangan naik sebanyak barisnya. PDF: tepat di bawah tanda tangan. Kosong = tanpa footer (tata letak sama dengan tanpa fitur ini)."
+
+#. module: dm_invoice_do_format
+#: model:ir.model.fields,help:dm_invoice_do_format.field_stock_warehouse_x_dm_footer_do_bold
+msgid "Delivery Order footer of this warehouse in bold (dot matrix; PDF: all transfers of this warehouse)."
+msgstr "Footer Delivery Order gudang ini bold (dot matrix; PDF: semua transfer gudang ini)."
+
+#. module: dm_invoice_do_format
+#: model:ir.model.fields,help:dm_invoice_do_format.field_stock_warehouse_x_dm_footer_int
+msgid "Delivery slip text for Internal Transfers and Goods Receipts of this warehouse (dot matrix; the PDF uses the Delivery Order footer), on the last page. Dot matrix: directly above the document number and page line; the signatures move up by its number of lines. PDF: directly below the signatures. Empty = no footer (layout the same as without this feature)."
+msgstr "Teks surat jalan Internal Transfer dan Penerimaan Barang gudang ini (dot matrix; PDF memakai footer Delivery Order), di halaman terakhir. Dot matrix: tepat di atas baris nomor dokumen dan halaman; tanda tangan naik sebanyak barisnya. PDF: tepat di bawah tanda tangan. Kosong = tanpa footer (tata letak sama dengan tanpa fitur ini)."
+
+#. module: dm_invoice_do_format
+#: model:ir.model.fields,help:dm_invoice_do_format.field_stock_warehouse_x_dm_footer_int_bold
+msgid "Internal Transfer / Receipt footer of this warehouse in bold (dot matrix; the PDF uses the Delivery Order setting)."
+msgstr "Footer Internal Transfer / Penerimaan gudang ini bold (dot matrix; PDF memakai setelan Delivery Order)."
+
+#. module: dm_invoice_do_format
+#: model:ir.model.fields,help:dm_invoice_do_format.field_stock_warehouse_x_dm_footer_inv
+msgid "Invoice text of this warehouse (PDF and dot matrix), on the last page. Dot matrix: directly above the document number and page line; the signatures move up by its number of lines. PDF: directly below the signatures. Empty = no footer (layout the same as without this feature)."
+msgstr "Teks Faktur gudang ini (PDF dan dot matrix), di halaman terakhir. Dot matrix: tepat di atas baris nomor dokumen dan halaman; tanda tangan naik sebanyak barisnya. PDF: tepat di bawah tanda tangan. Kosong = tanpa footer (tata letak sama dengan tanpa fitur ini)."
+
+#. module: dm_invoice_do_format
+#: model:ir.model.fields,help:dm_invoice_do_format.field_stock_warehouse_x_dm_footer_inv_bold
+msgid "Invoice footer of this warehouse in bold (PDF and dot matrix)."
+msgstr "Footer Faktur gudang ini bold (PDF dan dot matrix)."
+
+#. module: dm_invoice_do_format
+#: model:ir.model.fields,help:dm_invoice_do_format.field_stock_warehouse_x_dm_footer_po
+msgid "Purchase Order / RFQ text of this warehouse (PDF and dot matrix), on the last page. Dot matrix: directly above the document number and page line; the signatures move up by its number of lines. PDF: directly below the signatures. Empty = no footer (layout the same as without this feature)."
+msgstr "Teks Purchase Order / RFQ gudang ini (PDF dan dot matrix), di halaman terakhir. Dot matrix: tepat di atas baris nomor dokumen dan halaman; tanda tangan naik sebanyak barisnya. PDF: tepat di bawah tanda tangan. Kosong = tanpa footer (tata letak sama dengan tanpa fitur ini)."
+
+#. module: dm_invoice_do_format
+#: model:ir.model.fields,help:dm_invoice_do_format.field_stock_warehouse_x_dm_footer_po_bold
+msgid "Purchase Order / RFQ footer of this warehouse in bold (PDF and dot matrix)."
+msgstr "Footer Purchase Order / RFQ gudang ini bold (PDF dan dot matrix)."
+
+#. module: dm_invoice_do_format
+#: model:ir.model.fields,help:dm_invoice_do_format.field_stock_warehouse_x_dm_footer_rbill
+msgid "Vendor Credit Note text of this warehouse (PDF and dot matrix), on the last page. Dot matrix: directly above the document number and page line; the signatures move up by its number of lines. PDF: directly below the signatures. Empty = no footer (layout the same as without this feature)."
+msgstr "Teks Nota Kredit Vendor gudang ini (PDF dan dot matrix), di halaman terakhir. Dot matrix: tepat di atas baris nomor dokumen dan halaman; tanda tangan naik sebanyak barisnya. PDF: tepat di bawah tanda tangan. Kosong = tanpa footer (tata letak sama dengan tanpa fitur ini)."
+
+#. module: dm_invoice_do_format
+#: model:ir.model.fields,help:dm_invoice_do_format.field_stock_warehouse_x_dm_footer_rbill_bold
+msgid "Vendor Credit Note footer of this warehouse in bold (PDF and dot matrix)."
+msgstr "Footer Nota Kredit Vendor gudang ini bold (PDF dan dot matrix)."
+
+#. module: dm_invoice_do_format
+#: model:ir.model.fields,help:dm_invoice_do_format.field_stock_warehouse_x_dm_footer_rinv
+msgid "Credit Note text of this warehouse (PDF and dot matrix), on the last page. Dot matrix: directly above the document number and page line; the signatures move up by its number of lines. PDF: directly below the signatures. Empty = no footer (layout the same as without this feature)."
+msgstr "Teks Nota Kredit gudang ini (PDF dan dot matrix), di halaman terakhir. Dot matrix: tepat di atas baris nomor dokumen dan halaman; tanda tangan naik sebanyak barisnya. PDF: tepat di bawah tanda tangan. Kosong = tanpa footer (tata letak sama dengan tanpa fitur ini)."
+
+#. module: dm_invoice_do_format
+#: model:ir.model.fields,help:dm_invoice_do_format.field_stock_warehouse_x_dm_footer_rinv_bold
+msgid "Credit Note footer of this warehouse in bold (PDF and dot matrix)."
+msgstr "Footer Nota Kredit gudang ini bold (PDF dan dot matrix)."
+
+#. module: dm_invoice_do_format
+#: model:ir.model.fields,help:dm_invoice_do_format.field_stock_warehouse_x_dm_footer_so
+msgid "Sales Order / Quotation text of this warehouse (PDF and dot matrix), on the last page. Dot matrix: directly above the document number and page line; the signatures move up by its number of lines. PDF: directly below the signatures. Empty = no footer (layout the same as without this feature)."
+msgstr "Teks Sales Order / Quotation gudang ini (PDF dan dot matrix), di halaman terakhir. Dot matrix: tepat di atas baris nomor dokumen dan halaman; tanda tangan naik sebanyak barisnya. PDF: tepat di bawah tanda tangan. Kosong = tanpa footer (tata letak sama dengan tanpa fitur ini)."
+
+#. module: dm_invoice_do_format
+#: model:ir.model.fields,help:dm_invoice_do_format.field_stock_warehouse_x_dm_footer_so_bold
+msgid "Sales Order / Quotation footer of this warehouse in bold (PDF and dot matrix)."
+msgstr "Footer Sales Order / Quotation gudang ini bold (PDF dan dot matrix)."
+
+#. module: dm_invoice_do_format
+#: model:ir.model.fields,help:dm_invoice_do_format.field_stock_warehouse_x_dm_letterhead_bill
+msgid "Free text at the top left of this warehouse's Vendor Bills (PDF and dot matrix). Max. 3 lines; bold is set per line below it (default: only the first line bold). Default content: the name of the company owning the warehouse, following it until this text is changed. Cleared: the current company name is printed."
+msgstr "Teks bebas di kiri atas Tagihan Vendor dari gudang ini (PDF dan dot matrix). Maks. 3 baris; bold diatur per baris di bawahnya (bawaan: hanya baris pertama bold). Isi bawaan: nama perusahaan pemilik gudang, ikut berubah sampai teks ini diubah. Dikosongkan: dicetak nama perusahaan saat itu."
+
+#. module: dm_invoice_do_format
+#: model:ir.model.fields,help:dm_invoice_do_format.field_stock_warehouse_x_dm_letterhead_bill_bold_first
+msgid "First letterhead line of this warehouse's Vendor Bills in bold (PDF and dot matrix). Also the company name when the letterhead text is empty."
+msgstr "Baris pertama kop Tagihan Vendor gudang ini bold (PDF dan dot matrix). Juga nama perusahaan bila teks kop kosong."
+
+#. module: dm_invoice_do_format
+#: model:ir.model.fields,help:dm_invoice_do_format.field_stock_warehouse_x_dm_letterhead_bill_bold_other
+msgid "Second and third letterhead lines of this warehouse's Vendor Bills in bold (PDF and dot matrix). Also the company address and phone when the letterhead text is empty."
+msgstr "Baris kedua dan ketiga kop Tagihan Vendor gudang ini bold (PDF dan dot matrix). Juga alamat dan telepon perusahaan bila teks kop kosong."
+
+#. module: dm_invoice_do_format
+#: model:ir.model.fields,help:dm_invoice_do_format.field_stock_warehouse_x_dm_letterhead_bill_change
+msgid "This warehouse's Vendor Bill letterhead text differs from the company name (it was changed), so it no longer follows the company data."
+msgstr "Teks kop Tagihan Vendor gudang ini berbeda dari nama perusahaan (sudah diubah), jadi tidak lagi mengikuti data perusahaan."
+
+#. module: dm_invoice_do_format
+#: model:ir.model.fields,help:dm_invoice_do_format.field_stock_warehouse_x_dm_letterhead_do
+msgid "Free text at the top left of this warehouse's Delivery Orders (e.g. shop name, address, phone). Max. 3 lines; bold is set per line below it (default: only the first line bold). Default content: the letterhead of the company owning the warehouse, following it until this text is changed. Cleared: the current company letterhead is printed."
+msgstr "Teks bebas di kiri atas Delivery Order dari gudang ini (mis. nama toko, alamat, telepon). Maks. 3 baris; bold diatur per baris di bawahnya (bawaan: hanya baris pertama bold). Isi bawaan: kop perusahaan pemilik gudang, ikut berubah sampai teks ini diubah. Dikosongkan: dicetak kop perusahaan saat itu."
+
+#. module: dm_invoice_do_format
+#: model:ir.model.fields,help:dm_invoice_do_format.field_stock_warehouse_x_dm_letterhead_do_bold_first
+msgid "First letterhead line of this warehouse's Delivery Orders in bold (dot matrix; PDF: all transfers of this warehouse). Also the company name when the letterhead text is empty."
+msgstr "Baris pertama kop Delivery Order gudang ini bold (dot matrix; PDF: semua transfer gudang ini). Juga nama perusahaan bila teks kop kosong."
+
+#. module: dm_invoice_do_format
+#: model:ir.model.fields,help:dm_invoice_do_format.field_stock_warehouse_x_dm_letterhead_do_bold_other
+msgid "Second and third letterhead lines of this warehouse's Delivery Orders in bold (dot matrix; PDF: all transfers of this warehouse). Also the company address and phone when the letterhead text is empty."
+msgstr "Baris kedua dan ketiga kop Delivery Order gudang ini bold (dot matrix; PDF: semua transfer gudang ini). Juga alamat dan telepon perusahaan bila teks kop kosong."
+
+#. module: dm_invoice_do_format
+#: model:ir.model.fields,help:dm_invoice_do_format.field_stock_warehouse_x_dm_letterhead_do_change
+msgid "This warehouse's Delivery Order letterhead text differs from the company letterhead (it was changed), so it no longer follows the company data."
+msgstr "Teks kop Delivery Order gudang ini berbeda dari kop perusahaan (sudah diubah), jadi tidak lagi mengikuti data perusahaan."
+
+#. module: dm_invoice_do_format
+#: model:ir.model.fields,help:dm_invoice_do_format.field_stock_warehouse_x_dm_letterhead_int
+msgid "Free text at the top left of this warehouse's Internal Transfer and Goods Receipt delivery slips (dot matrix). Max. 3 lines; bold is set per line below it (default: only the first line bold). Default content: the name of the company owning the warehouse (without address and phone), following it until this text is changed. Cleared: the current company name is printed."
+msgstr "Teks bebas di kiri atas surat jalan Internal Transfer dan Penerimaan Barang (dot matrix) dari gudang ini. Maks. 3 baris; bold diatur per baris di bawahnya (bawaan: hanya baris pertama bold). Isi bawaan: nama perusahaan pemilik gudang (tanpa alamat dan telepon), ikut berubah sampai teks ini diubah. Dikosongkan: dicetak nama perusahaan saat itu."
+
+#. module: dm_invoice_do_format
+#: model:ir.model.fields,help:dm_invoice_do_format.field_stock_warehouse_x_dm_letterhead_int_bold_first
+msgid "First letterhead line of this warehouse's Internal Transfers / Receipts in bold (dot matrix; the PDF uses the Delivery Order setting). Also the company name when the letterhead text is empty."
+msgstr "Baris pertama kop Internal Transfer / Penerimaan gudang ini bold (dot matrix; PDF memakai setelan Delivery Order). Juga nama perusahaan bila teks kop kosong."
+
+#. module: dm_invoice_do_format
+#: model:ir.model.fields,help:dm_invoice_do_format.field_stock_warehouse_x_dm_letterhead_int_bold_other
+msgid "Second and third letterhead lines of this warehouse's Internal Transfers / Receipts in bold (dot matrix; the PDF uses the Delivery Order setting). Also the company address and phone when the letterhead text is empty."
+msgstr "Baris kedua dan ketiga kop Internal Transfer / Penerimaan gudang ini bold (dot matrix; PDF memakai setelan Delivery Order). Juga alamat dan telepon perusahaan bila teks kop kosong."
+
+#. module: dm_invoice_do_format
+#: model:ir.model.fields,help:dm_invoice_do_format.field_stock_warehouse_x_dm_letterhead_int_change
+msgid "This warehouse's Internal Transfer / Receipt letterhead text differs from the company name (it was changed), so it no longer follows the company data."
+msgstr "Teks kop Internal Transfer / Penerimaan gudang ini berbeda dari nama perusahaan (sudah diubah), jadi tidak lagi mengikuti data perusahaan."
+
+#. module: dm_invoice_do_format
+#: model:ir.model.fields,help:dm_invoice_do_format.field_stock_warehouse_x_dm_letterhead_inv
+msgid "Free text at the top left of this warehouse's Invoices (e.g. shop name, address, phone). Max. 3 lines; bold is set per line below it (default: only the first line bold). Default content: the letterhead of the company owning the warehouse, following it until this text is changed. Cleared: the current company letterhead is printed."
+msgstr "Teks bebas di kiri atas Faktur dari gudang ini (mis. nama toko, alamat, telepon). Maks. 3 baris; bold diatur per baris di bawahnya (bawaan: hanya baris pertama bold). Isi bawaan: kop perusahaan pemilik gudang, ikut berubah sampai teks ini diubah. Dikosongkan: dicetak kop perusahaan saat itu."
+
+#. module: dm_invoice_do_format
+#: model:ir.model.fields,help:dm_invoice_do_format.field_stock_warehouse_x_dm_letterhead_inv_bold_first
+msgid "First letterhead line of this warehouse's Invoices in bold (PDF and dot matrix). Also the company name when the letterhead text is empty."
+msgstr "Baris pertama kop Faktur gudang ini bold (PDF dan dot matrix). Juga nama perusahaan bila teks kop kosong."
+
+#. module: dm_invoice_do_format
+#: model:ir.model.fields,help:dm_invoice_do_format.field_stock_warehouse_x_dm_letterhead_inv_bold_other
+msgid "Second and third letterhead lines of this warehouse's Invoices in bold (PDF and dot matrix). Also the company address and phone when the letterhead text is empty."
+msgstr "Baris kedua dan ketiga kop Faktur gudang ini bold (PDF dan dot matrix). Juga alamat dan telepon perusahaan bila teks kop kosong."
+
+#. module: dm_invoice_do_format
+#: model:ir.model.fields,help:dm_invoice_do_format.field_stock_warehouse_x_dm_letterhead_inv_change
+msgid "This warehouse's Invoice letterhead text differs from the company letterhead (it was changed), so it no longer follows the company data."
+msgstr "Teks kop Faktur gudang ini berbeda dari kop perusahaan (sudah diubah), jadi tidak lagi mengikuti data perusahaan."
+
+#. module: dm_invoice_do_format
+#: model:ir.model.fields,help:dm_invoice_do_format.field_stock_warehouse_x_dm_letterhead_po
+msgid "Free text at the top left of this warehouse's Purchase Orders and RFQs (PDF and dot matrix). Max. 3 lines; bold is set per line below it (default: only the first line bold). Default content: the name of the company owning the warehouse, following it until this text is changed. Cleared: the current company name is printed."
+msgstr "Teks bebas di kiri atas Purchase Order dan RFQ dari gudang ini (PDF dan dot matrix). Maks. 3 baris; bold diatur per baris di bawahnya (bawaan: hanya baris pertama bold). Isi bawaan: nama perusahaan pemilik gudang, ikut berubah sampai teks ini diubah. Dikosongkan: dicetak nama perusahaan saat itu."
+
+#. module: dm_invoice_do_format
+#: model:ir.model.fields,help:dm_invoice_do_format.field_stock_warehouse_x_dm_letterhead_po_bold_first
+msgid "First letterhead line of this warehouse's Purchase Orders / RFQs in bold (PDF and dot matrix). Also the company name when the letterhead text is empty."
+msgstr "Baris pertama kop Purchase Order / RFQ gudang ini bold (PDF dan dot matrix). Juga nama perusahaan bila teks kop kosong."
+
+#. module: dm_invoice_do_format
+#: model:ir.model.fields,help:dm_invoice_do_format.field_stock_warehouse_x_dm_letterhead_po_bold_other
+msgid "Second and third letterhead lines of this warehouse's Purchase Orders / RFQs in bold (PDF and dot matrix). Also the company address and phone when the letterhead text is empty."
+msgstr "Baris kedua dan ketiga kop Purchase Order / RFQ gudang ini bold (PDF dan dot matrix). Juga alamat dan telepon perusahaan bila teks kop kosong."
+
+#. module: dm_invoice_do_format
+#: model:ir.model.fields,help:dm_invoice_do_format.field_stock_warehouse_x_dm_letterhead_po_change
+msgid "This warehouse's Purchase Order / RFQ letterhead text differs from the company name (it was changed), so it no longer follows the company data."
+msgstr "Teks kop Purchase Order / RFQ gudang ini berbeda dari nama perusahaan (sudah diubah), jadi tidak lagi mengikuti data perusahaan."
+
+#. module: dm_invoice_do_format
+#: model:ir.model.fields,help:dm_invoice_do_format.field_stock_warehouse_x_dm_letterhead_rbill
+msgid "Free text at the top left of this warehouse's Vendor Credit Notes (PDF and dot matrix). Max. 3 lines; bold is set per line below it (default: only the first line bold). Default content: the name of the company owning the warehouse, following it until this text is changed. Cleared: the current company name is printed."
+msgstr "Teks bebas di kiri atas Nota Kredit Vendor dari gudang ini (PDF dan dot matrix). Maks. 3 baris; bold diatur per baris di bawahnya (bawaan: hanya baris pertama bold). Isi bawaan: nama perusahaan pemilik gudang, ikut berubah sampai teks ini diubah. Dikosongkan: dicetak nama perusahaan saat itu."
+
+#. module: dm_invoice_do_format
+#: model:ir.model.fields,help:dm_invoice_do_format.field_stock_warehouse_x_dm_letterhead_rbill_bold_first
+msgid "First letterhead line of this warehouse's Vendor Credit Notes in bold (PDF and dot matrix). Also the company name when the letterhead text is empty."
+msgstr "Baris pertama kop Nota Kredit Vendor gudang ini bold (PDF dan dot matrix). Juga nama perusahaan bila teks kop kosong."
+
+#. module: dm_invoice_do_format
+#: model:ir.model.fields,help:dm_invoice_do_format.field_stock_warehouse_x_dm_letterhead_rbill_bold_other
+msgid "Second and third letterhead lines of this warehouse's Vendor Credit Notes in bold (PDF and dot matrix). Also the company address and phone when the letterhead text is empty."
+msgstr "Baris kedua dan ketiga kop Nota Kredit Vendor gudang ini bold (PDF dan dot matrix). Juga alamat dan telepon perusahaan bila teks kop kosong."
+
+#. module: dm_invoice_do_format
+#: model:ir.model.fields,help:dm_invoice_do_format.field_stock_warehouse_x_dm_letterhead_rbill_change
+msgid "This warehouse's Vendor Credit Note letterhead text differs from the company name (it was changed), so it no longer follows the company data."
+msgstr "Teks kop Nota Kredit Vendor gudang ini berbeda dari nama perusahaan (sudah diubah), jadi tidak lagi mengikuti data perusahaan."
+
+#. module: dm_invoice_do_format
+#: model:ir.model.fields,help:dm_invoice_do_format.field_stock_warehouse_x_dm_letterhead_rinv
+msgid "Free text at the top left of this warehouse's Credit Notes (e.g. shop name, address, phone). Max. 3 lines; bold is set per line below it (default: only the first line bold). Default content: the letterhead of the company owning the warehouse, following it until this text is changed. Cleared: the current company letterhead is printed."
+msgstr "Teks bebas di kiri atas Nota Kredit dari gudang ini (mis. nama toko, alamat, telepon). Maks. 3 baris; bold diatur per baris di bawahnya (bawaan: hanya baris pertama bold). Isi bawaan: kop perusahaan pemilik gudang, ikut berubah sampai teks ini diubah. Dikosongkan: dicetak kop perusahaan saat itu."
+
+#. module: dm_invoice_do_format
+#: model:ir.model.fields,help:dm_invoice_do_format.field_stock_warehouse_x_dm_letterhead_rinv_bold_first
+msgid "First letterhead line of this warehouse's Credit Notes in bold (PDF and dot matrix). Also the company name when the letterhead text is empty."
+msgstr "Baris pertama kop Nota Kredit gudang ini bold (PDF dan dot matrix). Juga nama perusahaan bila teks kop kosong."
+
+#. module: dm_invoice_do_format
+#: model:ir.model.fields,help:dm_invoice_do_format.field_stock_warehouse_x_dm_letterhead_rinv_bold_other
+msgid "Second and third letterhead lines of this warehouse's Credit Notes in bold (PDF and dot matrix). Also the company address and phone when the letterhead text is empty."
+msgstr "Baris kedua dan ketiga kop Nota Kredit gudang ini bold (PDF dan dot matrix). Juga alamat dan telepon perusahaan bila teks kop kosong."
+
+#. module: dm_invoice_do_format
+#: model:ir.model.fields,help:dm_invoice_do_format.field_stock_warehouse_x_dm_letterhead_rinv_change
+msgid "This warehouse's Credit Note letterhead text differs from the company letterhead (it was changed), so it no longer follows the company data."
+msgstr "Teks kop Nota Kredit gudang ini berbeda dari kop perusahaan (sudah diubah), jadi tidak lagi mengikuti data perusahaan."
+
+#. module: dm_invoice_do_format
+#: model:ir.model.fields,help:dm_invoice_do_format.field_stock_warehouse_x_dm_letterhead_so
+msgid "Free text at the top left of this warehouse's Sales Orders / Quotations (e.g. shop name, address, phone). Max. 3 lines; bold is set per line below it (default: only the first line bold). Default content: the letterhead of the company owning the warehouse, following it until this text is changed. Cleared: the current company letterhead is printed."
+msgstr "Teks bebas di kiri atas Sales Order / Quotation dari gudang ini (mis. nama toko, alamat, telepon). Maks. 3 baris; bold diatur per baris di bawahnya (bawaan: hanya baris pertama bold). Isi bawaan: kop perusahaan pemilik gudang, ikut berubah sampai teks ini diubah. Dikosongkan: dicetak kop perusahaan saat itu."
+
+#. module: dm_invoice_do_format
+#: model:ir.model.fields,help:dm_invoice_do_format.field_stock_warehouse_x_dm_letterhead_so_bold_first
+msgid "First letterhead line of this warehouse's Sales Orders / Quotations in bold (PDF and dot matrix). Also the company name when the letterhead text is empty."
+msgstr "Baris pertama kop Sales Order / Quotation gudang ini bold (PDF dan dot matrix). Juga nama perusahaan bila teks kop kosong."
+
+#. module: dm_invoice_do_format
+#: model:ir.model.fields,help:dm_invoice_do_format.field_stock_warehouse_x_dm_letterhead_so_bold_other
+msgid "Second and third letterhead lines of this warehouse's Sales Orders / Quotations in bold (PDF and dot matrix). Also the company address and phone when the letterhead text is empty."
+msgstr "Baris kedua dan ketiga kop Sales Order / Quotation gudang ini bold (PDF dan dot matrix). Juga alamat dan telepon perusahaan bila teks kop kosong."
+
+#. module: dm_invoice_do_format
+#: model:ir.model.fields,help:dm_invoice_do_format.field_stock_warehouse_x_dm_letterhead_so_change
+msgid "This warehouse's Sales Order / Quotation letterhead text differs from the company letterhead (it was changed), so it no longer follows the company data."
+msgstr "Teks kop Sales Order / Quotation gudang ini berbeda dari kop perusahaan (sudah diubah), jadi tidak lagi mengikuti data perusahaan."
+
+#. module: dm_invoice_do_format
+#: model:ir.model.fields,help:dm_invoice_do_format.field_stock_warehouse_x_dm_logo_bill_source
+msgid "Logo beside this warehouse's Vendor Bill letterhead: no logo (default), company logo, or custom logo."
+msgstr "Logo di samping kop Tagihan Vendor gudang ini: tanpa logo (bawaan), logo perusahaan, atau logo kustom."
+
+#. module: dm_invoice_do_format
+#: model:ir.model.fields,help:dm_invoice_do_format.field_stock_warehouse_x_dm_logo_bill_style
+#: model:ir.model.fields,help:dm_invoice_do_format.field_stock_warehouse_x_dm_logo_do_style
+#: model:ir.model.fields,help:dm_invoice_do_format.field_stock_warehouse_x_dm_logo_int_style
+#: model:ir.model.fields,help:dm_invoice_do_format.field_stock_warehouse_x_dm_logo_inv_style
+#: model:ir.model.fields,help:dm_invoice_do_format.field_stock_warehouse_x_dm_logo_po_style
+#: model:ir.model.fields,help:dm_invoice_do_format.field_stock_warehouse_x_dm_logo_rbill_style
+#: model:ir.model.fields,help:dm_invoice_do_format.field_stock_warehouse_x_dm_logo_rinv_style
+#: model:ir.model.fields,help:dm_invoice_do_format.field_stock_warehouse_x_dm_logo_so_style
+msgid "Dot matrix printers only print black. Original: the logo colours become dot shading. Outline: only the shape edges (detected automatically). The PDF is not affected."
+msgstr "Printer dot matrix hanya mencetak hitam. Asli: warna logo menjadi gradasi titik. Garis luar: hanya tepi bentuk (dideteksi otomatis). PDF tidak terpengaruh."
+
+#. module: dm_invoice_do_format
+#: model:ir.model.fields,help:dm_invoice_do_format.field_stock_warehouse_x_dm_logo_do_source
+msgid "Logo beside this warehouse's Delivery Order letterhead: no logo (default), company logo, or custom logo."
+msgstr "Logo di samping kop Delivery Order gudang ini: tanpa logo (bawaan), logo perusahaan, atau logo kustom."
+
+#. module: dm_invoice_do_format
+#: model:ir.model.fields,help:dm_invoice_do_format.field_stock_warehouse_x_dm_logo_int_source
+msgid "Logo beside this warehouse's Internal Transfer / Receipt letterhead: no logo (default), company logo, or custom logo."
+msgstr "Logo di samping kop Internal Transfer / Penerimaan gudang ini: tanpa logo (bawaan), logo perusahaan, atau logo kustom."
+
+#. module: dm_invoice_do_format
+#: model:ir.model.fields,help:dm_invoice_do_format.field_stock_warehouse_x_dm_logo_inv_source
+msgid "Logo beside this warehouse's Invoice letterhead: no logo (default), company logo, or custom logo."
+msgstr "Logo di samping kop Faktur gudang ini: tanpa logo (bawaan), logo perusahaan, atau logo kustom."
+
+#. module: dm_invoice_do_format
+#: model:ir.model.fields,help:dm_invoice_do_format.field_stock_warehouse_x_dm_logo_po_source
+msgid "Logo beside this warehouse's Purchase Order / RFQ letterhead: no logo (default), company logo, or custom logo."
+msgstr "Logo di samping kop Purchase Order / RFQ gudang ini: tanpa logo (bawaan), logo perusahaan, atau logo kustom."
+
+#. module: dm_invoice_do_format
+#: model:ir.model.fields,help:dm_invoice_do_format.field_stock_warehouse_x_dm_logo_rbill_source
+msgid "Logo beside this warehouse's Vendor Credit Note letterhead: no logo (default), company logo, or custom logo."
+msgstr "Logo di samping kop Nota Kredit Vendor gudang ini: tanpa logo (bawaan), logo perusahaan, atau logo kustom."
+
+#. module: dm_invoice_do_format
+#: model:ir.model.fields,help:dm_invoice_do_format.field_stock_warehouse_x_dm_logo_rinv_source
+msgid "Logo beside this warehouse's Credit Note letterhead: no logo (default), company logo, or custom logo."
+msgstr "Logo di samping kop Nota Kredit gudang ini: tanpa logo (bawaan), logo perusahaan, atau logo kustom."
+
+#. module: dm_invoice_do_format
+#: model:ir.model.fields,help:dm_invoice_do_format.field_stock_warehouse_x_dm_logo_so_source
+msgid "Logo beside this warehouse's Sales Order / Quotation letterhead: no logo (default), company logo, or custom logo."
+msgstr "Logo di samping kop Sales Order / Quotation gudang ini: tanpa logo (bawaan), logo perusahaan, atau logo kustom."
+
+#. module: dm_invoice_do_format
+#: model:ir.model.fields.selection,name:dm_invoice_do_format.field_res_company_x_dm_do_column_both
+msgid "Ordered and Delivered"
+msgstr "Dipesan dan Dikirim"
+
+#. module: dm_invoice_do_format
+#: model:ir.model.fields.selection,name:dm_invoice_do_format.field_res_company_x_dm_do_column_delivered
+msgid "Delivered only"
+msgstr "Dikirim saja"
+
+#. module: dm_invoice_do_format
+#: model:ir.model.fields.selection,name:dm_invoice_do_format.field_res_company_x_dm_do_column_ordered
+msgid "Ordered only"
+msgstr "Dipesan saja"
+
+#. module: dm_invoice_do_format
+#: model:ir.model.fields.selection,name:dm_invoice_do_format.selection_stock_warehouse_x_dm_logo_bill_source_company
+#: model:ir.model.fields.selection,name:dm_invoice_do_format.selection_stock_warehouse_x_dm_logo_do_source_company
+#: model:ir.model.fields.selection,name:dm_invoice_do_format.selection_stock_warehouse_x_dm_logo_int_source_company
+#: model:ir.model.fields.selection,name:dm_invoice_do_format.selection_stock_warehouse_x_dm_logo_inv_source_company
+#: model:ir.model.fields.selection,name:dm_invoice_do_format.selection_stock_warehouse_x_dm_logo_po_source_company
+#: model:ir.model.fields.selection,name:dm_invoice_do_format.selection_stock_warehouse_x_dm_logo_rbill_source_company
+#: model:ir.model.fields.selection,name:dm_invoice_do_format.selection_stock_warehouse_x_dm_logo_rinv_source_company
+#: model:ir.model.fields.selection,name:dm_invoice_do_format.selection_stock_warehouse_x_dm_logo_so_source_company
+msgid "Company logo"
+msgstr "Logo perusahaan"
+
+#. module: dm_invoice_do_format
+#: model:ir.model.fields.selection,name:dm_invoice_do_format.selection_stock_warehouse_x_dm_logo_bill_source_custom
+#: model:ir.model.fields.selection,name:dm_invoice_do_format.selection_stock_warehouse_x_dm_logo_do_source_custom
+#: model:ir.model.fields.selection,name:dm_invoice_do_format.selection_stock_warehouse_x_dm_logo_int_source_custom
+#: model:ir.model.fields.selection,name:dm_invoice_do_format.selection_stock_warehouse_x_dm_logo_inv_source_custom
+#: model:ir.model.fields.selection,name:dm_invoice_do_format.selection_stock_warehouse_x_dm_logo_po_source_custom
+#: model:ir.model.fields.selection,name:dm_invoice_do_format.selection_stock_warehouse_x_dm_logo_rbill_source_custom
+#: model:ir.model.fields.selection,name:dm_invoice_do_format.selection_stock_warehouse_x_dm_logo_rinv_source_custom
+#: model:ir.model.fields.selection,name:dm_invoice_do_format.selection_stock_warehouse_x_dm_logo_so_source_custom
+msgid "Custom logo"
+msgstr "Logo kustom"
+
+#. module: dm_invoice_do_format
+#: model:ir.model.fields.selection,name:dm_invoice_do_format.selection_stock_warehouse_x_dm_logo_bill_source_without
+#: model:ir.model.fields.selection,name:dm_invoice_do_format.selection_stock_warehouse_x_dm_logo_do_source_without
+#: model:ir.model.fields.selection,name:dm_invoice_do_format.selection_stock_warehouse_x_dm_logo_int_source_without
+#: model:ir.model.fields.selection,name:dm_invoice_do_format.selection_stock_warehouse_x_dm_logo_inv_source_without
+#: model:ir.model.fields.selection,name:dm_invoice_do_format.selection_stock_warehouse_x_dm_logo_po_source_without
+#: model:ir.model.fields.selection,name:dm_invoice_do_format.selection_stock_warehouse_x_dm_logo_rbill_source_without
+#: model:ir.model.fields.selection,name:dm_invoice_do_format.selection_stock_warehouse_x_dm_logo_rinv_source_without
+#: model:ir.model.fields.selection,name:dm_invoice_do_format.selection_stock_warehouse_x_dm_logo_so_source_without
+msgid "No logo"
+msgstr "Tanpa logo"
+
+#. module: dm_invoice_do_format
+#: model:ir.model.fields.selection,name:dm_invoice_do_format.selection_stock_warehouse_x_dm_logo_bill_style_original
+#: model:ir.model.fields.selection,name:dm_invoice_do_format.selection_stock_warehouse_x_dm_logo_do_style_original
+#: model:ir.model.fields.selection,name:dm_invoice_do_format.selection_stock_warehouse_x_dm_logo_int_style_original
+#: model:ir.model.fields.selection,name:dm_invoice_do_format.selection_stock_warehouse_x_dm_logo_inv_style_original
+#: model:ir.model.fields.selection,name:dm_invoice_do_format.selection_stock_warehouse_x_dm_logo_po_style_original
+#: model:ir.model.fields.selection,name:dm_invoice_do_format.selection_stock_warehouse_x_dm_logo_rbill_style_original
+#: model:ir.model.fields.selection,name:dm_invoice_do_format.selection_stock_warehouse_x_dm_logo_rinv_style_original
+#: model:ir.model.fields.selection,name:dm_invoice_do_format.selection_stock_warehouse_x_dm_logo_so_style_original
+msgid "Original (dot shading)"
+msgstr "Asli (gradasi titik)"
+
+#. module: dm_invoice_do_format
+#: model:ir.model.fields.selection,name:dm_invoice_do_format.selection_stock_warehouse_x_dm_logo_bill_style_stroke
+#: model:ir.model.fields.selection,name:dm_invoice_do_format.selection_stock_warehouse_x_dm_logo_do_style_stroke
+#: model:ir.model.fields.selection,name:dm_invoice_do_format.selection_stock_warehouse_x_dm_logo_int_style_stroke
+#: model:ir.model.fields.selection,name:dm_invoice_do_format.selection_stock_warehouse_x_dm_logo_inv_style_stroke
+#: model:ir.model.fields.selection,name:dm_invoice_do_format.selection_stock_warehouse_x_dm_logo_po_style_stroke
+#: model:ir.model.fields.selection,name:dm_invoice_do_format.selection_stock_warehouse_x_dm_logo_rbill_style_stroke
+#: model:ir.model.fields.selection,name:dm_invoice_do_format.selection_stock_warehouse_x_dm_logo_rinv_style_stroke
+#: model:ir.model.fields.selection,name:dm_invoice_do_format.selection_stock_warehouse_x_dm_logo_so_style_stroke
+msgid "Outline"
+msgstr "Garis luar"
+
+#. module: dm_invoice_do_format
+#: model_terms:ir.ui.view,arch_db:dm_invoice_do_format.dm_bill_document
+#: model_terms:ir.ui.view,arch_db:dm_invoice_do_format.dm_dispatch_slip
+#: model_terms:ir.ui.view,arch_db:dm_invoice_do_format.dm_invoice_document
+#: model_terms:ir.ui.view,arch_db:dm_invoice_do_format.dm_purchase_document
+#: model_terms:ir.ui.view,arch_db:dm_invoice_do_format.dm_quotation_document
+msgid "Date"
+msgstr "Tanggal"
+
+#. module: dm_invoice_do_format
+#: model_terms:ir.ui.view,arch_db:dm_invoice_do_format.dm_bill_document
+#: model_terms:ir.ui.view,arch_db:dm_invoice_do_format.dm_invoice_document
+msgid "Payment Due"
+msgstr "Jatuh Tempo"
+
+#. module: dm_invoice_do_format
+#: model_terms:ir.ui.view,arch_db:dm_invoice_do_format.dm_bill_document
+#: model_terms:ir.ui.view,arch_db:dm_invoice_do_format.dm_invoice_document
+#: model_terms:ir.ui.view,arch_db:dm_invoice_do_format.dm_quotation_document
+msgid "Reference"
+msgstr "Referensi"
+
+#. module: dm_invoice_do_format
+#: model_terms:ir.ui.view,arch_db:dm_invoice_do_format.dm_bill_document
+#: model_terms:ir.ui.view,arch_db:dm_invoice_do_format.dm_invoice_document
+#: model_terms:ir.ui.view,arch_db:dm_invoice_do_format.dm_purchase_document
+#: model_terms:ir.ui.view,arch_db:dm_invoice_do_format.dm_quotation_document
+msgid "Disc. Amount"
+msgstr "Total Diskon"
+
+#. module: dm_invoice_do_format
+#: model_terms:ir.ui.view,arch_db:dm_invoice_do_format.dm_bill_document
+#: model_terms:ir.ui.view,arch_db:dm_invoice_do_format.dm_invoice_document
+msgid "Amount Due"
+msgstr "Jumlah Belum Dibayar"
+
+#. module: dm_invoice_do_format
+#: model_terms:ir.ui.view,arch_db:dm_invoice_do_format.dm_delivery_compact
+msgid "is not validated yet"
+msgstr "belum divalidasi"
+
+#. module: dm_invoice_do_format
+#: model_terms:ir.ui.view,arch_db:dm_invoice_do_format.dm_delivery_compact
+msgid "A Delivery Order can only be printed after the delivery is validated. To allow printing before\n                   validation: Settings &gt; Sales &gt; Shipping &gt; Print Delivery Order before validation."
+msgstr "Delivery Order hanya bisa dicetak setelah pengiriman divalidasi. Untuk mengizinkan cetak sebelum\n                   divalidasi: Pengaturan &gt; Penjualan &gt; Pengiriman &gt; Cetak Delivery Order sebelum divalidasi."
+
+#. module: dm_invoice_do_format
+#: model_terms:ir.ui.view,arch_db:dm_invoice_do_format.dm_delivery_compact
+msgid "<strong>Remaining</strong>"
+msgstr "<strong>Sisa</strong>"
+
+#. module: dm_invoice_do_format
+#: model_terms:ir.ui.view,arch_db:dm_invoice_do_format.dm_delivery_compact
+msgid "Remaining"
+msgstr "Sisa"
+
+#. module: dm_invoice_do_format
+#: model_terms:ir.ui.view,arch_db:dm_invoice_do_format.dm_delivery_compact
+msgid "<strong>Ordered</strong>"
+msgstr "<strong>Dipesan</strong>"
+
+#. module: dm_invoice_do_format
+#: model_terms:ir.ui.view,arch_db:dm_invoice_do_format.dm_delivery_compact
+msgid "Ordered"
+msgstr "Dipesan"
+
+#. module: dm_invoice_do_format
+#: model_terms:ir.ui.view,arch_db:dm_invoice_do_format.dm_dispatch_slip
+msgid "Source Doc No."
+msgstr "Dokumen Sumber"
+
+#. module: dm_invoice_do_format
+#: model_terms:ir.ui.view,arch_db:dm_invoice_do_format.dm_dispatch_slip
+msgid "Ships to"
+msgstr "Kirim ke"
+
+#. module: dm_invoice_do_format
+#: model_terms:ir.ui.view,arch_db:dm_invoice_do_format.dm_invoice_compact
+msgid "Payment Communication:"
+msgstr "Komunikasi Pembayaran:"
+
+#. module: dm_invoice_do_format
+#: model_terms:ir.ui.view,arch_db:dm_invoice_do_format.dm_invoice_compact
+msgid "Recipient Bank:"
+msgstr "Bank Penerima:"
+
+#. module: dm_invoice_do_format
+#: model_terms:ir.ui.view,arch_db:dm_invoice_do_format.dm_invoice_compact
+msgid "Return reason:"
+msgstr "Alasan Retur:"
+
+#. module: dm_invoice_do_format
+#: model_terms:ir.ui.view,arch_db:dm_invoice_do_format.dm_invoice_compact
+#: model_terms:ir.ui.view,arch_db:dm_invoice_do_format.dm_saleorder_compact
+msgid "Total Discount"
+msgstr "Total Diskon"
+
+#. module: dm_invoice_do_format
+#: model_terms:ir.ui.view,arch_db:dm_invoice_do_format.dm_invoice_document
+#: model_terms:ir.ui.view,arch_db:dm_invoice_do_format.dm_quotation_document
+msgid "Client"
+msgstr "Kepada"
+
+#. module: dm_invoice_do_format
+#: model_terms:ir.ui.view,arch_db:dm_invoice_do_format.dm_layout
+msgid "Page <span class=\"page\"/> / <span class=\"topage\"/>"
+msgstr "Halaman <span class=\"page\"/> / <span class=\"topage\"/>"
+
+#. module: dm_invoice_do_format
+#: model_terms:ir.ui.view,arch_db:dm_invoice_do_format.dm_letterhead
+msgid "<span class=\"dm-refund\">RETURN</span>"
+msgstr "<span class=\"dm-refund\">RETUR</span>"
+
+#. module: dm_invoice_do_format
+#: model_terms:ir.ui.view,arch_db:dm_invoice_do_format.dm_letterhead
+#: model_terms:ir.ui.view,arch_db:dm_invoice_do_format.dm_invoice_document
+#: model_terms:ir.ui.view,arch_db:dm_invoice_do_format.dm_bill_document
+msgid "RETURN"
+msgstr "RETUR"
+
+#. module: dm_invoice_do_format
+#: model_terms:ir.ui.view,arch_db:dm_invoice_do_format.dm_pdf_bill_document
+#: model_terms:ir.ui.view,arch_db:dm_invoice_do_format.dm_pdf_purchase_document
+msgid "Description"
+msgstr "Deskripsi"
+
+#. module: dm_invoice_do_format
+#: model_terms:ir.ui.view,arch_db:dm_invoice_do_format.dm_pdf_bill_document
+msgid "Account"
+msgstr "Akun"
+
+#. module: dm_invoice_do_format
+#: model_terms:ir.ui.view,arch_db:dm_invoice_do_format.dm_pdf_bill_document
+#: model_terms:ir.ui.view,arch_db:dm_invoice_do_format.dm_pdf_purchase_document
+msgid "Quantity"
+msgstr "Kuantitas"
+
+#. module: dm_invoice_do_format
+#: model_terms:ir.ui.view,arch_db:dm_invoice_do_format.dm_pdf_bill_document
+#: model_terms:ir.ui.view,arch_db:dm_invoice_do_format.dm_pdf_purchase_document
+msgid "Unit Price"
+msgstr "Harga Satuan"
+
+#. module: dm_invoice_do_format
+#: model_terms:ir.ui.view,arch_db:dm_invoice_do_format.dm_pdf_bill_document
+#: model_terms:ir.ui.view,arch_db:dm_invoice_do_format.dm_pdf_purchase_document
+msgid "Amount"
+msgstr "Nominal"
+
+#. module: dm_invoice_do_format
+#: model_terms:ir.ui.view,arch_db:dm_invoice_do_format.dm_po_default
+msgid "Purchase Order #"
+msgstr "Pesanan Pembelian #"
+
+#. module: dm_invoice_do_format
+#: model_terms:ir.ui.view,arch_db:dm_invoice_do_format.dm_po_default
+msgid "Cancelled Purchase Order #"
+msgstr "Pesanan Pembelian Dibatalkan #"
+
+#. module: dm_invoice_do_format
+#: model_terms:ir.ui.view,arch_db:dm_invoice_do_format.dm_po_default
+#: model_terms:ir.ui.view,arch_db:dm_invoice_do_format.dm_rfq_default
+msgid "<strong>Quantity</strong>"
+msgstr "<strong>Kuantitas</strong>"
+
+#. module: dm_invoice_do_format
+#: model_terms:ir.ui.view,arch_db:dm_invoice_do_format.dm_purchase_document
+#: model_terms:ir.ui.view,arch_db:dm_invoice_do_format.dm_quotation_document
+msgid "Terms"
+msgstr "Termin"
+
+#. module: dm_invoice_do_format
+#: model_terms:ir.ui.view,arch_db:dm_invoice_do_format.dm_purchase_document
+msgid "Order Deadline"
+msgstr "Batas Penawaran"
+
+#. module: dm_invoice_do_format
+#: model_terms:ir.ui.view,arch_db:dm_invoice_do_format.dm_purchase_document
+msgid "Expected Date"
+msgstr "Rencana Terima"
+
+#. module: dm_invoice_do_format
+#: model_terms:ir.ui.view,arch_db:dm_invoice_do_format.dm_purchase_document
+msgid "Buyer"
+msgstr "Pembeli"
+
+#. module: dm_invoice_do_format
+#: model_terms:ir.ui.view,arch_db:dm_invoice_do_format.dm_purchase_document
+msgid "Vendor Ref."
+msgstr "Ref. Vendor"
+
+#. module: dm_invoice_do_format
+#: model_terms:ir.ui.view,arch_db:dm_invoice_do_format.dm_quotation_document
+msgid "Valid Until"
+msgstr "Berlaku s/d"
+
+#. module: dm_invoice_do_format
+#: model_terms:ir.ui.view,arch_db:dm_invoice_do_format.purchase_order_form_dm_printout
+msgid "Print RFQ"
+msgstr "Cetak RFQ"
+
+#. module: dm_invoice_do_format
+#: model_terms:ir.ui.view,arch_db:dm_invoice_do_format.purchase_order_form_dm_printout
+msgid "Print PO"
+msgstr "Cetak PO"
+
+#. module: dm_invoice_do_format
+#: model_terms:ir.ui.view,arch_db:dm_invoice_do_format.res_config_settings_view_form_dm_address_dmpos
+msgid "DmPOS address for the dot-matrix print buttons (Print Invoice, Print Delivery Order and the like) and for printing purchase document PDFs on the laser printer. Default https://127.0.0.1 (DmPOS on the user's PC). Change it if DmPOS uses another port, e.g. https://127.0.0.1:8443 (DmPOS: Odoo & Security tab, Port). POS receipts use the ePos Printer field in the POS configuration."
+msgstr "Alamat DmPOS untuk tombol cetak dot matrix (Cetak Invoice, Cetak Delivery Order, dan sejenisnya) dan cetak PDF dokumen pembelian ke printer laser. Bawaan https://127.0.0.1 (DmPOS di PC pengguna). Ganti bila DmPOS memakai port lain, mis. https://127.0.0.1:8443 (DmPOS: tab Odoo & Keamanan, Port). Nota POS memakai kolom ePos Printer di pengaturan POS."
+
+#. module: dm_invoice_do_format
+#: model_terms:ir.ui.view,arch_db:dm_invoice_do_format.res_config_settings_view_form_dm_do
+msgid "Delivery Orders (Print Delivery Order dot matrix and the Delivery Slip PDF), Internal Transfer delivery slips and Goods Receipts (dot matrix) may be printed before validation. Unticked: only after validation."
+msgstr "Delivery Order (Cetak Delivery Order dot matrix dan PDF Delivery Slip), surat jalan Internal Transfer, dan Penerimaan Barang (dot matrix) boleh dicetak sebelum divalidasi. Tidak dicentang: hanya setelah divalidasi."
+
+#. module: dm_invoice_do_format
+#: model_terms:ir.ui.view,arch_db:dm_invoice_do_format.res_config_settings_view_form_dm_do
+msgid "Delivery Order Columns"
+msgstr "Kolom Delivery Order"
+
+#. module: dm_invoice_do_format
+#: model_terms:ir.ui.view,arch_db:dm_invoice_do_format.res_config_settings_view_form_dm_do
+msgid "Quantity columns on the Delivery Order (PDF and dot matrix) when \"Partially delivered?\" is not ticked. When ticked: always Ordered, Delivered and Remaining."
+msgstr "Kolom jumlah di Delivery Order (PDF dan dot matrix) bila \"Dikirim sebagian?\" tidak dicentang. Bila dicentang: selalu Dipesan, Dikirim, dan Sisa."
+
+#. module: dm_invoice_do_format
+#: model_terms:ir.ui.view,arch_db:dm_invoice_do_format.res_config_settings_view_form_dm_letterhead_purchase
+#: model_terms:ir.ui.view,arch_db:dm_invoice_do_format.res_config_settings_view_form_dm_letterhead_warehouse
+#: model_terms:ir.ui.view,arch_db:dm_invoice_do_format.view_warehouse_letterhead_form
+msgid "Document Letterhead"
+msgstr "Kop Dokumen"
+
+#. module: dm_invoice_do_format
+#: model_terms:ir.ui.view,arch_db:dm_invoice_do_format.res_config_settings_view_form_dm_letterhead_purchase
+#: model_terms:ir.ui.view,arch_db:dm_invoice_do_format.res_config_settings_view_form_dm_letterhead_warehouse
+msgid "Set Letterhead and Footer per Warehouse"
+msgstr "Atur Kop dan Footer per Gudang"
+
+#. module: dm_invoice_do_format
+#: model_terms:ir.ui.view,arch_db:dm_invoice_do_format.res_config_settings_view_form_dm_letterhead_purchase
+msgid "Free text and logo at the top left of Purchase Orders / RFQs, Vendor Bills and Vendor Credit Notes (PDF and dot matrix), per warehouse and per document. Default content: company name only, no logo. Footer per document on the last page, above the document number and page line (default: empty)."
+msgstr "Teks bebas dan logo di kiri atas Purchase Order / RFQ, Tagihan Vendor, dan Nota Kredit Vendor (PDF dan dot matrix), per gudang dan per dokumen. Isi bawaan: nama perusahaan saja, tanpa logo. Footer per dokumen di halaman terakhir, di atas nomor dokumen dan halaman (bawaan: kosong)."
+
+#. module: dm_invoice_do_format
+#: model_terms:ir.ui.view,arch_db:dm_invoice_do_format.res_config_settings_view_form_dm_letterhead_warehouse
+msgid "Free text and logo at the top left of Sales Orders, Delivery Orders, Invoices, Credit Notes (PDF and dot matrix) and Internal Transfers / Goods Receipts (dot matrix), per warehouse and per document, replacing the company name, address and phone. Default content: the letterhead of the company owning the warehouse (Internal Transfer / Receipt: company name only), no logo. Footer per document on the last page, above the document number and page line (default: empty, except Invoice: a non-return text)."
+msgstr "Teks bebas dan logo di kiri atas Sales Order, Delivery Order, Faktur, Nota Kredit (PDF dan dot matrix), dan Internal Transfer / Penerimaan Barang (dot matrix), per gudang dan per dokumen, menggantikan nama, alamat, dan telepon perusahaan. Isi bawaan: kop perusahaan pemilik gudang (Internal Transfer / Penerimaan: nama perusahaan saja), tanpa logo. Footer per dokumen di halaman terakhir, di atas nomor dokumen dan halaman (bawaan: kosong, kecuali Faktur: teks non-refund)."
+
+#. module: dm_invoice_do_format
+#: model_terms:ir.ui.view,arch_db:dm_invoice_do_format.view_move_form_dotmatrix
+msgid "Print Invoice"
+msgstr "Cetak Invoice"
+
+#. module: dm_invoice_do_format
+#: model_terms:ir.ui.view,arch_db:dm_invoice_do_format.view_move_form_dotmatrix
+msgid "Print Bill"
+msgstr "Cetak Tagihan"
+
+#. module: dm_invoice_do_format
+#: model_terms:ir.ui.view,arch_db:dm_invoice_do_format.view_move_form_dotmatrix
+msgid "Print Bill without Payments"
+msgstr "Cetak Tagihan tanpa Pembayaran"
+
+#. module: dm_invoice_do_format
+#: model_terms:ir.ui.view,arch_db:dm_invoice_do_format.view_order_form_dotmatrix
+msgid "Print Quotation"
+msgstr "Cetak Quotation"
+
+#. module: dm_invoice_do_format
+#: model_terms:ir.ui.view,arch_db:dm_invoice_do_format.view_order_form_dotmatrix
+msgid "Print Quotation without Prices"
+msgstr "Cetak Penawaran tanpa Harga"
+
+#. module: dm_invoice_do_format
+#: model_terms:ir.ui.view,arch_db:dm_invoice_do_format.view_order_form_dotmatrix
+msgid "Print SO"
+msgstr "Cetak SO"
+
+#. module: dm_invoice_do_format
+#: model_terms:ir.ui.view,arch_db:dm_invoice_do_format.view_order_form_dotmatrix
+msgid "Print SO without Prices"
+msgstr "Cetak SO tanpa Harga"
+
+#. module: dm_invoice_do_format
+#: model_terms:ir.ui.view,arch_db:dm_invoice_do_format.view_picking_form_dotmatrix
+msgid "Print Delivery Order"
+msgstr "Cetak Delivery Order"
+
+#. module: dm_invoice_do_format
+#: model_terms:ir.ui.view,arch_db:dm_invoice_do_format.view_picking_form_dotmatrix
+msgid "Print Goods Receipt"
+msgstr "Cetak Penerimaan Barang"
+
+#. module: dm_invoice_do_format
+#: model_terms:ir.ui.view,arch_db:dm_invoice_do_format.view_picking_form_dotmatrix
+msgid "Print Dropship"
+msgstr "Cetak Dropship"
+
+#. module: dm_invoice_do_format
+#: model_terms:ir.ui.view,arch_db:dm_invoice_do_format.view_warehouse_letterhead_form
+msgid "Free text at the top left of this warehouse's documents (PDF and dot matrix), replacing the company name,\n                        address and phone. Max. 3 lines; bold is set per line (default: only the first line bold). Default content = the letterhead of the company owning the\n                        warehouse (Internal Transfer / Receipt: company name only), following it until the text is changed; cleared = the company letterhead\n                        at printing time. The logo (default: no logo) is printed beside the letterhead text, scaled down automatically to fit its room.\n                        Footer: text on the last page; dot matrix directly above the document number and page line (the signatures move up\n                        by its number of lines), PDF directly below the signatures; empty = no footer; bold by default."
+msgstr "Teks bebas di kiri atas dokumen (PDF dan dot matrix) dari gudang ini, menggantikan nama,\n                        alamat, dan telepon perusahaan. Maks. 3 baris; bold diatur per baris (bawaan: hanya baris pertama bold). Isi bawaan = kop perusahaan pemilik\n                        gudang (Internal Transfer / Penerimaan: nama perusahaan saja), ikut berubah sampai teksnya diubah; dikosongkan = kop perusahaan\n                        saat dicetak. Logo (bawaan: tanpa logo) dicetak di samping teks kop, otomatis diperkecil mengikuti ruangnya.\n                        Footer: teks di halaman terakhir; dot matrix tepat di atas nomor dokumen dan halaman (tanda tangan naik\n                        sebanyak barisnya), PDF tepat di bawah tanda tangan; kosong = tanpa footer; bawaan bold."
+
+#. module: dm_invoice_do_format
+#: model_terms:ir.ui.view,arch_db:dm_invoice_do_format.view_warehouse_letterhead_form
+msgid "(empty: company letterhead)"
+msgstr "(kosong: kop perusahaan)"
+
+#. module: dm_invoice_do_format
+#: model_terms:ir.ui.view,arch_db:dm_invoice_do_format.view_warehouse_letterhead_form
+#: model_terms:ir.ui.view,arch_db:dm_invoice_do_format.view_warehouse_letterhead_purchase_form
+msgid "First line bold"
+msgstr "Baris pertama bold"
+
+#. module: dm_invoice_do_format
+#: model_terms:ir.ui.view,arch_db:dm_invoice_do_format.view_warehouse_letterhead_form
+#: model_terms:ir.ui.view,arch_db:dm_invoice_do_format.view_warehouse_letterhead_purchase_form
+msgid "Other lines bold"
+msgstr "Baris lain bold"
+
+#. module: dm_invoice_do_format
+#: model_terms:ir.ui.view,arch_db:dm_invoice_do_format.view_warehouse_letterhead_form
+msgid "Apply to all documents of this warehouse"
+msgstr "Terapkan ke semua dokumen gudang ini"
+
+#. module: dm_invoice_do_format
+#: model_terms:ir.ui.view,arch_db:dm_invoice_do_format.view_warehouse_letterhead_form
+msgid "The Sales Order / Quotation letterhead of this warehouse will be copied to all documents of this warehouse (Sales Order, Delivery Order, Invoice, Credit Note, Internal Transfer / Receipt). Continue?"
+msgstr "Kop Sales Order / Quotation gudang ini akan disalin ke semua dokumen gudang ini (Sales Order, Delivery Order, Faktur, Nota Kredit, Internal Transfer / Penerimaan). Lanjutkan?"
+
+#. module: dm_invoice_do_format
+#: model_terms:ir.ui.view,arch_db:dm_invoice_do_format.view_warehouse_letterhead_form
+msgid "Apply to the Sales Order / Quotation of all warehouses"
+msgstr "Terapkan ke Sales Order / Quotation semua gudang"
+
+#. module: dm_invoice_do_format
+#: model_terms:ir.ui.view,arch_db:dm_invoice_do_format.view_warehouse_letterhead_form
+msgid "The Sales Order / Quotation letterhead of this warehouse will be copied to the Sales Order / Quotation of all warehouses of this company. Continue?"
+msgstr "Kop Sales Order / Quotation gudang ini akan disalin ke Sales Order / Quotation di semua gudang perusahaan ini. Lanjutkan?"
+
+#. module: dm_invoice_do_format
+#: model_terms:ir.ui.view,arch_db:dm_invoice_do_format.view_warehouse_letterhead_form
+msgid "Apply to all warehouses and all documents"
+msgstr "Terapkan ke semua gudang dan semua dokumen"
+
+#. module: dm_invoice_do_format
+#: model_terms:ir.ui.view,arch_db:dm_invoice_do_format.view_warehouse_letterhead_form
+msgid "The Sales Order / Quotation letterhead of this warehouse will be copied to ALL documents in ALL warehouses of this company. Continue?"
+msgstr "Kop Sales Order / Quotation gudang ini akan disalin ke SEMUA dokumen di SEMUA gudang perusahaan ini. Lanjutkan?"
+
+#. module: dm_invoice_do_format
+#: model_terms:ir.ui.view,arch_db:dm_invoice_do_format.view_warehouse_letterhead_form
+#: model_terms:ir.ui.view,arch_db:dm_invoice_do_format.view_warehouse_letterhead_purchase_form
+msgid "Logo print style on dot matrix"
+msgstr "Cara cetak logo di dot matrix"
+
+#. module: dm_invoice_do_format
+#: model_terms:ir.ui.view,arch_db:dm_invoice_do_format.view_warehouse_letterhead_form
+#: model_terms:ir.ui.view,arch_db:dm_invoice_do_format.view_warehouse_letterhead_purchase_form
+msgid "Apply logo to all documents of this warehouse"
+msgstr "Terapkan logo ke semua dokumen gudang ini"
+
+#. module: dm_invoice_do_format
+#: model_terms:ir.ui.view,arch_db:dm_invoice_do_format.view_warehouse_letterhead_form
+msgid "The Sales Order / Quotation logo of this warehouse will be copied to all documents of this warehouse (sales and purchase). Continue?"
+msgstr "Logo Sales Order / Quotation gudang ini akan disalin ke semua dokumen gudang ini (penjualan dan pembelian). Lanjutkan?"
+
+#. module: dm_invoice_do_format
+#: model_terms:ir.ui.view,arch_db:dm_invoice_do_format.view_warehouse_letterhead_form
+msgid "Apply logo to the Sales Order / Quotation of all warehouses"
+msgstr "Terapkan logo ke Sales Order / Quotation semua gudang"
+
+#. module: dm_invoice_do_format
+#: model_terms:ir.ui.view,arch_db:dm_invoice_do_format.view_warehouse_letterhead_form
+msgid "The Sales Order / Quotation logo of this warehouse will be copied to the Sales Order / Quotation of all warehouses of this company. Continue?"
+msgstr "Logo Sales Order / Quotation gudang ini akan disalin ke Sales Order / Quotation di semua gudang perusahaan ini. Lanjutkan?"
+
+#. module: dm_invoice_do_format
+#: model_terms:ir.ui.view,arch_db:dm_invoice_do_format.view_warehouse_letterhead_form
+#: model_terms:ir.ui.view,arch_db:dm_invoice_do_format.view_warehouse_letterhead_purchase_form
+msgid "Apply logo to the whole company"
+msgstr "Terapkan logo ke seluruh perusahaan"
+
+#. module: dm_invoice_do_format
+#: model_terms:ir.ui.view,arch_db:dm_invoice_do_format.view_warehouse_letterhead_form
+msgid "The Sales Order / Quotation logo of this warehouse will be copied to ALL sales and purchase documents in ALL warehouses of this company. Continue?"
+msgstr "Logo Sales Order / Quotation gudang ini akan disalin ke SEMUA dokumen penjualan dan pembelian di SEMUA gudang perusahaan ini. Lanjutkan?"
+
+#. module: dm_invoice_do_format
+#: model_terms:ir.ui.view,arch_db:dm_invoice_do_format.view_warehouse_letterhead_form
+#: model_terms:ir.ui.view,arch_db:dm_invoice_do_format.view_warehouse_letterhead_purchase_form
+msgid "(empty: no footer)"
+msgstr "(kosong: tanpa footer)"
+
+#. module: dm_invoice_do_format
+#: model_terms:ir.ui.view,arch_db:dm_invoice_do_format.view_warehouse_letterhead_form
+msgid "Preview PDF"
+msgstr "Pratinjau PDF"
+
+#. module: dm_invoice_do_format
+#: model_terms:ir.ui.view,arch_db:dm_invoice_do_format.view_warehouse_letterhead_form
+#: model_terms:ir.ui.view,arch_db:dm_invoice_do_format.view_warehouse_letterhead_purchase_form
+msgid "Preview Dot Matrix"
+msgstr "Pratinjau Dot Matrix"
+
+#. module: dm_invoice_do_format
+#: model_terms:ir.ui.view,arch_db:dm_invoice_do_format.view_warehouse_letterhead_form
+msgid "The Delivery Order letterhead of this warehouse will be copied to all documents of this warehouse (Sales Order, Delivery Order, Invoice, Credit Note, Internal Transfer / Receipt). Continue?"
+msgstr "Kop Delivery Order gudang ini akan disalin ke semua dokumen gudang ini (Sales Order, Delivery Order, Faktur, Nota Kredit, Internal Transfer / Penerimaan). Lanjutkan?"
+
+#. module: dm_invoice_do_format
+#: model_terms:ir.ui.view,arch_db:dm_invoice_do_format.view_warehouse_letterhead_form
+msgid "Apply to the Delivery Order of all warehouses"
+msgstr "Terapkan ke Delivery Order semua gudang"
+
+#. module: dm_invoice_do_format
+#: model_terms:ir.ui.view,arch_db:dm_invoice_do_format.view_warehouse_letterhead_form
+msgid "The Delivery Order letterhead of this warehouse will be copied to the Delivery Order of all warehouses of this company. Continue?"
+msgstr "Kop Delivery Order gudang ini akan disalin ke Delivery Order di semua gudang perusahaan ini. Lanjutkan?"
+
+#. module: dm_invoice_do_format
+#: model_terms:ir.ui.view,arch_db:dm_invoice_do_format.view_warehouse_letterhead_form
+msgid "The Delivery Order letterhead of this warehouse will be copied to ALL documents in ALL warehouses of this company. Continue?"
+msgstr "Kop Delivery Order gudang ini akan disalin ke SEMUA dokumen di SEMUA gudang perusahaan ini. Lanjutkan?"
+
+#. module: dm_invoice_do_format
+#: model_terms:ir.ui.view,arch_db:dm_invoice_do_format.view_warehouse_letterhead_form
+msgid "The Delivery Order logo of this warehouse will be copied to all documents of this warehouse (sales and purchase). Continue?"
+msgstr "Logo Delivery Order gudang ini akan disalin ke semua dokumen gudang ini (penjualan dan pembelian). Lanjutkan?"
+
+#. module: dm_invoice_do_format
+#: model_terms:ir.ui.view,arch_db:dm_invoice_do_format.view_warehouse_letterhead_form
+msgid "Apply logo to the Delivery Order of all warehouses"
+msgstr "Terapkan logo ke Delivery Order semua gudang"
+
+#. module: dm_invoice_do_format
+#: model_terms:ir.ui.view,arch_db:dm_invoice_do_format.view_warehouse_letterhead_form
+msgid "The Delivery Order logo of this warehouse will be copied to the Delivery Order of all warehouses of this company. Continue?"
+msgstr "Logo Delivery Order gudang ini akan disalin ke Delivery Order di semua gudang perusahaan ini. Lanjutkan?"
+
+#. module: dm_invoice_do_format
+#: model_terms:ir.ui.view,arch_db:dm_invoice_do_format.view_warehouse_letterhead_form
+msgid "The Delivery Order logo of this warehouse will be copied to ALL sales and purchase documents in ALL warehouses of this company. Continue?"
+msgstr "Logo Delivery Order gudang ini akan disalin ke SEMUA dokumen penjualan dan pembelian di SEMUA gudang perusahaan ini. Lanjutkan?"
+
+#. module: dm_invoice_do_format
+#: model_terms:ir.ui.view,arch_db:dm_invoice_do_format.view_warehouse_letterhead_form
+msgid "The Invoice letterhead of this warehouse will be copied to all documents of this warehouse (Sales Order, Delivery Order, Invoice, Credit Note, Internal Transfer / Receipt). Continue?"
+msgstr "Kop Faktur gudang ini akan disalin ke semua dokumen gudang ini (Sales Order, Delivery Order, Faktur, Nota Kredit, Internal Transfer / Penerimaan). Lanjutkan?"
+
+#. module: dm_invoice_do_format
+#: model_terms:ir.ui.view,arch_db:dm_invoice_do_format.view_warehouse_letterhead_form
+msgid "Apply to the Invoice of all warehouses"
+msgstr "Terapkan ke Faktur semua gudang"
+
+#. module: dm_invoice_do_format
+#: model_terms:ir.ui.view,arch_db:dm_invoice_do_format.view_warehouse_letterhead_form
+msgid "The Invoice letterhead of this warehouse will be copied to the Invoice of all warehouses of this company. Continue?"
+msgstr "Kop Faktur gudang ini akan disalin ke Faktur di semua gudang perusahaan ini. Lanjutkan?"
+
+#. module: dm_invoice_do_format
+#: model_terms:ir.ui.view,arch_db:dm_invoice_do_format.view_warehouse_letterhead_form
+msgid "The Invoice letterhead of this warehouse will be copied to ALL documents in ALL warehouses of this company. Continue?"
+msgstr "Kop Faktur gudang ini akan disalin ke SEMUA dokumen di SEMUA gudang perusahaan ini. Lanjutkan?"
+
+#. module: dm_invoice_do_format
+#: model_terms:ir.ui.view,arch_db:dm_invoice_do_format.view_warehouse_letterhead_form
+msgid "The Invoice logo of this warehouse will be copied to all documents of this warehouse (sales and purchase). Continue?"
+msgstr "Logo Faktur gudang ini akan disalin ke semua dokumen gudang ini (penjualan dan pembelian). Lanjutkan?"
+
+#. module: dm_invoice_do_format
+#: model_terms:ir.ui.view,arch_db:dm_invoice_do_format.view_warehouse_letterhead_form
+msgid "Apply logo to the Invoice of all warehouses"
+msgstr "Terapkan logo ke Faktur semua gudang"
+
+#. module: dm_invoice_do_format
+#: model_terms:ir.ui.view,arch_db:dm_invoice_do_format.view_warehouse_letterhead_form
+msgid "The Invoice logo of this warehouse will be copied to the Invoice of all warehouses of this company. Continue?"
+msgstr "Logo Faktur gudang ini akan disalin ke Faktur di semua gudang perusahaan ini. Lanjutkan?"
+
+#. module: dm_invoice_do_format
+#: model_terms:ir.ui.view,arch_db:dm_invoice_do_format.view_warehouse_letterhead_form
+msgid "The Invoice logo of this warehouse will be copied to ALL sales and purchase documents in ALL warehouses of this company. Continue?"
+msgstr "Logo Faktur gudang ini akan disalin ke SEMUA dokumen penjualan dan pembelian di SEMUA gudang perusahaan ini. Lanjutkan?"
+
+#. module: dm_invoice_do_format
+#: model_terms:ir.ui.view,arch_db:dm_invoice_do_format.view_warehouse_letterhead_form
+msgid "Invoice"
+msgstr "Faktur"
+
+#. module: dm_invoice_do_format
+#: model_terms:ir.ui.view,arch_db:dm_invoice_do_format.view_warehouse_letterhead_form
+msgid "The Credit Note letterhead of this warehouse will be copied to all documents of this warehouse (Sales Order, Delivery Order, Invoice, Credit Note, Internal Transfer / Receipt). Continue?"
+msgstr "Kop Nota Kredit gudang ini akan disalin ke semua dokumen gudang ini (Sales Order, Delivery Order, Faktur, Nota Kredit, Internal Transfer / Penerimaan). Lanjutkan?"
+
+#. module: dm_invoice_do_format
+#: model_terms:ir.ui.view,arch_db:dm_invoice_do_format.view_warehouse_letterhead_form
+msgid "Apply to the Credit Note of all warehouses"
+msgstr "Terapkan ke Nota Kredit semua gudang"
+
+#. module: dm_invoice_do_format
+#: model_terms:ir.ui.view,arch_db:dm_invoice_do_format.view_warehouse_letterhead_form
+msgid "The Credit Note letterhead of this warehouse will be copied to the Credit Note of all warehouses of this company. Continue?"
+msgstr "Kop Nota Kredit gudang ini akan disalin ke Nota Kredit di semua gudang perusahaan ini. Lanjutkan?"
+
+#. module: dm_invoice_do_format
+#: model_terms:ir.ui.view,arch_db:dm_invoice_do_format.view_warehouse_letterhead_form
+msgid "The Credit Note letterhead of this warehouse will be copied to ALL documents in ALL warehouses of this company. Continue?"
+msgstr "Kop Nota Kredit gudang ini akan disalin ke SEMUA dokumen di SEMUA gudang perusahaan ini. Lanjutkan?"
+
+#. module: dm_invoice_do_format
+#: model_terms:ir.ui.view,arch_db:dm_invoice_do_format.view_warehouse_letterhead_form
+msgid "The Credit Note logo of this warehouse will be copied to all documents of this warehouse (sales and purchase). Continue?"
+msgstr "Logo Nota Kredit gudang ini akan disalin ke semua dokumen gudang ini (penjualan dan pembelian). Lanjutkan?"
+
+#. module: dm_invoice_do_format
+#: model_terms:ir.ui.view,arch_db:dm_invoice_do_format.view_warehouse_letterhead_form
+msgid "Apply logo to the Credit Note of all warehouses"
+msgstr "Terapkan logo ke Nota Kredit semua gudang"
+
+#. module: dm_invoice_do_format
+#: model_terms:ir.ui.view,arch_db:dm_invoice_do_format.view_warehouse_letterhead_form
+msgid "The Credit Note logo of this warehouse will be copied to the Credit Note of all warehouses of this company. Continue?"
+msgstr "Logo Nota Kredit gudang ini akan disalin ke Nota Kredit di semua gudang perusahaan ini. Lanjutkan?"
+
+#. module: dm_invoice_do_format
+#: model_terms:ir.ui.view,arch_db:dm_invoice_do_format.view_warehouse_letterhead_form
+msgid "The Credit Note logo of this warehouse will be copied to ALL sales and purchase documents in ALL warehouses of this company. Continue?"
+msgstr "Logo Nota Kredit gudang ini akan disalin ke SEMUA dokumen penjualan dan pembelian di SEMUA gudang perusahaan ini. Lanjutkan?"
+
+#. module: dm_invoice_do_format
+#: model_terms:ir.ui.view,arch_db:dm_invoice_do_format.view_warehouse_letterhead_form
+msgid "Credit Note"
+msgstr "Nota Kredit"
+
+#. module: dm_invoice_do_format
+#: model_terms:ir.ui.view,arch_db:dm_invoice_do_format.view_warehouse_letterhead_form
+#: model_terms:ir.ui.view,arch_db:dm_invoice_do_format.view_warehouse_letterhead_purchase_form
+msgid "(empty: company name)"
+msgstr "(kosong: nama perusahaan)"
+
+#. module: dm_invoice_do_format
+#: model_terms:ir.ui.view,arch_db:dm_invoice_do_format.view_warehouse_letterhead_form
+msgid "The Internal Transfer / Receipt letterhead of this warehouse will be copied to all documents of this warehouse (Sales Order, Delivery Order, Invoice, Credit Note, Internal Transfer / Receipt). Continue?"
+msgstr "Kop Internal Transfer / Penerimaan gudang ini akan disalin ke semua dokumen gudang ini (Sales Order, Delivery Order, Faktur, Nota Kredit, Internal Transfer / Penerimaan). Lanjutkan?"
+
+#. module: dm_invoice_do_format
+#: model_terms:ir.ui.view,arch_db:dm_invoice_do_format.view_warehouse_letterhead_form
+msgid "Apply to the Internal Transfer / Receipt of all warehouses"
+msgstr "Terapkan ke Internal Transfer / Penerimaan semua gudang"
+
+#. module: dm_invoice_do_format
+#: model_terms:ir.ui.view,arch_db:dm_invoice_do_format.view_warehouse_letterhead_form
+msgid "The Internal Transfer / Receipt letterhead of this warehouse will be copied to the Internal Transfer / Receipt of all warehouses of this company. Continue?"
+msgstr "Kop Internal Transfer / Penerimaan gudang ini akan disalin ke Internal Transfer / Penerimaan di semua gudang perusahaan ini. Lanjutkan?"
+
+#. module: dm_invoice_do_format
+#: model_terms:ir.ui.view,arch_db:dm_invoice_do_format.view_warehouse_letterhead_form
+msgid "The Internal Transfer / Receipt letterhead of this warehouse will be copied to ALL documents in ALL warehouses of this company. Continue?"
+msgstr "Kop Internal Transfer / Penerimaan gudang ini akan disalin ke SEMUA dokumen di SEMUA gudang perusahaan ini. Lanjutkan?"
+
+#. module: dm_invoice_do_format
+#: model_terms:ir.ui.view,arch_db:dm_invoice_do_format.view_warehouse_letterhead_form
+msgid "The Internal Transfer / Receipt logo of this warehouse will be copied to all documents of this warehouse (sales and purchase). Continue?"
+msgstr "Logo Internal Transfer / Penerimaan gudang ini akan disalin ke semua dokumen gudang ini (penjualan dan pembelian). Lanjutkan?"
+
+#. module: dm_invoice_do_format
+#: model_terms:ir.ui.view,arch_db:dm_invoice_do_format.view_warehouse_letterhead_form
+msgid "Apply logo to the Internal Transfer / Receipt of all warehouses"
+msgstr "Terapkan logo ke Internal Transfer / Penerimaan semua gudang"
+
+#. module: dm_invoice_do_format
+#: model_terms:ir.ui.view,arch_db:dm_invoice_do_format.view_warehouse_letterhead_form
+msgid "The Internal Transfer / Receipt logo of this warehouse will be copied to the Internal Transfer / Receipt of all warehouses of this company. Continue?"
+msgstr "Logo Internal Transfer / Penerimaan gudang ini akan disalin ke Internal Transfer / Penerimaan di semua gudang perusahaan ini. Lanjutkan?"
+
+#. module: dm_invoice_do_format
+#: model_terms:ir.ui.view,arch_db:dm_invoice_do_format.view_warehouse_letterhead_form
+msgid "The Internal Transfer / Receipt logo of this warehouse will be copied to ALL sales and purchase documents in ALL warehouses of this company. Continue?"
+msgstr "Logo Internal Transfer / Penerimaan gudang ini akan disalin ke SEMUA dokumen penjualan dan pembelian di SEMUA gudang perusahaan ini. Lanjutkan?"
+
+#. module: dm_invoice_do_format
+#: model_terms:ir.ui.view,arch_db:dm_invoice_do_format.view_warehouse_letterhead_form
+msgid "Internal Transfer / Receipt (dot matrix)"
+msgstr "Internal Transfer / Penerimaan (dot matrix)"
+
+#. module: dm_invoice_do_format
+#: model_terms:ir.ui.view,arch_db:dm_invoice_do_format.view_warehouse_letterhead_list
+msgid "Sales Order Letterhead"
+msgstr "Kop Sales Order"
+
+#. module: dm_invoice_do_format
+#: model_terms:ir.ui.view,arch_db:dm_invoice_do_format.view_warehouse_letterhead_purchase_form
+msgid "Free text at the top left of this warehouse's purchase documents (PDF and dot matrix), replacing\n                        the company name. Max. 3 lines; bold is set per line (default: only the first line bold). Default content = the name of the company owning the warehouse, following it\n                        until the text is changed; cleared = the company name at printing time. The logo (default: no logo) is printed\n                        beside the letterhead text, scaled down automatically to fit its room. Footer: text on the last page; dot matrix directly above\n                        the document number and page line (the signatures move up by its number of lines), PDF directly below the signatures; empty = no\n                        footer; bold by default."
+msgstr "Teks bebas di kiri atas dokumen pembelian (PDF dan dot matrix) dari gudang ini, menggantikan\n                        nama perusahaan. Maks. 3 baris; bold diatur per baris (bawaan: hanya baris pertama bold). Isi bawaan = nama perusahaan pemilik gudang, ikut\n                        berubah sampai teksnya diubah; dikosongkan = nama perusahaan saat dicetak. Logo (bawaan: tanpa logo) dicetak di\n                        samping teks kop, otomatis diperkecil mengikuti ruangnya. Footer: teks di halaman terakhir; dot matrix tepat di atas\n                        nomor dokumen dan halaman (tanda tangan naik sebanyak barisnya), PDF tepat di bawah tanda tangan; kosong = tanpa\n                        footer; bawaan bold."
+
+#. module: dm_invoice_do_format
+#: model_terms:ir.ui.view,arch_db:dm_invoice_do_format.view_warehouse_letterhead_purchase_form
+msgid "Apply to all purchase documents of this warehouse"
+msgstr "Terapkan ke semua dokumen pembelian gudang ini"
+
+#. module: dm_invoice_do_format
+#: model_terms:ir.ui.view,arch_db:dm_invoice_do_format.view_warehouse_letterhead_purchase_form
+msgid "The Purchase Order / RFQ letterhead of this warehouse will be copied to all purchase documents of this warehouse (Purchase Order / RFQ, Vendor Bill, Vendor Credit Note). Continue?"
+msgstr "Kop Purchase Order / RFQ gudang ini akan disalin ke semua dokumen pembelian gudang ini (Purchase Order / RFQ, Tagihan Vendor, Nota Kredit Vendor). Lanjutkan?"
+
+#. module: dm_invoice_do_format
+#: model_terms:ir.ui.view,arch_db:dm_invoice_do_format.view_warehouse_letterhead_purchase_form
+msgid "Apply to the Purchase Order / RFQ of all warehouses"
+msgstr "Terapkan ke Purchase Order / RFQ semua gudang"
+
+#. module: dm_invoice_do_format
+#: model_terms:ir.ui.view,arch_db:dm_invoice_do_format.view_warehouse_letterhead_purchase_form
+msgid "The Purchase Order / RFQ letterhead of this warehouse will be copied to the Purchase Order / RFQ of all warehouses of this company. Continue?"
+msgstr "Kop Purchase Order / RFQ gudang ini akan disalin ke Purchase Order / RFQ di semua gudang perusahaan ini. Lanjutkan?"
+
+#. module: dm_invoice_do_format
+#: model_terms:ir.ui.view,arch_db:dm_invoice_do_format.view_warehouse_letterhead_purchase_form
+msgid "Apply to all warehouses and all purchase documents"
+msgstr "Terapkan ke semua gudang dan semua dokumen pembelian"
+
+#. module: dm_invoice_do_format
+#: model_terms:ir.ui.view,arch_db:dm_invoice_do_format.view_warehouse_letterhead_purchase_form
+msgid "The Purchase Order / RFQ letterhead of this warehouse will be copied to ALL purchase documents in ALL warehouses of this company. Continue?"
+msgstr "Kop Purchase Order / RFQ gudang ini akan disalin ke SEMUA dokumen pembelian di SEMUA gudang perusahaan ini. Lanjutkan?"
+
+#. module: dm_invoice_do_format
+#: model_terms:ir.ui.view,arch_db:dm_invoice_do_format.view_warehouse_letterhead_purchase_form
+msgid "The Purchase Order / RFQ logo of this warehouse will be copied to all documents of this warehouse (sales and purchase). Continue?"
+msgstr "Logo Purchase Order / RFQ gudang ini akan disalin ke semua dokumen gudang ini (penjualan dan pembelian). Lanjutkan?"
+
+#. module: dm_invoice_do_format
+#: model_terms:ir.ui.view,arch_db:dm_invoice_do_format.view_warehouse_letterhead_purchase_form
+msgid "Apply logo to the Purchase Order / RFQ of all warehouses"
+msgstr "Terapkan logo ke Purchase Order / RFQ semua gudang"
+
+#. module: dm_invoice_do_format
+#: model_terms:ir.ui.view,arch_db:dm_invoice_do_format.view_warehouse_letterhead_purchase_form
+msgid "The Purchase Order / RFQ logo of this warehouse will be copied to the Purchase Order / RFQ of all warehouses of this company. Continue?"
+msgstr "Logo Purchase Order / RFQ gudang ini akan disalin ke Purchase Order / RFQ di semua gudang perusahaan ini. Lanjutkan?"
+
+#. module: dm_invoice_do_format
+#: model_terms:ir.ui.view,arch_db:dm_invoice_do_format.view_warehouse_letterhead_purchase_form
+msgid "The Purchase Order / RFQ logo of this warehouse will be copied to ALL sales and purchase documents in ALL warehouses of this company. Continue?"
+msgstr "Logo Purchase Order / RFQ gudang ini akan disalin ke SEMUA dokumen penjualan dan pembelian di SEMUA gudang perusahaan ini. Lanjutkan?"
+
+#. module: dm_invoice_do_format
+#: model_terms:ir.ui.view,arch_db:dm_invoice_do_format.view_warehouse_letterhead_purchase_form
+msgid "Preview PDF (Print button)"
+msgstr "Pratinjau PDF (tombol Cetak)"
+
+#. module: dm_invoice_do_format
+#: model_terms:ir.ui.view,arch_db:dm_invoice_do_format.view_warehouse_letterhead_purchase_form
+msgid "Preview PDF (gear menu)"
+msgstr "Pratinjau PDF (menu roda gigi)"
+
+#. module: dm_invoice_do_format
+#: model_terms:ir.ui.view,arch_db:dm_invoice_do_format.view_warehouse_letterhead_purchase_form
+msgid "The Vendor Bill letterhead of this warehouse will be copied to all purchase documents of this warehouse (Purchase Order / RFQ, Vendor Bill, Vendor Credit Note). Continue?"
+msgstr "Kop Tagihan Vendor gudang ini akan disalin ke semua dokumen pembelian gudang ini (Purchase Order / RFQ, Tagihan Vendor, Nota Kredit Vendor). Lanjutkan?"
+
+#. module: dm_invoice_do_format
+#: model_terms:ir.ui.view,arch_db:dm_invoice_do_format.view_warehouse_letterhead_purchase_form
+msgid "Apply to the Vendor Bill of all warehouses"
+msgstr "Terapkan ke Tagihan Vendor semua gudang"
+
+#. module: dm_invoice_do_format
+#: model_terms:ir.ui.view,arch_db:dm_invoice_do_format.view_warehouse_letterhead_purchase_form
+msgid "The Vendor Bill letterhead of this warehouse will be copied to the Vendor Bill of all warehouses of this company. Continue?"
+msgstr "Kop Tagihan Vendor gudang ini akan disalin ke Tagihan Vendor di semua gudang perusahaan ini. Lanjutkan?"
+
+#. module: dm_invoice_do_format
+#: model_terms:ir.ui.view,arch_db:dm_invoice_do_format.view_warehouse_letterhead_purchase_form
+msgid "The Vendor Bill letterhead of this warehouse will be copied to ALL purchase documents in ALL warehouses of this company. Continue?"
+msgstr "Kop Tagihan Vendor gudang ini akan disalin ke SEMUA dokumen pembelian di SEMUA gudang perusahaan ini. Lanjutkan?"
+
+#. module: dm_invoice_do_format
+#: model_terms:ir.ui.view,arch_db:dm_invoice_do_format.view_warehouse_letterhead_purchase_form
+msgid "The Vendor Bill logo of this warehouse will be copied to all documents of this warehouse (sales and purchase). Continue?"
+msgstr "Logo Tagihan Vendor gudang ini akan disalin ke semua dokumen gudang ini (penjualan dan pembelian). Lanjutkan?"
+
+#. module: dm_invoice_do_format
+#: model_terms:ir.ui.view,arch_db:dm_invoice_do_format.view_warehouse_letterhead_purchase_form
+msgid "Apply logo to the Vendor Bill of all warehouses"
+msgstr "Terapkan logo ke Tagihan Vendor semua gudang"
+
+#. module: dm_invoice_do_format
+#: model_terms:ir.ui.view,arch_db:dm_invoice_do_format.view_warehouse_letterhead_purchase_form
+msgid "The Vendor Bill logo of this warehouse will be copied to the Vendor Bill of all warehouses of this company. Continue?"
+msgstr "Logo Tagihan Vendor gudang ini akan disalin ke Tagihan Vendor di semua gudang perusahaan ini. Lanjutkan?"
+
+#. module: dm_invoice_do_format
+#: model_terms:ir.ui.view,arch_db:dm_invoice_do_format.view_warehouse_letterhead_purchase_form
+msgid "The Vendor Bill logo of this warehouse will be copied to ALL sales and purchase documents in ALL warehouses of this company. Continue?"
+msgstr "Logo Tagihan Vendor gudang ini akan disalin ke SEMUA dokumen penjualan dan pembelian di SEMUA gudang perusahaan ini. Lanjutkan?"
+
+#. module: dm_invoice_do_format
+#: model_terms:ir.ui.view,arch_db:dm_invoice_do_format.view_warehouse_letterhead_purchase_form
+msgid "Vendor Bill"
+msgstr "Tagihan Vendor"
+
+#. module: dm_invoice_do_format
+#: model_terms:ir.ui.view,arch_db:dm_invoice_do_format.view_warehouse_letterhead_purchase_form
+msgid "The Vendor Credit Note letterhead of this warehouse will be copied to all purchase documents of this warehouse (Purchase Order / RFQ, Vendor Bill, Vendor Credit Note). Continue?"
+msgstr "Kop Nota Kredit Vendor gudang ini akan disalin ke semua dokumen pembelian gudang ini (Purchase Order / RFQ, Tagihan Vendor, Nota Kredit Vendor). Lanjutkan?"
+
+#. module: dm_invoice_do_format
+#: model_terms:ir.ui.view,arch_db:dm_invoice_do_format.view_warehouse_letterhead_purchase_form
+msgid "Apply to the Vendor Credit Note of all warehouses"
+msgstr "Terapkan ke Nota Kredit Vendor semua gudang"
+
+#. module: dm_invoice_do_format
+#: model_terms:ir.ui.view,arch_db:dm_invoice_do_format.view_warehouse_letterhead_purchase_form
+msgid "The Vendor Credit Note letterhead of this warehouse will be copied to the Vendor Credit Note of all warehouses of this company. Continue?"
+msgstr "Kop Nota Kredit Vendor gudang ini akan disalin ke Nota Kredit Vendor di semua gudang perusahaan ini. Lanjutkan?"
+
+#. module: dm_invoice_do_format
+#: model_terms:ir.ui.view,arch_db:dm_invoice_do_format.view_warehouse_letterhead_purchase_form
+msgid "The Vendor Credit Note letterhead of this warehouse will be copied to ALL purchase documents in ALL warehouses of this company. Continue?"
+msgstr "Kop Nota Kredit Vendor gudang ini akan disalin ke SEMUA dokumen pembelian di SEMUA gudang perusahaan ini. Lanjutkan?"
+
+#. module: dm_invoice_do_format
+#: model_terms:ir.ui.view,arch_db:dm_invoice_do_format.view_warehouse_letterhead_purchase_form
+msgid "The Vendor Credit Note logo of this warehouse will be copied to all documents of this warehouse (sales and purchase). Continue?"
+msgstr "Logo Nota Kredit Vendor gudang ini akan disalin ke semua dokumen gudang ini (penjualan dan pembelian). Lanjutkan?"
+
+#. module: dm_invoice_do_format
+#: model_terms:ir.ui.view,arch_db:dm_invoice_do_format.view_warehouse_letterhead_purchase_form
+msgid "Apply logo to the Vendor Credit Note of all warehouses"
+msgstr "Terapkan logo ke Nota Kredit Vendor semua gudang"
+
+#. module: dm_invoice_do_format
+#: model_terms:ir.ui.view,arch_db:dm_invoice_do_format.view_warehouse_letterhead_purchase_form
+msgid "The Vendor Credit Note logo of this warehouse will be copied to the Vendor Credit Note of all warehouses of this company. Continue?"
+msgstr "Logo Nota Kredit Vendor gudang ini akan disalin ke Nota Kredit Vendor di semua gudang perusahaan ini. Lanjutkan?"
+
+#. module: dm_invoice_do_format
+#: model_terms:ir.ui.view,arch_db:dm_invoice_do_format.view_warehouse_letterhead_purchase_form
+msgid "The Vendor Credit Note logo of this warehouse will be copied to ALL sales and purchase documents in ALL warehouses of this company. Continue?"
+msgstr "Logo Nota Kredit Vendor gudang ini akan disalin ke SEMUA dokumen penjualan dan pembelian di SEMUA gudang perusahaan ini. Lanjutkan?"
+
+#. module: dm_invoice_do_format
+#: model_terms:ir.ui.view,arch_db:dm_invoice_do_format.view_warehouse_letterhead_purchase_form
+msgid "Vendor Credit Note"
+msgstr "Nota Kredit Vendor"
+
+#. module: dm_invoice_do_format
+#: model_terms:ir.ui.view,arch_db:dm_invoice_do_format.view_warehouse_letterhead_purchase_form
+msgid "Purchase Document Letterhead"
+msgstr "Kop Dokumen Pembelian"
+
+#. module: dm_invoice_do_format
+#: model_terms:ir.ui.view,arch_db:dm_invoice_do_format.view_warehouse_letterhead_purchase_list
+msgid "Purchase Document Letterhead per Warehouse"
+msgstr "Kop Dokumen Pembelian per Gudang"
+
+#. module: dm_invoice_do_format
+#: model_terms:ir.ui.view,arch_db:dm_invoice_do_format.dm_bill_document
+#: model_terms:ir.ui.view,arch_db:dm_invoice_do_format.dm_invoice_document
+#: model_terms:ir.ui.view,arch_db:dm_invoice_do_format.dm_purchase_document
+#: model_terms:ir.ui.view,arch_db:dm_invoice_do_format.dm_quotation_document
+msgid "Tax ID"
+msgstr "NPWP"
+
+#. module: dm_invoice_do_format
+#: model_terms:ir.ui.view,arch_db:dm_invoice_do_format.dm_purchase_band
+msgid "Tax ID:"
+msgstr "NPWP:"
+
+#. module: dm_invoice_do_format
+#. odoo-javascript
+#: code:addons/dm_invoice_do_format/static/src/dotmatrix/action.js:0
+msgid "Page %(page)s of %(total)s"
+msgstr "Halaman %(page)s dari %(total)s"
+
+#. module: dm_invoice_do_format
+#: model_terms:ir.ui.view,arch_db:dm_invoice_do_format.dm_dispatch_slip
+#: model_terms:ir.ui.view,arch_db:dm_invoice_do_format.dm_invoice_document
+#: model_terms:ir.ui.view,arch_db:dm_invoice_do_format.dm_bill_document
+#: model_terms:ir.ui.view,arch_db:dm_invoice_do_format.dm_purchase_document
+#: model_terms:ir.ui.view,arch_db:dm_invoice_do_format.dm_quotation_document
+msgid "Code"
+msgstr "Kode"
+
+#. module: dm_invoice_do_format
+#: model_terms:ir.ui.view,arch_db:dm_invoice_do_format.dm_dispatch_slip
+#: model_terms:ir.ui.view,arch_db:dm_invoice_do_format.dm_invoice_document
+#: model_terms:ir.ui.view,arch_db:dm_invoice_do_format.dm_bill_document
+#: model_terms:ir.ui.view,arch_db:dm_invoice_do_format.dm_purchase_document
+#: model_terms:ir.ui.view,arch_db:dm_invoice_do_format.dm_quotation_document
+msgid "UoM"
+msgstr "Sat"
+
+#. module: dm_invoice_do_format
+#: model_terms:ir.ui.view,arch_db:dm_invoice_do_format.dm_invoice_document
+#: model_terms:ir.ui.view,arch_db:dm_invoice_do_format.dm_bill_document
+#: model_terms:ir.ui.view,arch_db:dm_invoice_do_format.dm_purchase_document
+#: model_terms:ir.ui.view,arch_db:dm_invoice_do_format.dm_quotation_document
+msgid "Price"
+msgstr "Harga"
+
+#. module: dm_invoice_do_format
+#: model_terms:ir.ui.view,arch_db:dm_invoice_do_format.dm_dispatch_slip
+msgid "Shipped"
+msgstr "Dikirim"
+
+#. module: dm_invoice_do_format
+#: model_terms:ir.ui.view,arch_db:dm_invoice_do_format.dm_dispatch_slip
+msgid "Left"
+msgstr "Sisa"
+
+#. module: dm_invoice_do_format
+#: model_terms:ir.ui.view,arch_db:dm_invoice_do_format.dm_bill_document
+msgid "Acct"
+msgstr "Akun"
+
+#. module: dm_invoice_do_format
+#: model_terms:ir.ui.view,arch_db:dm_invoice_do_format.dm_bill_document
+msgid "Item Desc"
+msgstr "Deskripsi"
+
+#. module: dm_invoice_do_format
+#: model_terms:ir.ui.view,arch_db:dm_invoice_do_format.dm_dispatch_slip
+#: model_terms:ir.ui.view,arch_db:dm_invoice_do_format.dm_invoice_document
+#: model_terms:ir.ui.view,arch_db:dm_invoice_do_format.dm_purchase_document
+#: model_terms:ir.ui.view,arch_db:dm_invoice_do_format.dm_quotation_document
+msgid "Description"
+msgstr "Nama Barang"
+
+#. module: dm_invoice_do_format
+#: model_terms:ir.ui.view,arch_db:dm_invoice_do_format.dm_invoice_document
+#: model_terms:ir.ui.view,arch_db:dm_invoice_do_format.dm_bill_document
+#: model_terms:ir.ui.view,arch_db:dm_invoice_do_format.dm_purchase_document
+#: model_terms:ir.ui.view,arch_db:dm_invoice_do_format.dm_quotation_document
+msgid "Amount"
+msgstr "Jumlah"

@@ -1,0 +1,8 @@
+<?xml version="1.0" encoding="UTF-8"?>
+<templates id="template" xml:space="preserve">
+    <t t-name="dm_receipt.Button">
+        <button type="button" class="btn btn-link px-0 o_dm_receipt_button" t-on-click="open">
+            <i class="oi oi-fw oi-arrow-right"/> <t t-out="label"/>
+        </button>
+    </t>
+</templates>

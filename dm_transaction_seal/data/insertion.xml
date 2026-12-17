@@ -1,0 +1,177 @@
+<?xml version="1.0" encoding="utf-8"?>
+<odoo>
+    <!-- Inserted order: a missing sale re-entered from the POS (static/src/insertion) by Role = Administrator
+         (base.group_system, not Point of Sale / Administrator). The guard below refuses these fields from anyone else,
+         by any path (POS, import, API). Odoo puts the order in the session open now: closed sessions take no orders. -->
+    <record id="field_pos_order_x_dm_insertion" model="ir.model.fields">
+        <field name="name">x_dm_insertion</field>
+        <field name="model_id" ref="point_of_sale.model_pos_order"/>
+        <field name="field_description">Inserted Order</field>
+        <field name="help">This order was entered later by an Administrator to replace an order that went missing.</field>
+        <field name="ttype">boolean</field>
+        <field name="copied" eval="False"/>
+    </record>
+    <record id="field_pos_order_x_dm_insert_date" model="ir.model.fields">
+        <field name="name">x_dm_insert_date</field>
+        <field name="model_id" ref="point_of_sale.model_pos_order"/>
+        <field name="field_description">Insertion Date</field>
+        <field name="help">Order date and time requested by the Administrator; becomes the order date.</field>
+        <field name="ttype">datetime</field>
+        <field name="copied" eval="False"/>
+    </record>
+    <record id="field_pos_order_x_dm_insert_reason" model="ir.model.fields">
+        <field name="name">x_dm_insert_reason</field>
+        <field name="model_id" ref="point_of_sale.model_pos_order"/>
+        <field name="field_description">Insertion Reason</field>
+        <field name="ttype">text</field>
+        <field name="copied" eval="False"/>
+    </record>
+    <record id="field_pos_order_x_dm_insert_gap_id" model="ir.model.fields">
+        <field name="name">x_dm_insert_gap_id</field>
+        <field name="model_id" ref="point_of_sale.model_pos_order"/>
+        <field name="field_description">Fills Gap</field>
+        <field name="ttype">many2one</field>
+        <field name="relation">x_dm_seal_gap</field>
+        <field name="on_delete">set null</field>
+        <field name="copied" eval="False"/>
+    </record>
+    <record id="field_pos_order_x_dm_insert_by" model="ir.model.fields">
+        <field name="name">x_dm_insert_by</field>
+        <field name="model_id" ref="point_of_sale.model_pos_order"/>
+        <field name="field_description">Inserted by</field>
+        <field name="ttype">many2one</field>
+        <field name="relation">res.users</field>
+        <field name="on_delete">set null</field>
+        <field name="copied" eval="False"/>
+    </record>
+    <record id="field_pos_order_x_dm_insert_at" model="ir.model.fields">
+        <field name="name">x_dm_insert_at</field>
+        <field name="model_id" ref="point_of_sale.model_pos_order"/>
+        <field name="field_description">Inserted on</field>
+        <field name="help">Server time when the inserted order was created.</field>
+        <field name="ttype">datetime</field>
+        <field name="copied" eval="False"/>
+    </record>
+
+    <!-- Guard: sets the order date, stamps who and when; the gap is filled (one number of it) once the order is paid
+         and opened again when it is cancelled. old_values comes from the server, so un-flagging an order is caught too.
+         Re-running on its own write is harmless: the date is written only when it differs. -->
+    <record id="automation_insertion_order" model="base.automation">
+        <field name="name">DM POS: inserted orders only by the Administrator</field>
+        <field name="model_id" ref="point_of_sale.model_pos_order"/>
+        <field name="trigger">on_create_or_write</field>
+        <field name="trigger_field_ids" eval="[(6, 0, [ref('point_of_sale.field_pos_order__date_order'), ref('point_of_sale.field_pos_order__state'),
+                                                      ref('field_pos_order_x_dm_insertion'), ref('field_pos_order_x_dm_insert_date'),
+                                                      ref('field_pos_order_x_dm_insert_reason'), ref('field_pos_order_x_dm_insert_gap_id'),
+                                                      ref('field_pos_order_x_dm_insert_by'), ref('field_pos_order_x_dm_insert_at')])]"/>
+    </record>
+    <record id="action_insertion_order" model="ir.actions.server">
+        <field name="name">DM POS: inserted orders only by the Administrator</field>
+        <field name="model_id" ref="point_of_sale.model_pos_order"/>
+        <field name="usage">base_automation</field>
+        <field name="base_automation_id" ref="automation_insertion_order"/>
+        <field name="state">code</field>
+        <field name="code"><![CDATA[
+# Users whose language is Indonesian get the Indonesian text.
+indonesian = (env.context.get('lang') or '').startswith('id')
+FIELDS = ['x_dm_insertion', 'x_dm_insert_date', 'x_dm_insert_reason', 'x_dm_insert_gap_id',
+          'x_dm_insert_by', 'x_dm_insert_at']
+DONE = ('paid', 'done', 'invoiced')
+Order = env['pos.order']
+Gap = env['x_dm_seal_gap'].with_user(env.ref('base.user_root'))  # the gap guards trust only the server
+created = env.context.get('old_values') is None
+old_values = env.context.get('old_values') or {}
+now = datetime.datetime.now()
+
+
+def label(order):
+    # a new order gets its name only when it is paid
+    return order.name if order.name and order.name != '/' else "ID %s" % order.id
+
+
+def gap_name(gap, start, end):
+    device = gap.x_device_id.x_name
+    return "%s: #%s" % (device, start) if start == end else "%s: #%s to #%s" % (device, start, end)
+
+
+for order in records:
+    old = old_values.get(order.id) or {}
+    if not any(order[f] for f in FIELDS) and not any(old.get(f) for f in FIELDS):
+        if created and order.pos_reference:
+            twin = Order.search([('id', '!=', order.id), ('config_id', '=', order.config_id.id), ('x_dm_insertion', '=', True),
+                                 ('pos_reference', '=', order.pos_reference), ('state', '!=', 'cancel')], limit=1)
+            if twin:
+                # the lost original arrived after its replacement: the same sale may be counted twice
+                warning = ("Peringatan: nomor struk %s juga dipakai order %s (%s). Penjualan yang sama mungkin tercatat dua kali; periksa keduanya." if indonesian else "Warning: receipt number %s is also used by order %s (%s). The same sale may be recorded twice; check both.")
+                order.message_post(body=warning % (order.pos_reference, label(twin), ("pesanan sisipan" if indonesian else "inserted order")))
+                twin.message_post(body=warning % (order.pos_reference, label(order), ("order biasa yang datang kemudian" if indonesian else "normal order that arrived later")))
+        continue  # a normal order
+    vals = {}
+    # only the insertion data itself is checked: a change of state alone is the POS or the session at work
+    if created or any(f in old for f in FIELDS + ['date_order']):
+        if not env.user.has_group('base.group_system'):
+            raise UserError(("Hanya user dengan Peran Administrator yang bisa menyisipkan pesanan atau mengubah datanya." if indonesian else "Only users with the Administrator Role can insert orders or change their data."))
+        # pos_hr: the person at the POS is the employee logged in there, not the browser's Odoo user
+        # (a POS without employee login sends the user's id in this key)
+        cashier = env.context.get('current_cashier_id')
+        if cashier and 'hr.employee' in env and order.config_id.module_pos_hr:
+            employee = env['hr.employee'].browse(cashier).exists() if isinstance(cashier, int) else env['hr.employee']
+            if not employee.user_id or not employee.user_id.has_group('base.group_system'):
+                raise UserError(("Pesanan sisipan hanya bisa dibuat atau dibayar saat yang masuk di POS adalah karyawan dengan user Peran Administrator (sekarang: %s)." if indonesian else "An inserted order can only be created or paid while the employee logged in at the POS has a user with the Administrator Role (now: %s).") % (employee.name or '-'))
+        if not order.x_dm_insertion:
+            continue  # an Administrator clearing the flag
+        if not order.x_dm_insert_date:
+            raise UserError(("Pesanan sisipan harus punya tanggal." if indonesian else "An inserted order must have a date."))
+        if order.x_dm_insert_date > now + datetime.timedelta(minutes=5):  # 5 minutes for a PC clock that runs ahead
+            raise UserError(("Tanggal pesanan sisipan tidak boleh di masa depan." if indonesian else "The date of an inserted order cannot be in the future."))
+        gap = order.x_dm_insert_gap_id
+        if gap and gap.x_config_id and gap.x_config_id != order.config_id:
+            raise UserError(("Celah %s milik POS lain." if indonesian else "Gap %s belongs to another POS.") % gap.x_name)
+        if order.pos_reference and Order.search_count([('id', '!=', order.id), ('config_id', '=', order.config_id.id),
+                                                       ('pos_reference', '=', order.pos_reference), ('state', '!=', 'cancel')]):
+            raise UserError(("Nomor struk %s sudah dipakai order lain di POS ini; pesanan sisipan tidak boleh memakainya lagi." if indonesian else "Receipt number %s is already used by another order of this POS; an inserted order cannot use it again.") % order.pos_reference)
+        if order.date_order != order.x_dm_insert_date:
+            vals['date_order'] = order.x_dm_insert_date
+        if created or not order.x_dm_insert_by:
+            # stamped by the server, whatever the order data said
+            vals['x_dm_insert_by'] = env.user.id
+            vals['x_dm_insert_at'] = now
+        if vals:
+            order.write(vals)
+    elif not order.x_dm_insertion:
+        continue
+    # a gap is filled only by a paid order, one number at a time, and opens again when that order is cancelled
+    gap = order.x_dm_insert_gap_id
+    note = ""
+    if order.state == 'cancel':
+        held = Gap.search([('x_order_id', '=', order.id), ('x_status', '=', 'populated')])
+        if held:
+            held.write({'x_status': 'open', 'x_order_id': False, 'x_decided_by': env.user.id, 'x_decided_at': now})
+            note = ("Order dibatalkan: celah %s terbuka lagi." if indonesian else "Order cancelled: gap %s is open again.") % ", ".join(held.mapped('x_name'))
+    elif gap and order.state in DONE and gap.x_order_id != order:
+        gap = Gap.browse(gap.id)
+        if gap.x_status == 'open':
+            if gap.x_since < gap.x_until:
+                first = gap.x_since
+                filled = Gap.create({
+                    'x_name': gap_name(gap, first, first), 'x_device_id': gap.x_device_id.id,
+                    'x_config_id': gap.x_config_id.id, 'x_since': first, 'x_until': first, 'x_amount': 1,
+                    'x_time_since': gap.x_time_since, 'x_time_until': gap.x_time_until,
+                    'x_source': gap.x_source, 'x_status': 'open'})
+                gap.write({'x_since': first + 1, 'x_amount': gap.x_until - first,
+                           'x_name': gap_name(gap, first + 1, gap.x_until)})
+                order.write({'x_dm_insert_gap_id': filled.id})
+                gap = filled
+            gap.write({'x_status': 'populated', 'x_order_id': order.id, 'x_decided_by': env.user.id, 'x_decided_at': now})
+            note = ("Mengisi celah: %s" if indonesian else "Fills gap: %s") % gap.x_name
+        else:
+            order.write({'x_dm_insert_gap_id': False})
+            note = ("Celah %s sudah tidak terbuka saat order dibayar; order ini tidak mengisinya." if indonesian else "Gap %s was no longer open when the order was paid; this order does not fill it.") % gap.x_name
+    if 'x_dm_insert_by' in vals:
+        order.message_post(body=("Pesanan sisipan oleh %s. Tanggal order: %s (UTC). Alasan: %s%s" if indonesian else "Inserted order by %s. Order date: %s (UTC). Reason: %s%s") % (
+            env.user.name, order.x_dm_insert_date, order.x_dm_insert_reason or "-", (". " + note) if note else ""))
+    elif note:
+        order.message_post(body=note)
+]]></field>
+    </record>
+</odoo>

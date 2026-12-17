@@ -1,0 +1,46 @@
+<?xml version="1.0" encoding="UTF-8"?>
+<!-- Templates of the letterhead logo widget and its crop dialog (logo_letterhead.js) -->
+<templates xml:space="preserve">
+    <t t-name="dm_invoice_do_format.LogoLetterhead">
+        <div class="o_dm_logo_letterhead d-flex align-items-center gap-3 flex-wrap">
+            <div class="o_dm_logo_preview border rounded d-flex align-items-center justify-content-center">
+                <img t-if="urlImage and !state.error" t-att-src="urlImage" alt="Logo letterhead" t-on-error="onWrong"/>
+                <span t-elif="state.error" class="text-danger small">Broken image</span>
+                <span t-else="" class="text-muted small">No logo yet</span>
+            </div>
+            <div t-if="!props.readonly" class="d-flex flex-column align-items-start gap-1">
+                <label class="btn btn-secondary btn-sm mb-0">
+                    Upload image...
+                    <input type="file" class="d-none" accept="image/png,image/jpeg" t-on-change="onFile"/>
+                </label>
+                <button type="button" class="btn btn-secondary btn-sm" t-on-click="takeCompany">Take from company logo</button>
+                <button t-if="urlImage" type="button" class="btn btn-secondary btn-sm" t-on-click="cutRepeat">Crop again</button>
+                <button t-if="urlImage" type="button" class="btn btn-link btn-sm text-danger p-0" t-on-click="remove">Remove logo</button>
+                <span class="text-muted small">PNG or JPEG. The part to use can be chosen; scaled down automatically.</span>
+            </div>
+        </div>
+    </t>
+
+    <t t-name="dm_invoice_do_format.CutLogo">
+        <Dialog title="dialogTitle" size="'lg'">
+            <p class="text-muted small">Move the box or drag its corners to choose the part of the logo that is printed (e.g. only
+                the emblem if the logo is very long). Default: the whole image. The logo is scaled down automatically on every document.</p>
+            <div class="o_dm_cut mx-auto" t-attf-style="width: {{ state.width or 560 }}px; height: {{ state.height or 360 }}px;">
+                <img t-att-src="props.src" t-on-load="onLoad" draggable="false" alt="Logo"
+                     t-attf-style="width: {{ state.width }}px; height: {{ state.height }}px;"/>
+                <div t-if="state.ready" class="o_dm_cut_box" t-att-style="styleBox"
+                     t-on-pointerdown="(ev) => this.start(ev, 'shift')">
+                    <span class="o_dm_cut_corner nw" t-on-pointerdown.stop="(ev) => this.start(ev, 'nw')"/>
+                    <span class="o_dm_cut_corner ne" t-on-pointerdown.stop="(ev) => this.start(ev, 'ne')"/>
+                    <span class="o_dm_cut_corner sw" t-on-pointerdown.stop="(ev) => this.start(ev, 'sw')"/>
+                    <span class="o_dm_cut_corner se" t-on-pointerdown.stop="(ev) => this.start(ev, 'se')"/>
+                </div>
+            </div>
+            <t t-set-slot="footer">
+                <button class="btn btn-primary" t-on-click="save" t-att-disabled="!state.ready">Save</button>
+                <button class="btn btn-secondary" t-on-click="whole" t-att-disabled="!state.ready">Whole image</button>
+                <button class="btn btn-secondary" t-on-click="props.close">Cancel</button>
+            </t>
+        </Dialog>
+    </t>
+</templates>

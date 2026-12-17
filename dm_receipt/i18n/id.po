@@ -1,0 +1,2753 @@
+# Indonesian translation of the module dm_receipt.
+# Shown to users whose language is Indonesian (Bahasa Indonesia); everyone else sees the English text.
+msgid ""
+msgstr ""
+"Project-Id-Version: Odoo Server 19.0\n"
+"Language: id\n"
+"MIME-Version: 1.0\n"
+"Content-Type: text/plain; charset=UTF-8\n"
+"Content-Transfer-Encoding: \n"
+"Plural-Forms: nplurals=1; plural=0;\n"
+
+#. module: dm_receipt
+#. odoo-javascript
+#: code:addons/dm_receipt/static/src/backend/button.js:0
+msgid "Set up the large receipt layout"
+msgstr "Atur tampilan nota besar"
+
+#. module: dm_receipt
+#. odoo-javascript
+#: code:addons/dm_receipt/static/src/backend/button.js:0
+msgid "Set up the small receipt layout"
+msgstr "Atur tampilan nota kecil"
+
+#. module: dm_receipt
+#. odoo-javascript
+#: code:addons/dm_receipt/static/src/backend/button.js:0
+msgid "Choose a Point of Sale first at the top of this page."
+msgstr "Pilih Point of Sale dulu di bagian atas halaman ini."
+
+#. module: dm_receipt
+#. odoo-javascript
+#: code:addons/dm_receipt/static/src/backend/cut_logo.js:0
+msgid "The logo must be a PNG or JPEG image."
+msgstr "Logo harus gambar PNG atau JPEG."
+
+#. module: dm_receipt
+#. odoo-javascript
+#: code:addons/dm_receipt/static/src/backend/cut_logo.js:0
+msgid "The logo file is larger than 10 MB."
+msgstr "Berkas logo lebih dari 10 MB."
+
+#. module: dm_receipt
+#. odoo-javascript
+#: code:addons/dm_receipt/static/src/backend/cut_logo.js:0
+msgid "The logo file cannot be read."
+msgstr "Berkas logo tidak bisa dibaca."
+
+#. module: dm_receipt
+#. odoo-javascript
+#: code:addons/dm_receipt/static/src/backend/cut_logo.js:0
+msgid "The image cannot be opened (broken or not an image)."
+msgstr "Gambar tidak bisa dibuka (rusak atau bukan gambar)."
+
+#. module: dm_receipt
+#. odoo-javascript
+#: code:addons/dm_receipt/static/src/backend/cut_logo.js:0
+msgid "The logo is too large even after shrinking. Choose a smaller part."
+msgstr "Logo terlalu besar walau sudah diperkecil. Pilih bagian yang lebih kecil."
+
+#. module: dm_receipt
+#. odoo-javascript
+#: code:addons/dm_receipt/static/src/backend/cut_logo.js:0
+msgid "Crop logo"
+msgstr "Potong logo"
+
+#. module: dm_receipt
+#. odoo-javascript
+#: code:addons/dm_receipt/static/src/backend/cut_logo.xml:0
+msgid "Move the box or drag its corners to choose the part of the logo that is printed\n                (e.g. only the emblem when the logo is very long). Default: the whole image. Transparent parts\n                become white like receipt paper."
+msgstr "Geser kotak atau tarik sudutnya untuk memilih bagian logo yang dicetak\n                (mis. hanya lambangnya bila logo sangat panjang). Bawaan: seluruh gambar. Bagian transparan\n                menjadi putih seperti kertas nota."
+
+#. module: dm_receipt
+#. odoo-javascript
+#: code:addons/dm_receipt/static/src/backend/cut_logo.xml:0
+msgid "Use"
+msgstr "Pakai"
+
+#. module: dm_receipt
+#. odoo-javascript
+#: code:addons/dm_receipt/static/src/backend/cut_logo.xml:0
+msgid "Whole image"
+msgstr "Seluruh gambar"
+
+#. module: dm_receipt
+#. odoo-javascript
+#: code:addons/dm_receipt/static/src/backend/cut_logo.xml:0
+#: code:addons/dm_receipt/static/src/backend/dialog.xml:0
+msgid "Cancel"
+msgstr "Batal"
+
+#. module: dm_receipt
+#. odoo-javascript
+#: code:addons/dm_receipt/static/src/backend/dialog.js:0
+#: model_terms:ir.ui.view,arch_db:dm_receipt.res_config_settings_view_form_dm_receipt
+msgid "Small receipt layout"
+msgstr "Tampilan nota kecil"
+
+#. module: dm_receipt
+#. odoo-javascript
+#: code:addons/dm_receipt/static/src/backend/dialog.js:0
+#: model_terms:ir.ui.view,arch_db:dm_receipt.res_config_settings_view_form_dm_receipt
+msgid "Large receipt layout"
+msgstr "Tampilan nota besar"
+
+#. module: dm_receipt
+#. odoo-javascript
+#: code:addons/dm_receipt/static/src/backend/dialog.js:0
+#: code:addons/dm_receipt/static/src/large/data.js:0
+#: code:addons/dm_receipt/static/src/settings/schema.js:0
+msgid "List Price (+VAT)"
+msgstr "Harga Awal (+PPN)"
+
+#. module: dm_receipt
+#. odoo-javascript
+#: code:addons/dm_receipt/static/src/backend/dialog.js:0
+#: code:addons/dm_receipt/static/src/large/data.js:0
+#: code:addons/dm_receipt/static/src/settings/schema.js:0
+msgid "TOTAL DISC."
+msgstr "TOTAL DISKON"
+
+#. module: dm_receipt
+#. odoo-javascript
+#: code:addons/dm_receipt/static/src/backend/dialog.js:0
+msgid "selected POS"
+msgstr "POS terpilih"
+
+#. module: dm_receipt
+#. odoo-javascript
+#: code:addons/dm_receipt/static/src/backend/dialog.js:0
+msgid "Close preview"
+msgstr "Tutup pratinjau"
+
+#. module: dm_receipt
+#. odoo-javascript
+#: code:addons/dm_receipt/static/src/backend/dialog.js:0
+msgid "Preview"
+msgstr "Pratinjau"
+
+#. module: dm_receipt
+#. odoo-javascript
+#: code:addons/dm_receipt/static/src/backend/dialog.js:0
+msgid "Font A/B: DmPOS also uses Characters per line for the large size"
+msgstr "Font A/B: DmPOS memakai Huruf per baris juga untuk ukuran besar"
+
+#. module: dm_receipt
+#. odoo-javascript
+#: code:addons/dm_receipt/static/src/backend/dialog.js:0
+msgid "%s: shown"
+msgstr "%s: tampil"
+
+#. module: dm_receipt
+#. odoo-javascript
+#: code:addons/dm_receipt/static/src/backend/dialog.js:0
+msgid "%s: cashier name"
+msgstr "%s: nama kasir"
+
+#. module: dm_receipt
+#. odoo-javascript
+#: code:addons/dm_receipt/static/src/backend/dialog.js:0
+msgid "The settings of this POS cannot be read. Make sure the dm_receipt module is installed completely (Apps > dm_receipt > Upgrade), then reload this page."
+msgstr "Setelan POS ini tidak bisa dibaca. Pastikan modul dm_receipt terpasang lengkap (Apps > dm_receipt > Upgrade), lalu muat ulang halaman ini."
+
+#. module: dm_receipt
+#. odoo-javascript
+#: code:addons/dm_receipt/static/src/backend/dialog.js:0
+msgid "default: %s"
+msgstr "awal: %s"
+
+#. module: dm_receipt
+#. odoo-javascript
+#: code:addons/dm_receipt/static/src/backend/dialog.js:0
+msgid "(empty)"
+msgstr "(kosong)"
+
+#. module: dm_receipt
+#. odoo-javascript
+#: code:addons/dm_receipt/static/src/backend/dialog.js:0
+msgid "text mode: %s"
+msgstr "mode teks: %s"
+
+#. module: dm_receipt
+#. odoo-javascript
+#: code:addons/dm_receipt/static/src/backend/dialog.js:0
+msgid "Fix the entries marked in red first."
+msgstr "Perbaiki isian yang bertanda merah dulu."
+
+#. module: dm_receipt
+#. odoo-javascript
+#: code:addons/dm_receipt/static/src/backend/dialog.js:0
+msgid "The large receipt layout does not fit: %s"
+msgstr "Tata letak nota besar tidak muat: %s"
+
+#. module: dm_receipt
+#. odoo-javascript
+#: code:addons/dm_receipt/static/src/backend/dialog.js:0
+msgid "Large receipt layout applied to %s POS. "
+msgstr "Tampilan nota besar diterapkan ke %s POS. "
+
+#. module: dm_receipt
+#. odoo-javascript
+#: code:addons/dm_receipt/static/src/backend/dialog.js:0
+msgid "Small receipt layout applied to %s POS. "
+msgstr "Tampilan nota kecil diterapkan ke %s POS. "
+
+#. module: dm_receipt
+#. odoo-javascript
+#: code:addons/dm_receipt/static/src/backend/dialog.js:0
+msgid "Cashier screens that are open use the new settings after being opened again from the Point of Sale menu (the \"Continue Selling\" button on that POS card); just reloading the cashier page is not enough."
+msgstr "Layar kasir yang sedang terbuka memakai setelan baru setelah dibuka lagi dari menu Point of Sale (tombol \"Continue Selling\" di kartu POS itu); memuat ulang halaman kasir saja tidak cukup."
+
+#. module: dm_receipt
+#. odoo-javascript
+#: code:addons/dm_receipt/static/src/backend/dialog.js:0
+#: code:addons/dm_receipt/static/src/settings/schema.js:0
+msgid "General"
+msgstr "Umum"
+
+#. module: dm_receipt
+#. odoo-javascript
+#: code:addons/dm_receipt/static/src/backend/dialog.js:0
+#: code:addons/dm_receipt/static/src/backend/dialog.xml:0
+#: code:addons/dm_receipt/static/src/settings/schema.js:0
+msgid "Print mode"
+msgstr "Mode cetak"
+
+#. module: dm_receipt
+#. odoo-javascript
+#: code:addons/dm_receipt/static/src/backend/dialog.js:0
+msgid "Text mode only for a POS that prints through DmPOS (ePos Printer field filled). If it fails, the receipt is printed as an image automatically."
+msgstr "Mode teks hanya untuk POS yang mencetak lewat DmPOS (kolom ePos Printer terisi). Bila gagal, nota otomatis dicetak sebagai gambar."
+
+#. module: dm_receipt
+#. odoo-javascript
+#: code:addons/dm_receipt/static/src/backend/dialog.js:0
+#: code:addons/dm_receipt/static/src/settings/schema.js:0
+msgid "Text: printer's built-in font, sharpest and fastest"
+msgstr "Teks: huruf bawaan printer, paling tajam dan cepat"
+
+#. module: dm_receipt
+#. odoo-javascript
+#: code:addons/dm_receipt/static/src/backend/dialog.js:0
+#: code:addons/dm_receipt/static/src/settings/schema.js:0
+msgid "Image: exactly like the image preview"
+msgstr "Gambar: persis seperti pratinjau gambar"
+
+#. module: dm_receipt
+#. odoo-javascript
+#: code:addons/dm_receipt/static/src/backend/dialog.js:0
+#: code:addons/dm_receipt/static/src/settings/schema.js:0
+msgid "Number on the receipt"
+msgstr "Nomor di nota"
+
+#. module: dm_receipt
+#. odoo-javascript
+#: code:addons/dm_receipt/static/src/backend/dialog.js:0
+msgid "The Receipt No. is always there. The Invoice No. is only there when the cashier makes an invoice; a transaction without an invoice does not print the Invoice No. line at all."
+msgstr "No. Struk selalu ada. No. Faktur hanya ada bila kasir membuat faktur; transaksi tanpa faktur tidak mencetak baris No. Faktur sama sekali."
+
+#. module: dm_receipt
+#. odoo-javascript
+#: code:addons/dm_receipt/static/src/backend/dialog.js:0
+#: code:addons/dm_receipt/static/src/settings/schema.js:0
+msgid "Receipt No., plus Invoice No. when there is an invoice"
+msgstr "No. Struk, ditambah No. Faktur bila ada faktur"
+
+#. module: dm_receipt
+#. odoo-javascript
+#: code:addons/dm_receipt/static/src/backend/dialog.js:0
+#: code:addons/dm_receipt/static/src/settings/schema.js:0
+msgid "Receipt No. only"
+msgstr "No. Struk saja"
+
+#. module: dm_receipt
+#. odoo-javascript
+#: code:addons/dm_receipt/static/src/backend/dialog.js:0
+#: code:addons/dm_receipt/static/src/settings/schema.js:0
+msgid "Invoice No. when there is an invoice, otherwise Receipt No."
+msgstr "No. Faktur bila ada faktur, selain itu No. Struk"
+
+#. module: dm_receipt
+#. odoo-javascript
+#: code:addons/dm_receipt/static/src/backend/dialog.js:0
+#: code:addons/dm_receipt/static/src/settings/schema.js:0
+msgid "Invoice No. only"
+msgstr "No. Faktur saja"
+
+#. module: dm_receipt
+#. odoo-javascript
+#: code:addons/dm_receipt/static/src/backend/dialog.js:0
+#: code:addons/dm_receipt/static/src/settings/schema.js:0
+msgid "Show tax details (VAT)"
+msgstr "Tampilkan rincian pajak (PPN)"
+
+#. module: dm_receipt
+#. odoo-javascript
+#: code:addons/dm_receipt/static/src/backend/dialog.js:0
+#: code:addons/dm_receipt/static/src/settings/schema.js:0
+msgid "Unchecked: all figures already include tax and the VAT line is not printed."
+msgstr "Tidak dicentang: semua angka sudah termasuk pajak dan baris PPN tidak dicetak."
+
+#. module: dm_receipt
+#. odoo-javascript
+#: code:addons/dm_receipt/static/src/backend/dialog.js:0
+#: code:addons/dm_receipt/static/src/settings/schema.js:0
+msgid "Payment method names on the receipt"
+msgstr "Nama metode pembayaran di nota"
+
+#. module: dm_receipt
+#. odoo-javascript
+#: code:addons/dm_receipt/static/src/backend/dialog.js:0
+msgid "One per line. A method whose name STARTS WITH this name is printed with that name only (\"Cash Store 1\" -> \"Cash\"; upper / lower case is ignored). Cash, Transfer, QRIS, Debit Card, Debit and Customer Account always apply even when not written here. Write \"Name in Odoo = Name on receipt\" for other names, e.g. \"Bank = Transfer\"."
+msgstr "Satu per baris. Metode yang namanya DIAWALI nama ini dicetak dengan nama itu saja (\"Kas Toko\" -> \"Kas\"; huruf besar / kecil tidak dibedakan). Tunai, Transfer, QRIS, Kartu Debit, Debit dan Akun Pelanggan selalu berlaku walau tidak ditulis di sini. Tulis \"Nama di Odoo = Nama di nota\" untuk nama lain, mis. \"Tunai = Kas\"."
+
+#. module: dm_receipt
+#. odoo-javascript
+#: code:addons/dm_receipt/static/src/backend/dialog.js:0
+#: code:addons/dm_receipt/static/src/settings/schema.js:0
+msgid "Logo (top centre)"
+msgstr "Logo (tengah atas)"
+
+#. module: dm_receipt
+#. odoo-javascript
+#: code:addons/dm_receipt/static/src/backend/dialog.js:0
+msgid "Company logo = the logo in Settings > Companies, the same as Odoo's default receipt. Text mode: the logo is only printed when DmPOS on the cashier PC can print it (DmPOS 1.9 or later, ESC/POS printer); otherwise the receipt is printed without a logo."
+msgstr "Logo perusahaan = logo di Pengaturan > Perusahaan, sama dengan nota bawaan Odoo. Mode teks: logo hanya dicetak bila DmPOS di PC kasir bisa mencetaknya (DmPOS 1.9 ke atas, printer ESC/POS); selain itu nota dicetak tanpa logo."
+
+#. module: dm_receipt
+#. odoo-javascript
+#: code:addons/dm_receipt/static/src/backend/dialog.js:0
+#: code:addons/dm_receipt/static/src/settings/schema.js:0
+msgid "No logo"
+msgstr "Tanpa logo"
+
+#. module: dm_receipt
+#. odoo-javascript
+#: code:addons/dm_receipt/static/src/backend/dialog.js:0
+#: code:addons/dm_receipt/static/src/settings/schema.js:0
+msgid "Company logo"
+msgstr "Logo perusahaan"
+
+#. module: dm_receipt
+#. odoo-javascript
+#: code:addons/dm_receipt/static/src/backend/dialog.js:0
+#: code:addons/dm_receipt/static/src/settings/schema.js:0
+msgid "Custom logo (upload image)"
+msgstr "Logo kustom (unggah gambar)"
+
+#. module: dm_receipt
+#. odoo-javascript
+#: code:addons/dm_receipt/static/src/backend/dialog.js:0
+#: code:addons/dm_receipt/static/src/settings/schema.js:0
+msgid "Custom logo image"
+msgstr "Gambar logo kustom"
+
+#. module: dm_receipt
+#. odoo-javascript
+#: code:addons/dm_receipt/static/src/backend/dialog.js:0
+#: code:addons/dm_receipt/static/src/settings/schema.js:0
+msgid "PNG or JPEG. The part used can be chosen (crop); shrunk automatically."
+msgstr "PNG atau JPEG. Bagian yang dipakai bisa dipilih (potong); otomatis diperkecil."
+
+#. module: dm_receipt
+#. odoo-javascript
+#: code:addons/dm_receipt/static/src/backend/dialog.js:0
+#: code:addons/dm_receipt/static/src/settings/schema.js:0
+msgid "Logo print method"
+msgstr "Cara cetak logo"
+
+#. module: dm_receipt
+#. odoo-javascript
+#: code:addons/dm_receipt/static/src/backend/dialog.js:0
+msgid "A dot matrix printer only prints black. Original: colours become dot shading, suits dark logos (light colours print faintly). Outline: suits light-coloured logos. See the result in the Preview."
+msgstr "Printer dot matrix hanya mencetak hitam. Asli: warna menjadi gradasi titik, cocok untuk logo berwarna gelap (warna terang tercetak tipis). Garis luar: cocok untuk logo berwarna terang. Lihat hasilnya di Pratinjau."
+
+#. module: dm_receipt
+#. odoo-javascript
+#: code:addons/dm_receipt/static/src/backend/dialog.js:0
+#: code:addons/dm_receipt/static/src/settings/schema.js:0
+msgid "Original: colours become dot shading"
+msgstr "Asli: warna menjadi gradasi titik"
+
+#. module: dm_receipt
+#. odoo-javascript
+#: code:addons/dm_receipt/static/src/backend/dialog.js:0
+#: code:addons/dm_receipt/static/src/settings/schema.js:0
+msgid "Outline: only the edges of shapes (detected automatically)"
+msgstr "Garis luar: hanya tepi bentuk (dideteksi otomatis)"
+
+#. module: dm_receipt
+#. odoo-javascript
+#: code:addons/dm_receipt/static/src/backend/dialog.js:0
+#: code:addons/dm_receipt/static/src/settings/schema.js:0
+msgid "Logo width"
+msgstr "Lebar logo"
+
+#. module: dm_receipt
+#. odoo-javascript
+#: code:addons/dm_receipt/static/src/backend/dialog.js:0
+#: code:addons/dm_receipt/static/src/settings/schema.js:0
+msgid "Maximum logo height"
+msgstr "Tinggi maksimum logo"
+
+#. module: dm_receipt
+#. odoo-javascript
+#: code:addons/dm_receipt/static/src/backend/dialog.js:0
+#: code:addons/dm_receipt/static/src/settings/schema.js:0
+msgid "A taller logo is shrunk to this height"
+msgstr "Logo yang lebih tinggi diperkecil sampai tinggi ini"
+
+#. module: dm_receipt
+#. odoo-javascript
+#: code:addons/dm_receipt/static/src/backend/dialog.js:0
+#: code:addons/dm_receipt/static/src/settings/schema.js:0
+msgid "Item table columns"
+msgstr "Kolom tabel barang"
+
+#. module: dm_receipt
+#. odoo-javascript
+#: code:addons/dm_receipt/static/src/backend/dialog.js:0
+msgid "A hidden column gives its space to the code and name columns (by their share). If both are hidden, the space is shared equally by the remaining columns. Empty title = default."
+msgstr "Kolom yang disembunyikan memberikan ruangnya ke kolom kode dan nama (menurut porsinya). Bila keduanya disembunyikan, ruang dibagi rata ke kolom yang tersisa. Judul kosong = bawaan."
+
+#. module: dm_receipt
+#. odoo-javascript
+#: code:addons/dm_receipt/static/src/backend/dialog.js:0
+#: code:addons/dm_receipt/static/src/settings/schema.js:0
+msgid "1. Paper and margins"
+msgstr "1. Kertas dan margin"
+
+#. module: dm_receipt
+#. odoo-javascript
+#: code:addons/dm_receipt/static/src/backend/dialog.js:0
+#: code:addons/dm_receipt/static/src/settings/schema.js:0
+msgid "Print area width"
+msgstr "Lebar area cetak"
+
+#. module: dm_receipt
+#. odoo-javascript
+#: code:addons/dm_receipt/static/src/backend/dialog.js:0
+#: code:addons/dm_receipt/static/src/settings/schema.js:0
+msgid "Match the width calibration in DmPOS"
+msgstr "Samakan dengan kalibrasi lebar di DmPOS"
+
+#. module: dm_receipt
+#. odoo-javascript
+#: code:addons/dm_receipt/static/src/backend/dialog.js:0
+#: code:addons/dm_receipt/static/src/settings/schema.js:0
+msgid "Minimum length"
+msgstr "Panjang minimum"
+
+#. module: dm_receipt
+#. odoo-javascript
+#: code:addons/dm_receipt/static/src/backend/dialog.js:0
+#: code:addons/dm_receipt/static/src/settings/schema.js:0
+msgid "0mm = follows the receipt contents"
+msgstr "0mm = mengikuti isi nota"
+
+#. module: dm_receipt
+#. odoo-javascript
+#: code:addons/dm_receipt/static/src/backend/dialog.js:0
+#: code:addons/dm_receipt/static/src/settings/schema.js:0
+msgid "Shift the whole receipt right"
+msgstr "Geser seluruh nota ke kanan"
+
+#. module: dm_receipt
+#. odoo-javascript
+#: code:addons/dm_receipt/static/src/backend/dialog.js:0
+#: code:addons/dm_receipt/static/src/settings/schema.js:0
+msgid "Top margin"
+msgstr "Margin atas"
+
+#. module: dm_receipt
+#. odoo-javascript
+#: code:addons/dm_receipt/static/src/backend/dialog.js:0
+#: code:addons/dm_receipt/static/src/settings/schema.js:0
+msgid "Bottom margin"
+msgstr "Margin bawah"
+
+#. module: dm_receipt
+#. odoo-javascript
+#: code:addons/dm_receipt/static/src/backend/dialog.js:0
+#: code:addons/dm_receipt/static/src/settings/schema.js:0
+msgid "Left margin"
+msgstr "Margin kiri"
+
+#. module: dm_receipt
+#. odoo-javascript
+#: code:addons/dm_receipt/static/src/backend/dialog.js:0
+#: code:addons/dm_receipt/static/src/settings/schema.js:0
+msgid "Right margin"
+msgstr "Margin kanan"
+
+#. module: dm_receipt
+#. odoo-javascript
+#: code:addons/dm_receipt/static/src/backend/dialog.js:0
+#: code:addons/dm_receipt/static/src/settings/schema.js:0
+msgid "2. Receipt letterhead (POS Header)"
+msgstr "2. Kop nota (Header POS)"
+
+#. module: dm_receipt
+#. odoo-javascript
+#: code:addons/dm_receipt/static/src/backend/dialog.js:0
+msgid "The letterhead and footer text come from the Header and Footer of this POS (Bills & Receipts). The first Header line = store name."
+msgstr "Isi kop dan catatan kaki diambil dari Header dan Footer POS ini (Tagihan & Bon). Baris pertama Header = nama toko."
+
+#. module: dm_receipt
+#. odoo-javascript
+#: code:addons/dm_receipt/static/src/backend/dialog.js:0
+#: code:addons/dm_receipt/static/src/settings/schema.js:0
+msgid "Store name size (line 1)"
+msgstr "Ukuran nama toko (baris 1)"
+
+#. module: dm_receipt
+#. odoo-javascript
+#: code:addons/dm_receipt/static/src/backend/dialog.js:0
+#: code:addons/dm_receipt/static/src/settings/schema.js:0
+msgid "Store name weight"
+msgstr "Ketebalan nama toko"
+
+#. module: dm_receipt
+#. odoo-javascript
+#: code:addons/dm_receipt/static/src/backend/dialog.js:0
+#: code:addons/dm_receipt/static/src/settings/schema.js:0
+msgid "Size of the following lines"
+msgstr "Ukuran baris berikutnya"
+
+#. module: dm_receipt
+#. odoo-javascript
+#: code:addons/dm_receipt/static/src/backend/dialog.js:0
+#: code:addons/dm_receipt/static/src/settings/schema.js:0
+msgid "Weight of the following lines"
+msgstr "Ketebalan baris berikutnya"
+
+#. module: dm_receipt
+#. odoo-javascript
+#: code:addons/dm_receipt/static/src/backend/dialog.js:0
+#: code:addons/dm_receipt/static/src/settings/schema.js:0
+msgid "Letterhead alignment"
+msgstr "Perataan kop"
+
+#. module: dm_receipt
+#. odoo-javascript
+#: code:addons/dm_receipt/static/src/backend/dialog.js:0
+#: code:addons/dm_receipt/static/src/settings/schema.js:0
+msgid "Letterhead line spacing"
+msgstr "Spasi baris kop"
+
+#. module: dm_receipt
+#. odoo-javascript
+#: code:addons/dm_receipt/static/src/backend/dialog.js:0
+#: code:addons/dm_receipt/static/src/settings/schema.js:0
+msgid "1.0 = tightest"
+msgstr "1.0 = paling rapat"
+
+#. module: dm_receipt
+#. odoo-javascript
+#: code:addons/dm_receipt/static/src/backend/dialog.js:0
+#: code:addons/dm_receipt/static/src/settings/schema.js:0
+msgid "Space from letterhead to column titles"
+msgstr "Jarak kop ke judul kolom"
+
+#. module: dm_receipt
+#. odoo-javascript
+#: code:addons/dm_receipt/static/src/backend/dialog.js:0
+#: code:addons/dm_receipt/static/src/settings/schema.js:0
+msgid "3. Column titles"
+msgstr "3. Judul kolom"
+
+#. module: dm_receipt
+#. odoo-javascript
+#: code:addons/dm_receipt/static/src/backend/dialog.js:0
+#: code:addons/dm_receipt/static/src/settings/schema.js:0
+msgid "Column title size"
+msgstr "Ukuran judul kolom"
+
+#. module: dm_receipt
+#. odoo-javascript
+#: code:addons/dm_receipt/static/src/backend/dialog.js:0
+#: code:addons/dm_receipt/static/src/settings/schema.js:0
+msgid "Safe table font limit"
+msgstr "Batas aman huruf tabel"
+
+#. module: dm_receipt
+#. odoo-javascript
+#: code:addons/dm_receipt/static/src/backend/dialog.js:0
+#: code:addons/dm_receipt/static/src/settings/schema.js:0
+msgid "Image mode. Above 8.5pt, an 8-digit Total can be cut off"
+msgstr "Mode gambar. Di atas 8.5pt, JUMLAH 8 digit bisa terpotong"
+
+#. module: dm_receipt
+#. odoo-javascript
+#: code:addons/dm_receipt/static/src/backend/dialog.js:0
+#: code:addons/dm_receipt/static/src/settings/schema.js:0
+msgid "4. Item table contents"
+msgstr "4. Isi tabel barang"
+
+#. module: dm_receipt
+#. odoo-javascript
+#: code:addons/dm_receipt/static/src/backend/dialog.js:0
+#: code:addons/dm_receipt/static/src/settings/schema.js:0
+msgid "Table contents font size"
+msgstr "Ukuran huruf isi tabel"
+
+#. module: dm_receipt
+#. odoo-javascript
+#: code:addons/dm_receipt/static/src/backend/dialog.js:0
+#: code:addons/dm_receipt/static/src/settings/schema.js:0
+msgid "Table contents weight"
+msgstr "Ketebalan isi tabel"
+
+#. module: dm_receipt
+#. odoo-javascript
+#: code:addons/dm_receipt/static/src/backend/dialog.js:0
+#: code:addons/dm_receipt/static/src/settings/schema.js:0
+msgid "Table line spacing"
+msgstr "Spasi baris tabel"
+
+#. module: dm_receipt
+#. odoo-javascript
+#: code:addons/dm_receipt/static/src/backend/dialog.js:0
+#: code:addons/dm_receipt/static/src/settings/schema.js:0
+msgid "Space between item lines"
+msgstr "Jarak antar baris barang"
+
+#. module: dm_receipt
+#. odoo-javascript
+#: code:addons/dm_receipt/static/src/backend/dialog.js:0
+#: code:addons/dm_receipt/static/src/settings/schema.js:0
+msgid "Code column share"
+msgstr "Porsi kolom kode"
+
+#. module: dm_receipt
+#. odoo-javascript
+#: code:addons/dm_receipt/static/src/backend/dialog.js:0
+#: code:addons/dm_receipt/static/src/settings/schema.js:0
+msgid "Name column share"
+msgstr "Porsi kolom nama"
+
+#. module: dm_receipt
+#. odoo-javascript
+#: code:addons/dm_receipt/static/src/backend/dialog.js:0
+#: code:addons/dm_receipt/static/src/settings/schema.js:0
+msgid "Space between columns"
+msgstr "Jarak antar kolom"
+
+#. module: dm_receipt
+#. odoo-javascript
+#: code:addons/dm_receipt/static/src/backend/dialog.js:0
+#: code:addons/dm_receipt/static/src/settings/schema.js:0
+msgid "Code column alignment"
+msgstr "Perataan kolom kode"
+
+#. module: dm_receipt
+#. odoo-javascript
+#: code:addons/dm_receipt/static/src/backend/dialog.js:0
+#: code:addons/dm_receipt/static/src/settings/schema.js:0
+msgid "title and contents together"
+msgstr "judul dan isi sekaligus"
+
+#. module: dm_receipt
+#. odoo-javascript
+#: code:addons/dm_receipt/static/src/backend/dialog.js:0
+#: code:addons/dm_receipt/static/src/settings/schema.js:0
+msgid "Name column alignment"
+msgstr "Perataan kolom nama"
+
+#. module: dm_receipt
+#. odoo-javascript
+#: code:addons/dm_receipt/static/src/backend/dialog.js:0
+#: code:addons/dm_receipt/static/src/settings/schema.js:0
+msgid "Quantity column alignment"
+msgstr "Perataan kolom kuantitas"
+
+#. module: dm_receipt
+#. odoo-javascript
+#: code:addons/dm_receipt/static/src/backend/dialog.js:0
+#: code:addons/dm_receipt/static/src/settings/schema.js:0
+msgid "Price column alignment"
+msgstr "Perataan kolom harga"
+
+#. module: dm_receipt
+#. odoo-javascript
+#: code:addons/dm_receipt/static/src/backend/dialog.js:0
+#: code:addons/dm_receipt/static/src/settings/schema.js:0
+msgid "Amount column alignment"
+msgstr "Perataan kolom jumlah"
+
+#. module: dm_receipt
+#. odoo-javascript
+#: code:addons/dm_receipt/static/src/backend/dialog.js:0
+#: code:addons/dm_receipt/static/src/settings/schema.js:0
+msgid "Size of \"Disc. 10%\" below the item"
+msgstr "Ukuran \"Diskon 10%\" di bawah barang"
+
+#. module: dm_receipt
+#. odoo-javascript
+#: code:addons/dm_receipt/static/src/backend/dialog.js:0
+#: code:addons/dm_receipt/static/src/settings/schema.js:0
+msgid "5. Space between items and the bottom block"
+msgstr "5. Ruang antara barang dan blok bawah"
+
+#. module: dm_receipt
+#. odoo-javascript
+#: code:addons/dm_receipt/static/src/backend/dialog.js:0
+#: code:addons/dm_receipt/static/src/settings/schema.js:0
+msgid "Space from the last item to the bottom block"
+msgstr "Jarak barang terakhir ke blok bawah"
+
+#. module: dm_receipt
+#. odoo-javascript
+#: code:addons/dm_receipt/static/src/backend/dialog.js:0
+#: code:addons/dm_receipt/static/src/settings/schema.js:0
+msgid "Shift the bottom block"
+msgstr "Geser blok bawah"
+
+#. module: dm_receipt
+#. odoo-javascript
+#: code:addons/dm_receipt/static/src/backend/dialog.js:0
+#: code:addons/dm_receipt/static/src/settings/schema.js:0
+msgid "+ up, - down"
+msgstr "+ naik, - turun"
+
+#. module: dm_receipt
+#. odoo-javascript
+#: code:addons/dm_receipt/static/src/backend/dialog.js:0
+#: code:addons/dm_receipt/static/src/settings/schema.js:0
+msgid "6. Total items bought"
+msgstr "6. Total barang dibeli"
+
+#. module: dm_receipt
+#. odoo-javascript
+#: code:addons/dm_receipt/static/src/backend/dialog.js:0
+#: code:addons/dm_receipt/static/src/settings/schema.js:0
+msgid "Font size"
+msgstr "Ukuran huruf"
+
+#. module: dm_receipt
+#. odoo-javascript
+#: code:addons/dm_receipt/static/src/backend/dialog.js:0
+#: code:addons/dm_receipt/static/src/settings/schema.js:0
+msgid "Bottom block line spacing"
+msgstr "Spasi baris blok bawah"
+
+#. module: dm_receipt
+#. odoo-javascript
+#: code:addons/dm_receipt/static/src/backend/dialog.js:0
+#: code:addons/dm_receipt/static/src/settings/schema.js:0
+msgid "7. Payment details (Subtotal, Disc., TOTAL DUE, Change)"
+msgstr "7. Rincian pembayaran (Subtotal, Diskon, TOTAL BAYAR, Kembalian)"
+
+#. module: dm_receipt
+#. odoo-javascript
+#: code:addons/dm_receipt/static/src/backend/dialog.js:0
+#: code:addons/dm_receipt/static/src/settings/schema.js:0
+msgid "Details font size"
+msgstr "Ukuran huruf rincian"
+
+#. module: dm_receipt
+#. odoo-javascript
+#: code:addons/dm_receipt/static/src/backend/dialog.js:0
+#: code:addons/dm_receipt/static/src/settings/schema.js:0
+msgid "Details weight"
+msgstr "Ketebalan rincian"
+
+#. module: dm_receipt
+#. odoo-javascript
+#: code:addons/dm_receipt/static/src/backend/dialog.js:0
+#: code:addons/dm_receipt/static/src/settings/schema.js:0
+msgid "Details line spacing"
+msgstr "Spasi baris rincian"
+
+#. module: dm_receipt
+#. odoo-javascript
+#: code:addons/dm_receipt/static/src/backend/dialog.js:0
+#: code:addons/dm_receipt/static/src/settings/schema.js:0
+msgid "TOTAL DUE size"
+msgstr "Ukuran TOTAL BAYAR"
+
+#. module: dm_receipt
+#. odoo-javascript
+#: code:addons/dm_receipt/static/src/backend/dialog.js:0
+#: code:addons/dm_receipt/static/src/settings/schema.js:0
+msgid "Space around TOTAL DUE"
+msgstr "Ruang di sekitar TOTAL BAYAR"
+
+#. module: dm_receipt
+#. odoo-javascript
+#: code:addons/dm_receipt/static/src/backend/dialog.js:0
+#: code:addons/dm_receipt/static/src/settings/schema.js:0
+msgid "Space around the line before payment"
+msgstr "Ruang di sekitar garis sebelum pembayaran"
+
+#. module: dm_receipt
+#. odoo-javascript
+#: code:addons/dm_receipt/static/src/backend/dialog.js:0
+#: code:addons/dm_receipt/static/src/settings/schema.js:0
+msgid "Dashed line width"
+msgstr "Lebar garis putus-putus"
+
+#. module: dm_receipt
+#. odoo-javascript
+#: code:addons/dm_receipt/static/src/backend/dialog.js:0
+#: code:addons/dm_receipt/static/src/settings/schema.js:0
+msgid "8. Receipt No. / Invoice No. line"
+msgstr "8. Baris No. Struk / No. Faktur"
+
+#. module: dm_receipt
+#. odoo-javascript
+#: code:addons/dm_receipt/static/src/backend/dialog.js:0
+#: code:addons/dm_receipt/static/src/settings/schema.js:0
+msgid "Weight"
+msgstr "Ketebalan"
+
+#. module: dm_receipt
+#. odoo-javascript
+#: code:addons/dm_receipt/static/src/backend/dialog.js:0
+#: code:addons/dm_receipt/static/src/settings/schema.js:0
+msgid "Alignment"
+msgstr "Perataan"
+
+#. module: dm_receipt
+#. odoo-javascript
+#: code:addons/dm_receipt/static/src/backend/dialog.js:0
+#: code:addons/dm_receipt/static/src/settings/schema.js:0
+msgid "Space from the line above"
+msgstr "Jarak dari garis di atasnya"
+
+#. module: dm_receipt
+#. odoo-javascript
+#: code:addons/dm_receipt/static/src/backend/dialog.js:0
+#: code:addons/dm_receipt/static/src/settings/schema.js:0
+msgid "9. Transaction date line"
+msgstr "9. Baris Tanggal transaksi"
+
+#. module: dm_receipt
+#. odoo-javascript
+#: code:addons/dm_receipt/static/src/backend/dialog.js:0
+#: code:addons/dm_receipt/static/src/settings/schema.js:0
+msgid "Label and time arrangement"
+msgstr "Susunan label dan waktu"
+
+#. module: dm_receipt
+#. odoo-javascript
+#: code:addons/dm_receipt/static/src/backend/dialog.js:0
+#: code:addons/dm_receipt/static/src/settings/schema.js:0
+msgid "Space from the number line"
+msgstr "Jarak dari baris nomor"
+
+#. module: dm_receipt
+#. odoo-javascript
+#: code:addons/dm_receipt/static/src/backend/dialog.js:0
+#: code:addons/dm_receipt/static/src/settings/schema.js:0
+msgid "10. THANK YOU line"
+msgstr "10. Baris TERIMA KASIH"
+
+#. module: dm_receipt
+#. odoo-javascript
+#: code:addons/dm_receipt/static/src/backend/dialog.js:0
+#: code:addons/dm_receipt/static/src/backend/dialog.xml:0
+#: code:addons/dm_receipt/static/src/settings/schema.js:0
+msgid "Text"
+msgstr "Teks"
+
+#. module: dm_receipt
+#. odoo-javascript
+#: code:addons/dm_receipt/static/src/backend/dialog.js:0
+#: code:addons/dm_receipt/static/src/settings/schema.js:0
+msgid "Empty = this line is not printed"
+msgstr "Kosong = baris ini tidak dicetak"
+
+#. module: dm_receipt
+#. odoo-javascript
+#: code:addons/dm_receipt/static/src/backend/dialog.js:0
+#: code:addons/dm_receipt/static/src/settings/schema.js:0
+msgid "Space from the transaction date"
+msgstr "Jarak dari tanggal transaksi"
+
+#. module: dm_receipt
+#. odoo-javascript
+#: code:addons/dm_receipt/static/src/backend/dialog.js:0
+#: code:addons/dm_receipt/static/src/settings/schema.js:0
+msgid "11. Print date and cashier name"
+msgstr "11. Tanggal cetak dan nama kasir"
+
+#. module: dm_receipt
+#. odoo-javascript
+#: code:addons/dm_receipt/static/src/backend/dialog.js:0
+#: code:addons/dm_receipt/static/src/settings/schema.js:0
+msgid "Line spacing"
+msgstr "Spasi baris"
+
+#. module: dm_receipt
+#. odoo-javascript
+#: code:addons/dm_receipt/static/src/backend/dialog.js:0
+#: code:addons/dm_receipt/static/src/settings/schema.js:0
+msgid "Space from THANK YOU"
+msgstr "Jarak dari TERIMA KASIH"
+
+#. module: dm_receipt
+#. odoo-javascript
+#: code:addons/dm_receipt/static/src/backend/dialog.js:0
+#: code:addons/dm_receipt/static/src/settings/schema.js:0
+msgid "Print date arrangement"
+msgstr "Susunan tanggal cetak"
+
+#. module: dm_receipt
+#. odoo-javascript
+#: code:addons/dm_receipt/static/src/backend/dialog.js:0
+#: code:addons/dm_receipt/static/src/settings/schema.js:0
+msgid "12. Footer (POS Footer)"
+msgstr "12. Catatan kaki (Footer POS)"
+
+#. module: dm_receipt
+#. odoo-javascript
+#: code:addons/dm_receipt/static/src/backend/dialog.js:0
+#: code:addons/dm_receipt/static/src/settings/schema.js:0
+msgid "Box width"
+msgstr "Lebar kotak"
+
+#. module: dm_receipt
+#. odoo-javascript
+#: code:addons/dm_receipt/static/src/backend/dialog.js:0
+#: code:addons/dm_receipt/static/src/settings/schema.js:0
+msgid "Space from the cashier name"
+msgstr "Jarak dari nama kasir"
+
+#. module: dm_receipt
+#. odoo-javascript
+#: code:addons/dm_receipt/static/src/backend/dialog.js:0
+#: code:addons/dm_receipt/static/src/settings/schema.js:0
+msgid "Logo (top left, next to the store name)"
+msgstr "Logo (kiri atas, di samping nama toko)"
+
+#. module: dm_receipt
+#. odoo-javascript
+#: code:addons/dm_receipt/static/src/backend/dialog.js:0
+msgid "Its size is automatic: as large as possible without adding to the letterhead height (if it does not fit, it is not printed). The logo is only printed when DmPOS on the cashier PC can print it (DmPOS 1.9 or later, wide printer ESC/P or through a driver); otherwise the receipt is printed without a logo."
+msgstr "Ukurannya otomatis: sebesar mungkin tanpa menambah tinggi kop (bila tidak muat, tidak dicetak). Logo hanya dicetak bila DmPOS di PC kasir bisa mencetaknya (DmPOS 1.9 ke atas, printer besar ESC/P atau lewat driver); selain itu nota dicetak tanpa logo."
+
+#. module: dm_receipt
+#. odoo-javascript
+#: code:addons/dm_receipt/static/src/backend/dialog.js:0
+#: code:addons/dm_receipt/static/src/settings/schema.js:0
+msgid "Customer details"
+msgstr "Identitas pelanggan"
+
+#. module: dm_receipt
+#. odoo-javascript
+#: code:addons/dm_receipt/static/src/backend/dialog.js:0
+msgid "Printed in the middle column of the letterhead. Data not filled in on the customer contact is not printed at all (no empty labels). Without a customer, this column is not there."
+msgstr "Dicetak di kolom tengah kop. Data yang tidak diisi di kontak pelanggan tidak dicetak sama sekali (tanpa label kosong). Tanpa pelanggan, kolom ini tidak ada."
+
+#. module: dm_receipt
+#. odoo-javascript
+#: code:addons/dm_receipt/static/src/backend/dialog.js:0
+#: code:addons/dm_receipt/static/src/settings/schema.js:0
+msgid "Name"
+msgstr "Nama"
+
+#. module: dm_receipt
+#. odoo-javascript
+#: code:addons/dm_receipt/static/src/backend/dialog.js:0
+#: code:addons/dm_receipt/static/src/settings/schema.js:0
+msgid "Address (street, lines 1 and 2)"
+msgstr "Alamat (jalan, baris 1 dan 2)"
+
+#. module: dm_receipt
+#. odoo-javascript
+#: code:addons/dm_receipt/static/src/backend/dialog.js:0
+#: code:addons/dm_receipt/static/src/settings/schema.js:0
+msgid "City, state, ZIP"
+msgstr "Kota, provinsi, kode pos"
+
+#. module: dm_receipt
+#. odoo-javascript
+#: code:addons/dm_receipt/static/src/backend/dialog.js:0
+#: code:addons/dm_receipt/static/src/settings/schema.js:0
+msgid "Country"
+msgstr "Negara"
+
+#. module: dm_receipt
+#. odoo-javascript
+#: code:addons/dm_receipt/static/src/backend/dialog.js:0
+#: code:addons/dm_receipt/static/src/settings/schema.js:0
+msgid "Phone"
+msgstr "Telepon"
+
+#. module: dm_receipt
+#. odoo-javascript
+#: code:addons/dm_receipt/static/src/backend/dialog.js:0
+#: code:addons/dm_receipt/static/src/settings/schema.js:0
+msgid "Right letterhead"
+msgstr "Kop kanan"
+
+#. module: dm_receipt
+#. odoo-javascript
+#: code:addons/dm_receipt/static/src/backend/dialog.js:0
+#: code:addons/dm_receipt/static/src/settings/schema.js:0
+msgid "Document title"
+msgstr "Judul dokumen"
+
+#. module: dm_receipt
+#. odoo-javascript
+#: code:addons/dm_receipt/static/src/backend/dialog.js:0
+#: code:addons/dm_receipt/static/src/settings/schema.js:0
+msgid "Print Invoice No. when there is an invoice"
+msgstr "Cetak No. Faktur bila ada faktur"
+
+#. module: dm_receipt
+#. odoo-javascript
+#: code:addons/dm_receipt/static/src/backend/dialog.js:0
+#: code:addons/dm_receipt/static/src/settings/schema.js:0
+msgid "Print cashier name"
+msgstr "Cetak nama kasir"
+
+#. module: dm_receipt
+#. odoo-javascript
+#: code:addons/dm_receipt/static/src/backend/dialog.js:0
+msgid "A hidden column gives its space to Product (or Code when Product is hidden). If both are hidden, the space is shared equally by the remaining columns."
+msgstr "Kolom yang disembunyikan memberikan ruangnya ke Nama Barang (atau Kode bila Nama disembunyikan). Bila keduanya disembunyikan, ruang dibagi rata ke kolom yang tersisa."
+
+#. module: dm_receipt
+#. odoo-javascript
+#: code:addons/dm_receipt/static/src/backend/dialog.js:0
+#: code:addons/dm_receipt/static/src/settings/schema.js:0
+msgid "Totals at bottom right"
+msgstr "Total di kanan bawah"
+
+#. module: dm_receipt
+#. odoo-javascript
+#: code:addons/dm_receipt/static/src/backend/dialog.js:0
+msgid "TOTAL is always printed. Default: TOTAL DISC. and TOTAL (the Amount column is already after discount)."
+msgstr "TOTAL selalu dicetak. Bawaan: TOTAL DISKON dan TOTAL (kolom Jumlah sudah setelah diskon)."
+
+#. module: dm_receipt
+#. odoo-javascript
+#: code:addons/dm_receipt/static/src/backend/dialog.js:0
+#: code:addons/dm_receipt/static/src/settings/schema.js:0
+msgid "Tax base (total before VAT)"
+msgstr "DPP (dasar pengenaan pajak, total sebelum PPN)"
+
+#. module: dm_receipt
+#. odoo-javascript
+#: code:addons/dm_receipt/static/src/backend/dialog.js:0
+#: code:addons/dm_receipt/static/src/settings/schema.js:0
+msgid "VAT (tax calculated by Odoo)"
+msgstr "PPN (pajak yang dihitung Odoo)"
+
+#. module: dm_receipt
+#. odoo-javascript
+#: code:addons/dm_receipt/static/src/backend/dialog.js:0
+#: code:addons/dm_receipt/static/src/settings/schema.js:0
+msgid "Amount in words"
+msgstr "Terbilang"
+
+#. module: dm_receipt
+#. odoo-javascript
+#: code:addons/dm_receipt/static/src/backend/dialog.js:0
+#: code:addons/dm_receipt/static/src/settings/schema.js:0
+msgid "Signature columns"
+msgstr "Kolom tanda tangan"
+
+#. module: dm_receipt
+#. odoo-javascript
+#: code:addons/dm_receipt/static/src/backend/dialog.js:0
+msgid "A column that is not shown or has an empty title is not printed; its space is shared equally by the remaining columns. Cashier name: the transaction's cashier name is printed in place of that column's signature line (a long name wraps, it is not cut off); without a cashier name the line stays."
+msgstr "Kolom yang tidak tampil atau judulnya kosong tidak dicetak; ruangnya dibagi rata ke kolom yang tersisa. Nama kasir: nama kasir transaksi dicetak di tempat garis tanda tangan kolom itu (nama panjang dilipat, tidak dipotong); tanpa nama kasir tetap garis."
+
+#. module: dm_receipt
+#. odoo-javascript
+#: code:addons/dm_receipt/static/src/backend/dialog.js:0
+#: code:addons/dm_receipt/static/src/settings/schema.js:0
+msgid "Column 1"
+msgstr "Kolom 1"
+
+#. module: dm_receipt
+#. odoo-javascript
+#: code:addons/dm_receipt/static/src/backend/dialog.js:0
+#: code:addons/dm_receipt/static/src/settings/schema.js:0
+msgid "Column 2"
+msgstr "Kolom 2"
+
+#. module: dm_receipt
+#. odoo-javascript
+#: code:addons/dm_receipt/static/src/backend/dialog.js:0
+#: code:addons/dm_receipt/static/src/settings/schema.js:0
+msgid "Column 3"
+msgstr "Kolom 3"
+
+#. module: dm_receipt
+#. odoo-javascript
+#: code:addons/dm_receipt/static/src/backend/dialog.js:0
+#: code:addons/dm_receipt/static/src/settings/schema.js:0
+msgid "Column 4"
+msgstr "Kolom 4"
+
+#. module: dm_receipt
+#. odoo-javascript
+#: code:addons/dm_receipt/static/src/backend/dialog.js:0
+#: code:addons/dm_receipt/static/src/settings/schema.js:0
+msgid "Column 5"
+msgstr "Kolom 5"
+
+#. module: dm_receipt
+#. odoo-javascript
+#: code:addons/dm_receipt/static/src/backend/dialog.js:0
+msgid "Column 1: shown"
+msgstr "Kolom 1: tampil"
+
+#. module: dm_receipt
+#. odoo-javascript
+#: code:addons/dm_receipt/static/src/backend/dialog.js:0
+msgid "Column 1: cashier name"
+msgstr "Kolom 1: nama kasir"
+
+#. module: dm_receipt
+#. odoo-javascript
+#: code:addons/dm_receipt/static/src/backend/dialog.js:0
+msgid "Column 2: shown"
+msgstr "Kolom 2: tampil"
+
+#. module: dm_receipt
+#. odoo-javascript
+#: code:addons/dm_receipt/static/src/backend/dialog.js:0
+msgid "Column 2: cashier name"
+msgstr "Kolom 2: nama kasir"
+
+#. module: dm_receipt
+#. odoo-javascript
+#: code:addons/dm_receipt/static/src/backend/dialog.js:0
+msgid "Column 3: shown"
+msgstr "Kolom 3: tampil"
+
+#. module: dm_receipt
+#. odoo-javascript
+#: code:addons/dm_receipt/static/src/backend/dialog.js:0
+msgid "Column 3: cashier name"
+msgstr "Kolom 3: nama kasir"
+
+#. module: dm_receipt
+#. odoo-javascript
+#: code:addons/dm_receipt/static/src/backend/dialog.js:0
+msgid "Column 4: shown"
+msgstr "Kolom 4: tampil"
+
+#. module: dm_receipt
+#. odoo-javascript
+#: code:addons/dm_receipt/static/src/backend/dialog.js:0
+msgid "Column 4: cashier name"
+msgstr "Kolom 4: nama kasir"
+
+#. module: dm_receipt
+#. odoo-javascript
+#: code:addons/dm_receipt/static/src/backend/dialog.js:0
+msgid "Column 5: shown"
+msgstr "Kolom 5: tampil"
+
+#. module: dm_receipt
+#. odoo-javascript
+#: code:addons/dm_receipt/static/src/backend/dialog.js:0
+msgid "Column 5: cashier name"
+msgstr "Kolom 5: nama kasir"
+
+#. module: dm_receipt
+#. odoo-javascript
+#: code:addons/dm_receipt/static/src/backend/dialog.js:0
+#: code:addons/dm_receipt/static/src/settings/schema.js:0
+msgid "Item code"
+msgstr "Kode barang"
+
+#. module: dm_receipt
+#. odoo-javascript
+#: code:addons/dm_receipt/static/src/backend/dialog.js:0
+#: code:addons/dm_receipt/static/src/settings/schema.js:0
+msgid "Item name"
+msgstr "Nama barang"
+
+#. module: dm_receipt
+#. odoo-javascript
+#: code:addons/dm_receipt/static/src/backend/dialog.js:0
+#: code:addons/dm_receipt/static/src/settings/schema.js:0
+msgid "Quantity"
+msgstr "Kuantitas"
+
+#. module: dm_receipt
+#. odoo-javascript
+#: code:addons/dm_receipt/static/src/backend/dialog.js:0
+#: code:addons/dm_receipt/static/src/settings/schema.js:0
+msgid "Unit price"
+msgstr "Harga satuan"
+
+#. module: dm_receipt
+#. odoo-javascript
+#: code:addons/dm_receipt/static/src/backend/dialog.js:0
+#: code:addons/dm_receipt/static/src/settings/schema.js:0
+msgid "Line amount"
+msgstr "Jumlah harga"
+
+#. module: dm_receipt
+#. odoo-javascript
+#: code:addons/dm_receipt/static/src/backend/dialog.js:0
+#: code:addons/dm_receipt/static/src/settings/schema.js:0
+msgid "Line number"
+msgstr "Nomor urut"
+
+#. module: dm_receipt
+#. odoo-javascript
+#: code:addons/dm_receipt/static/src/backend/dialog.js:0
+#: code:addons/dm_receipt/static/src/settings/schema.js:0
+msgid "Unit of Measure"
+msgstr "Satuan"
+
+#. module: dm_receipt
+#. odoo-javascript
+#: code:addons/dm_receipt/static/src/backend/dialog.js:0
+#: code:addons/dm_receipt/static/src/settings/schema.js:0
+msgid "Discount %"
+msgstr "Diskon %"
+
+#. module: dm_receipt
+#. odoo-javascript
+#: code:addons/dm_receipt/static/src/backend/dialog.js:0
+#: code:addons/dm_receipt/static/src/settings/schema.js:0
+msgid "left"
+msgstr "kiri"
+
+#. module: dm_receipt
+#. odoo-javascript
+#: code:addons/dm_receipt/static/src/backend/dialog.js:0
+#: code:addons/dm_receipt/static/src/settings/schema.js:0
+msgid "center"
+msgstr "tengah"
+
+#. module: dm_receipt
+#. odoo-javascript
+#: code:addons/dm_receipt/static/src/backend/dialog.js:0
+#: code:addons/dm_receipt/static/src/settings/schema.js:0
+msgid "right"
+msgstr "kanan"
+
+#. module: dm_receipt
+#. odoo-javascript
+#: code:addons/dm_receipt/static/src/backend/dialog.js:0
+#: code:addons/dm_receipt/static/src/settings/schema.js:0
+msgid "bold"
+msgstr "tebal"
+
+#. module: dm_receipt
+#. odoo-javascript
+#: code:addons/dm_receipt/static/src/backend/dialog.js:0
+#: code:addons/dm_receipt/static/src/settings/schema.js:0
+msgid "one line"
+msgstr "satu baris"
+
+#. module: dm_receipt
+#. odoo-javascript
+#: code:addons/dm_receipt/static/src/backend/dialog.js:0
+#: code:addons/dm_receipt/static/src/settings/schema.js:0
+msgid "two lines"
+msgstr "dua baris"
+
+#. module: dm_receipt
+#. odoo-javascript
+#: code:addons/dm_receipt/static/src/backend/dialog.js:0
+#: code:addons/dm_receipt/static/src/settings/schema.js:0
+msgid "double height"
+msgstr "tinggi ganda"
+
+#. module: dm_receipt
+#. odoo-javascript
+#: code:addons/dm_receipt/static/src/backend/dialog.js:0
+#: code:addons/dm_receipt/static/src/settings/schema.js:0
+msgid "double width"
+msgstr "lebar ganda"
+
+#. module: dm_receipt
+#. odoo-javascript
+#: code:addons/dm_receipt/static/src/backend/dialog.js:0
+#: code:addons/dm_receipt/static/src/settings/schema.js:0
+msgid "double height & width"
+msgstr "tinggi & lebar ganda"
+
+#. module: dm_receipt
+#. odoo-javascript
+#: code:addons/dm_receipt/static/src/backend/dialog.js:0
+msgid "[dm_receipt] POS settings unreadable:"
+msgstr "[dm_receipt] Setelan POS tidak terbaca:"
+
+#. module: dm_receipt
+#. odoo-javascript
+#: code:addons/dm_receipt/static/src/backend/dialog.js:0
+msgid "The settings of this POS cannot be read. Make sure the dm_receipt module is installed "
+msgstr "Setelan POS ini tidak bisa dibaca. Pastikan modul dm_receipt terpasang "
+
+#. module: dm_receipt
+#. odoo-javascript
+#: code:addons/dm_receipt/static/src/backend/dialog.js:0
+msgid "completely (Apps > dm_receipt > Upgrade), then reload this page."
+msgstr "lengkap (Apps > dm_receipt > Upgrade), lalu muat ulang halaman ini."
+
+#. module: dm_receipt
+#. odoo-javascript
+#: code:addons/dm_receipt/static/src/backend/dialog.js:0
+msgid "[dm_receipt] Default for new POS not saved:"
+msgstr "[dm_receipt] Bawaan untuk POS baru tidak tersimpan:"
+
+#. module: dm_receipt
+#. odoo-javascript
+#: code:addons/dm_receipt/static/src/backend/dialog.js:0
+msgid "Large"
+msgstr "besar"
+
+#. module: dm_receipt
+#. odoo-javascript
+#: code:addons/dm_receipt/static/src/backend/dialog.js:0
+msgid "Small"
+msgstr "kecil"
+
+#. module: dm_receipt
+#. odoo-javascript
+#: code:addons/dm_receipt/static/src/backend/dialog.js:0
+msgid "Cashier screens that are open use the new settings after being opened again from the Point of Sale menu "
+msgstr "Layar kasir yang sedang terbuka memakai setelan baru setelah dibuka lagi dari menu Point of Sale "
+
+#. module: dm_receipt
+#. odoo-javascript
+#: code:addons/dm_receipt/static/src/backend/dialog.js:0
+msgid "(the \"Continue Selling\" button on that POS card); just reloading the cashier page is not enough."
+msgstr "(tombol \"Continue Selling\" di kartu POS itu); memuat ulang halaman kasir saja tidak cukup."
+
+#. module: dm_receipt
+#. odoo-javascript
+#: code:addons/dm_receipt/static/src/backend/dialog.xml:0
+msgid "The letterhead and footer come from the"
+msgstr "Kop dan catatan kaki diambil dari"
+
+#. module: dm_receipt
+#. odoo-javascript
+#: code:addons/dm_receipt/static/src/backend/dialog.xml:0
+msgid "and"
+msgstr "dan"
+
+#. module: dm_receipt
+#. odoo-javascript
+#: code:addons/dm_receipt/static/src/backend/dialog.xml:0
+msgid "of this POS (the\n                Bills & Receipts section). Nothing is saved before"
+msgstr "POS ini (bagian\n                Tagihan & Bon). Tidak ada yang disimpan sebelum"
+
+#. module: dm_receipt
+#. odoo-javascript
+#: code:addons/dm_receipt/static/src/backend/dialog.xml:0
+msgid "Apply"
+msgstr "Terapkan"
+
+#. module: dm_receipt
+#. odoo-javascript
+#: code:addons/dm_receipt/static/src/backend/dialog.xml:0
+msgid "is pressed. After\n                applying, open the cashier screens that are open again from the Point of Sale menu (the"
+msgstr "ditekan. Setelah\n                menerapkan, buka lagi layar kasir yang sedang terbuka dari menu Point of Sale (tombol"
+
+#. module: dm_receipt
+#. odoo-javascript
+#: code:addons/dm_receipt/static/src/backend/dialog.xml:0
+msgid "button); just reloading the cashier page is not enough."
+msgstr "); memuat ulang halaman kasir saja tidak cukup."
+
+#. module: dm_receipt
+#. odoo-javascript
+#: code:addons/dm_receipt/static/src/backend/dialog.xml:0
+msgid "Column"
+msgstr "Kolom"
+
+#. module: dm_receipt
+#. odoo-javascript
+#: code:addons/dm_receipt/static/src/backend/dialog.xml:0
+msgid "Title on receipt"
+msgstr "Judul di nota"
+
+#. module: dm_receipt
+#. odoo-javascript
+#: code:addons/dm_receipt/static/src/backend/dialog.xml:0
+msgid "Shown"
+msgstr "Tampil"
+
+#. module: dm_receipt
+#. odoo-javascript
+#: code:addons/dm_receipt/static/src/backend/dialog.xml:0
+msgid "Cashier name"
+msgstr "Nama kasir"
+
+#. module: dm_receipt
+#. odoo-javascript
+#: code:addons/dm_receipt/static/src/backend/dialog.xml:0
+msgid "default:"
+msgstr "awal:"
+
+#. module: dm_receipt
+#. odoo-javascript
+#: code:addons/dm_receipt/static/src/backend/dialog.xml:0
+msgid "Custom logo"
+msgstr "Logo kustom"
+
+#. module: dm_receipt
+#. odoo-javascript
+#: code:addons/dm_receipt/static/src/backend/dialog.xml:0
+msgid "No image yet"
+msgstr "Belum ada gambar"
+
+#. module: dm_receipt
+#. odoo-javascript
+#: code:addons/dm_receipt/static/src/backend/dialog.xml:0
+msgid "Upload image..."
+msgstr "Unggah gambar..."
+
+#. module: dm_receipt
+#. odoo-javascript
+#: code:addons/dm_receipt/static/src/backend/dialog.xml:0
+msgid "Crop again"
+msgstr "Potong ulang"
+
+#. module: dm_receipt
+#. odoo-javascript
+#: code:addons/dm_receipt/static/src/backend/dialog.xml:0
+msgid "Remove image"
+msgstr "Hapus gambar"
+
+#. module: dm_receipt
+#. odoo-javascript
+#: code:addons/dm_receipt/static/src/backend/dialog.xml:0
+msgid "Apply to:"
+msgstr "Terapkan ke:"
+
+#. module: dm_receipt
+#. odoo-javascript
+#: code:addons/dm_receipt/static/src/backend/dialog.xml:0
+msgid "This POS only ("
+msgstr "Hanya POS ini ("
+
+#. module: dm_receipt
+#. odoo-javascript
+#: code:addons/dm_receipt/static/src/backend/dialog.xml:0
+msgid "All POS"
+msgstr "Semua POS"
+
+#. module: dm_receipt
+#. odoo-javascript
+#: code:addons/dm_receipt/static/src/backend/dialog.xml:0
+msgid "Fill in all default values again (not saved until Apply is pressed)"
+msgstr "Isi kembali semua nilai bawaan (belum disimpan sampai Terapkan ditekan)"
+
+#. module: dm_receipt
+#. odoo-javascript
+#: code:addons/dm_receipt/static/src/backend/dialog.xml:0
+msgid "Restore defaults"
+msgstr "Kembalikan ke bawaan"
+
+#. module: dm_receipt
+#. odoo-javascript
+#: code:addons/dm_receipt/static/src/backend/dialog.xml:0
+msgid "Image"
+msgstr "Gambar"
+
+#. module: dm_receipt
+#. odoo-javascript
+#: code:addons/dm_receipt/static/src/backend/dialog.xml:0
+msgid "View:"
+msgstr "Lihat:"
+
+#. module: dm_receipt
+#. odoo-javascript
+#: code:addons/dm_receipt/static/src/backend/dialog.xml:0
+msgid "Preview view"
+msgstr "Tampilan pratinjau"
+
+#. module: dm_receipt
+#. odoo-javascript
+#: code:addons/dm_receipt/static/src/backend/dialog.xml:0
+msgid "Plain text"
+msgstr "Teks polos"
+
+#. module: dm_receipt
+#. odoo-javascript
+#: code:addons/dm_receipt/static/src/backend/dialog.xml:0
+msgid "Design"
+msgstr "Desain"
+
+#. module: dm_receipt
+#. odoo-javascript
+#: code:addons/dm_receipt/static/src/backend/dialog.xml:0
+msgid "(not the chosen print mode)"
+msgstr "(bukan mode cetak terpilih)"
+
+#. module: dm_receipt
+#. odoo-javascript
+#: code:addons/dm_receipt/static/src/backend/dialog.xml:0
+msgid "Text mode: the logo is only printed when DmPOS on the cashier PC can print it (DmPOS 1.9 or later,\n                ESC/POS printer). Otherwise the text receipt is printed without a logo."
+msgstr "Mode teks: logo dicetak hanya bila DmPOS di PC kasir bisa mencetaknya (DmPOS 1.9 ke atas,\n                printer ESC/POS). Selain itu nota teks dicetak tanpa logo."
+
+#. module: dm_receipt
+#. odoo-javascript
+#: code:addons/dm_receipt/static/src/backend/dialog.xml:0
+msgid "Characters per line"
+msgstr "Huruf per baris"
+
+#. module: dm_receipt
+#. odoo-javascript
+#: code:addons/dm_receipt/static/src/backend/dialog.xml:0
+msgid "large size"
+msgstr "ukuran besar"
+
+#. module: dm_receipt
+#. odoo-javascript
+#: code:addons/dm_receipt/static/src/backend/dialog.xml:0
+msgid "built-in"
+msgstr "bawaan"
+
+#. module: dm_receipt
+#. odoo-javascript
+#: code:addons/dm_receipt/static/src/backend/dialog.xml:0
+msgid "Printout of the TM-U220 printer; 100% = actual size (approximately, depends on the screen and the\n                    browser zoom). The position of every character, line breaks, alignment, bold and\n                    large size are computed exactly as DmPOS prints, when Characters per line and Font\n                    above match the DmPOS Printer tab (TM-U220: 40 and 33, built-in Font; with Font\n                    A/B, the large size uses Characters per line). The character shapes are only imitations:\n                    the printer uses the font inside the printer. The line spacing of double-height characters and the empty\n                    space above/below the receipt (distance to the cutter) are only estimates."
+msgstr "Hasil cetak printer TM-U220; 100% = ukuran asli (kira-kira, bergantung layar dan\n                    zoom browser). Letak setiap huruf, pemenggalan baris, perataan, huruf tebal, dan\n                    ukuran besar dihitung persis seperti DmPOS mencetak, bila Huruf per baris dan Font\n                    di atas sama dengan tab Printer DmPOS (TM-U220: 40 dan 33, Font bawaan; dengan Font\n                    A/B, ukuran besar memakai Huruf per baris). Bentuk hurufnya hanya tiruan:\n                    printer memakai font di dalam printer. Jarak baris huruf height-double dan ruang\n                    kosong di atas/bawah nota (jarak ke pisau potong) hanya perkiraan."
+
+#. module: dm_receipt
+#. odoo-javascript
+#: code:addons/dm_receipt/static/src/backend/dialog.xml:0
+msgid "Characters per line and Font match the DmPOS Printer tab (TM-U220: 40 and 33, built-in\n                    Font). The real character shapes = the font inside the printer."
+msgstr "Huruf per baris dan Font sama dengan tab Printer DmPOS (TM-U220: 40 dan 33, Font\n                    bawaan). Bentuk huruf asli = font di dalam printer."
+
+#. module: dm_receipt
+#. odoo-javascript
+#: code:addons/dm_receipt/static/src/backend/dialog.xml:0
+msgid "Print width (dots)"
+msgstr "Lebar cetak (titik)"
+
+#. module: dm_receipt
+#. odoo-javascript
+#: code:addons/dm_receipt/static/src/backend/dialog.xml:0
+msgid "Black threshold"
+msgstr "Ambang hitam"
+
+#. module: dm_receipt
+#. odoo-javascript
+#: code:addons/dm_receipt/static/src/backend/dialog.xml:0
+msgid "TM-U220B: an image wider than 400 dots is refused by the printer, the receipt fails to print. The print width\n                in DmPOS (print_width_dots) is at most 400."
+msgstr "TM-U220B: gambar lebih dari 400 titik ditolak printer, nota gagal dicetak. Lebar cetak\n                di DmPOS (print_width_dots) paling banyak 400."
+
+#. module: dm_receipt
+#. odoo-javascript
+#: code:addons/dm_receipt/static/src/backend/dialog.xml:0
+msgid "Box width (mm)"
+msgstr "Lebar kotak (mm)"
+
+#. module: dm_receipt
+#. odoo-javascript
+#: code:addons/dm_receipt/static/src/backend/dialog.xml:0
+msgid "Box height (mm)"
+msgstr "Tinggi kotak (mm)"
+
+#. module: dm_receipt
+#. odoo-javascript
+#: code:addons/dm_receipt/static/src/backend/dialog.xml:0
+msgid "Imitation of the image mode path: the receipt (Design view) is drawn by the browser like Odoo's cashier\n                screen (1 pixel = 1 screen pixel, text slightly shrunk like Odoo), turned by Odoo\n                into black and white (dithering), then DmPOS stretches it to the print width, corrects\n                its height with the calibration, and applies the black threshold. Match the figures above with\n                DmPOS on the cashier PC: the black threshold and the calibration box width/height are in the Printer tab\n                (0 = not calibrated yet); a print width of 400 dots = TM-U220B. The real result can differ slightly\n                when the browser or the Arial font on the cashier PC differs from this computer."
+msgstr "Tiruan jalur mode gambar: nota (tampilan Desain) digambar browser seperti layar kasir\n                Odoo (1 piksel = 1 piksel layar, huruf sedikit diperkecil seperti Odoo), diubah Odoo\n                menjadi hitam-putih (dithering), lalu DmPOS melebarkannya ke lebar cetak, mengoreksi\n                tingginya dengan kalibrasi, dan memakai ambang hitam. Samakan angka di atas dengan\n                DmPOS di PC kasir: ambang hitam dan lebar/tinggi kotak kalibrasi ada di tab Printer\n                (0 = belum dikalibrasi); lebar cetak 400 titik = TM-U220B. Hasil asli bisa sedikit\n                berbeda bila browser atau huruf Arial di PC kasir berbeda dengan komputer ini."
+
+#. module: dm_receipt
+#. odoo-javascript
+#: code:addons/dm_receipt/static/src/backend/dialog.xml:0
+msgid "1 mm on screen = 1 mm printed (when DmPOS is calibrated). Example: a transaction\n                with discount, VAT, and an invoice."
+msgstr "1 mm di layar = 1 mm cetak (bila DmPOS sudah dikalibrasi). Contoh: transaksi\n                dengan diskon, PPN, dan faktur."
+
+#. module: dm_receipt
+#. odoo-javascript
+#: code:addons/dm_receipt/static/src/backend/dialog.xml:0
+msgid "The layout does not fit and the large receipt will fail to print:"
+msgstr "Tata letak tidak muat dan nota besar akan gagal dicetak:"
+
+#. module: dm_receipt
+#. odoo-javascript
+#: code:addons/dm_receipt/static/src/backend/dialog.xml:0
+msgid "The logo does not fit next to the header without adding to the letterhead height, so the receipt is printed without a logo.\n            Shorten the POS Header lines or hide some customer details / right letterhead entries."
+msgstr "Logo tidak muat di samping header tanpa menambah tinggi kop, jadi nota dicetak tanpa logo.\n            Persingkat baris Header POS atau sembunyikan sebagian data pelanggan / kop kanan."
+
+#. module: dm_receipt
+#. odoo-javascript
+#: code:addons/dm_receipt/static/src/backend/dialog.xml:0
+msgid "The logo is only printed when DmPOS on the cashier PC can print it (DmPOS 1.9 or later, wide printer\n            ESC/P or through a driver). Otherwise the receipt is printed without a logo, with the same letterhead."
+msgstr "Logo dicetak hanya bila DmPOS di PC kasir bisa mencetaknya (DmPOS 1.9 ke atas, printer besar\n            ESC/P atau lewat driver). Selain itu nota dicetak tanpa logo, dengan kop yang sama."
+
+#. module: dm_receipt
+#. odoo-javascript
+#: code:addons/dm_receipt/static/src/backend/dialog.xml:0
+msgid "Sample items"
+msgstr "Barang contoh"
+
+#. module: dm_receipt
+#. odoo-javascript
+#: code:addons/dm_receipt/static/src/backend/dialog.xml:0
+msgid "Number of items in the sample transaction. Increase it to see a receipt longer than one sheet."
+msgstr "Jumlah barang di transaksi contoh. Tambah untuk melihat nota yang lebih dari satu lembar."
+
+#. module: dm_receipt
+#. odoo-javascript
+#: code:addons/dm_receipt/static/src/backend/dialog.xml:0
+msgid "Printout of the LX-310 printer; 100% = actual size (approximately, depends on the screen and the browser\n                zoom): continuous form 9.5 x 5.5 inch, 12 characters per inch, 6 lines per inch. Columns, lines,\n                sheet breaks and bold are exactly as DmPOS sends them to the printer; the character\n                shapes only imitate the printer's draft font. The position on the paper is only an estimate: the print area of\n                8 inches in the middle of the sheet and the first line 8.5 mm below the perforation (depends on how the\n                paper sits in the tractor and the paper's start position in the printer). Example: full customer,\n                discount, VAT, and an invoice; increase"
+msgstr "Hasil cetak printer LX-310; 100% = ukuran asli (kira-kira, bergantung layar dan zoom\n                browser): continuous form 9,5 x 5,5 inci, 12 huruf per inci, 6 baris per inci. Kolom, baris,\n                pindah lembar, dan huruf tebal persis seperti yang dikirim DmPOS ke printer; bentuk\n                hurufnya hanya tiruan huruf draft printer. Letak di kertas hanya perkiraan: area cetak\n                8 inci di tengah lembar dan baris pertama 8,5 mm di bawah perforasi (bergantung letak\n                kertas di traktor dan posisi awal kertas di printer). Contoh: pelanggan lengkap,\n                diskon, PPN, dan faktur; tambah"
+
+#. module: dm_receipt
+#. odoo-javascript
+#: code:addons/dm_receipt/static/src/backend/dialog.xml:0
+msgid "to see a receipt longer than\n                one sheet."
+msgstr "untuk melihat nota lebih dari\n                satu lembar."
+
+#. module: dm_receipt
+#. odoo-javascript
+#: code:addons/dm_receipt/static/src/backend/dialog.xml:0
+msgid "Page"
+msgstr "Halaman"
+
+#. module: dm_receipt
+#. odoo-javascript
+#: code:addons/dm_receipt/static/src/backend/dialog.xml:0
+msgid "Continuous form 9.5 x 5.5 inch, 12 characters per inch. Example: full customer, discount,\n                VAT, and an invoice. Empty customer data is not printed."
+msgstr "Continuous form 9,5 x 5,5 inci, 12 huruf per inci. Contoh: pelanggan lengkap, diskon,\n                PPN, dan faktur. Data pelanggan yang kosong tidak dicetak."
+
+#. module: dm_receipt
+#. odoo-javascript
+#: code:addons/dm_receipt/static/src/backend/example.js:0
+msgid "Customer Name"
+msgstr "Nama Pelanggan"
+
+#. module: dm_receipt
+#. odoo-javascript
+#: code:addons/dm_receipt/static/src/large/data.js:0
+msgid "In words: # "
+msgstr "Terbilang: # "
+
+#. module: dm_receipt
+#. odoo-javascript
+#: code:addons/dm_receipt/static/src/backend/example.js:0
+msgid "Cashier Name"
+msgstr "Nama Kasir"
+
+#. module: dm_receipt
+#. odoo-javascript
+#: code:addons/dm_receipt/static/src/backend/preview_dot.js:0
+msgid "the browser could not create the receipt image"
+msgstr "gambar nota tidak bisa dibuat oleh browser"
+
+#. module: dm_receipt
+#. odoo-javascript
+#: code:addons/dm_receipt/static/src/backend/preview_dot.js:0
+msgid "Dot matrix preview failed: %s"
+msgstr "Pratinjau dot matrix gagal: %s"
+
+#. module: dm_receipt
+#. odoo-javascript
+#: code:addons/dm_receipt/static/src/backend/preview_dot.js:0
+msgid "%s lines · %s characters per line (large: %s) · font %s · length %s mm"
+msgstr "%s baris · %s huruf per baris (besar: %s) · font %s · panjang %s mm"
+
+#. module: dm_receipt
+#. odoo-javascript
+#: code:addons/dm_receipt/static/src/backend/preview_dot.js:0
+msgid "%s pages · %s characters x %s lines per page · %s cpi, %s lpi"
+msgstr "%s halaman · %s huruf x %s baris per halaman · %s cpi, %s lpi"
+
+#. module: dm_receipt
+#. odoo-javascript
+#: code:addons/dm_receipt/static/src/backend/preview_dot.js:0
+msgid "Receipt image %s x %s pixels → %s x %s dots (%s x %s mm)"
+msgstr "Gambar nota %s x %s piksel → %s x %s titik (%s x %s mm)"
+
+#. module: dm_receipt
+#. odoo-javascript
+#: code:addons/dm_receipt/static/src/backend/preview_dot.js:0
+msgid " · NOT calibrated yet: size not corrected by DmPOS"
+msgstr " · BELUM dikalibrasi: ukuran tidak dikoreksi DmPOS"
+
+#. module: dm_receipt
+#. odoo-javascript
+#: code:addons/dm_receipt/static/src/backend/preview_dot.js:0
+msgid "Large receipt dot matrix preview"
+msgstr "Pratinjau dot matrix nota besar"
+
+#. module: dm_receipt
+#. odoo-javascript
+#: code:addons/dm_receipt/static/src/backend/preview_dot.js:0
+msgid "Small receipt dot matrix preview"
+msgstr "Pratinjau dot matrix nota kecil"
+
+#. module: dm_receipt
+#. odoo-javascript
+#: code:addons/dm_receipt/static/src/backend/preview_dot.js:0
+msgid "[dm_receipt] Dot matrix preview failed:"
+msgstr "[dm_receipt] Pratinjau dot matrix gagal:"
+
+#. module: dm_receipt
+#. odoo-javascript
+#: code:addons/dm_receipt/static/src/backend/preview_dot.js:0
+msgid "[dm_receipt] Dot matrix image preview failed:"
+msgstr "[dm_receipt] Pratinjau dot matrix gambar gagal:"
+
+#. module: dm_receipt
+#. odoo-javascript
+#: code:addons/dm_receipt/static/src/backend/preview_dot.xml:0
+msgid "Size"
+msgstr "Ukuran"
+
+#. module: dm_receipt
+#. odoo-javascript
+#: code:addons/dm_receipt/static/src/backend/preview_dot.xml:0
+msgid "Enlarge preview"
+msgstr "Perbesar pratinjau"
+
+#. module: dm_receipt
+#. odoo-javascript
+#: code:addons/dm_receipt/static/src/js/duplicate.js:0
+msgid "The same receipt was just printed, so it is not printed again (DmPOS duplicate receipt guard). If a copy is really needed, print again after %s seconds."
+msgstr "Nota yang sama baru saja dicetak, jadi tidak dicetak lagi (penangkal nota ganda DmPOS). Bila memang perlu salinan, cetak lagi setelah %s detik."
+
+#. module: dm_receipt
+#. odoo-javascript
+#: code:addons/dm_receipt/static/src/js/duplicate.js:0
+msgid "Receipt not reprinted"
+msgstr "Nota tidak dicetak ulang"
+
+#. module: dm_receipt
+#. odoo-javascript
+#: code:addons/dm_receipt/static/src/js/duplicate.js:0
+msgid "The same large receipt was just sent to the printer, so it is not printed twice (DmPOS double-click guard)."
+msgstr "Nota besar yang sama baru saja dikirim ke printer, jadi tidak dicetak dua kali (penangkal klik ganda DmPOS)."
+
+#. module: dm_receipt
+#. odoo-javascript
+#: code:addons/dm_receipt/static/src/js/duplicate.js:0
+msgid "The same receipt was just printed, so it is not printed again (DmPOS duplicate receipt guard). "
+msgstr "Nota yang sama baru saja dicetak, jadi tidak dicetak lagi (penangkal nota ganda DmPOS). "
+
+#. module: dm_receipt
+#. odoo-javascript
+#: code:addons/dm_receipt/static/src/js/large.js:0
+msgid "DmPOS cannot be reached"
+msgstr "DmPOS tidak dapat dihubungi"
+
+#. module: dm_receipt
+#. odoo-javascript
+#: code:addons/dm_receipt/static/src/js/large.js:0
+msgid "DmPOS refused this Odoo address (Odoo & Security tab)"
+msgstr "DmPOS menolak alamat Odoo ini (tab Odoo & Keamanan)"
+
+#. module: dm_receipt
+#. odoo-javascript
+#: code:addons/dm_receipt/static/src/js/large.js:0
+msgid "Large receipt"
+msgstr "Nota besar"
+
+#. module: dm_receipt
+#. odoo-javascript
+#: code:addons/dm_receipt/static/src/js/large.js:0
+msgid "The \"ePos Printer\" field of this POS is empty, the large receipt cannot be sent to DmPOS. The receipt is printed in the small format."
+msgstr "Kolom \"ePos Printer\" POS ini kosong, nota besar tidak bisa dikirim ke DmPOS. Nota dicetak dengan format kecil."
+
+#. module: dm_receipt
+#. odoo-javascript
+#: code:addons/dm_receipt/static/src/js/large.js:0
+msgid "The large receipt could not be printed (%s). The receipt is printed in the small format."
+msgstr "Nota besar gagal dicetak (%s). Nota dicetak dengan format kecil."
+
+#. module: dm_receipt
+#. odoo-javascript
+#: code:addons/dm_receipt/static/src/js/large.js:0
+msgid "[dm_receipt] Due date unreadable, the Due Date line is not printed:"
+msgstr "[dm_receipt] Jatuh tempo tidak terbaca, baris Jatuh Tempo tidak dicetak:"
+
+#. module: dm_receipt
+#. odoo-javascript
+#: code:addons/dm_receipt/static/src/js/large.js:0
+msgid "[dm_receipt] Large receipt logo could not be prepared, printed without logo:"
+msgstr "[dm_receipt] Logo nota besar tidak bisa disiapkan, dicetak tanpa logo:"
+
+#. module: dm_receipt
+#. odoo-javascript
+#: code:addons/dm_receipt/static/src/js/large.js:0
+msgid "The \"ePos Printer\" field of this POS is empty, the large receipt cannot be sent to DmPOS. "
+msgstr "Kolom \"ePos Printer\" POS ini kosong, nota besar tidak bisa dikirim ke DmPOS. "
+
+#. module: dm_receipt
+#. odoo-javascript
+#: code:addons/dm_receipt/static/src/js/large.js:0
+msgid "The receipt is printed in the small format."
+msgstr "Nota dicetak dengan format kecil."
+
+#. module: dm_receipt
+#. odoo-javascript
+#: code:addons/dm_receipt/static/src/js/large.js:0
+msgid "[dm_receipt] Large receipt failed, using the small receipt:"
+msgstr "[dm_receipt] Nota besar gagal, memakai nota kecil:"
+
+#. module: dm_receipt
+#. odoo-javascript
+#: code:addons/dm_receipt/static/src/js/logo.js:0
+msgid "logo image is empty"
+msgstr "gambar logo kosong"
+
+#. module: dm_receipt
+#. odoo-javascript
+#: code:addons/dm_receipt/static/src/js/number.js:0
+msgid "[dm_receipt] Invoice number unreadable, receipt uses the Receipt No.:"
+msgstr "[dm_receipt] Nomor faktur tidak terbaca, nota memakai No. Struk:"
+
+#. module: dm_receipt
+#. odoo-javascript
+#: code:addons/dm_receipt/static/src/js/print.js:0
+msgid "[receipt dm] paper size sent to the printer:"
+msgstr "[nota dm] ukuran kertas dikirim ke printer:"
+
+#. module: dm_receipt
+#. odoo-javascript
+#: code:addons/dm_receipt/static/src/js/receipt.js:0
+msgid "[dm_receipt] POS settings unreadable, using the default layout:"
+msgstr "[dm_receipt] Setelan POS tidak terbaca, memakai tampilan bawaan:"
+
+#. module: dm_receipt
+#. odoo-javascript
+#: code:addons/dm_receipt/static/src/js/receipt.js:0
+msgid "[dm_receipt] Receipt data could not be built, using the emergency receipt:"
+msgstr "[dm_receipt] Data nota gagal dibentuk, memakai nota darurat:"
+
+#. module: dm_receipt
+#. odoo-javascript
+#: code:addons/dm_receipt/static/src/js/receipt.js:0
+msgid "[dm_receipt] Template could not be installed, using Odoo's default receipt:"
+msgstr "[dm_receipt] Template tidak bisa dipasang, memakai nota bawaan Odoo:"
+
+#. module: dm_receipt
+#. odoo-javascript
+#: code:addons/dm_receipt/static/src/js/receipt_data.js:0
+msgid "Incl. "
+msgstr "Termasuk "
+
+#. module: dm_receipt
+#. odoo-javascript
+#: code:addons/dm_receipt/static/src/js/receipt_data.js:0
+msgid "Payment"
+msgstr "Pembayaran"
+
+#. module: dm_receipt
+#. odoo-javascript
+#: code:addons/dm_receipt/static/src/js/receipt_data.js:0
+msgid "Subtotal before disc. & VAT"
+msgstr "Subtotal sebelum diskon & PPN"
+
+#. module: dm_receipt
+#. odoo-javascript
+#: code:addons/dm_receipt/static/src/js/receipt_data.js:0
+msgid "Subtotal before disc."
+msgstr "Subtotal sebelum diskon"
+
+#. module: dm_receipt
+#. odoo-javascript
+#: code:addons/dm_receipt/static/src/js/receipt_data.js:0
+msgid "Item details unreadable. Module dm_receipt needs checking."
+msgstr "Rincian barang tidak terbaca. Modul dm_receipt perlu diperiksa."
+
+#. module: dm_receipt
+#. odoo-javascript
+#: code:addons/dm_receipt/static/src/js/receipt_data.js:0
+msgid "Simplified receipt: some data could not be read. Module dm_receipt needs checking."
+msgstr "Nota disederhanakan: sebagian data tidak terbaca. Modul dm_receipt perlu diperiksa."
+
+#. module: dm_receipt
+#. odoo-javascript
+#: code:addons/dm_receipt/static/src/js/receipt_data.js:0
+#: code:addons/dm_receipt/static/src/xml/receipt.xml:0
+msgid "Disc."
+msgstr "Diskon"
+
+#. module: dm_receipt
+#. odoo-javascript
+#: code:addons/dm_receipt/static/src/js/receipt_data.js:0
+#: code:addons/dm_receipt/static/src/xml/receipt.xml:0
+msgid "Rounding"
+msgstr "Pembulatan"
+
+#. module: dm_receipt
+#. odoo-javascript
+#: code:addons/dm_receipt/static/src/js/receipt_data.js:0
+#: code:addons/dm_receipt/static/src/xml/receipt.xml:0
+msgid "TOTAL DUE"
+msgstr "TOTAL BAYAR"
+
+#. module: dm_receipt
+#. odoo-javascript
+#: code:addons/dm_receipt/static/src/js/receipt_data.js:0
+#: code:addons/dm_receipt/static/src/xml/receipt.xml:0
+msgid "Total received"
+msgstr "Total diterima"
+
+#. module: dm_receipt
+#. odoo-javascript
+#: code:addons/dm_receipt/static/src/js/receipt_data.js:0
+#: code:addons/dm_receipt/static/src/xml/receipt.xml:0
+msgid "Change"
+msgstr "Kembalian"
+
+#. module: dm_receipt
+#. odoo-javascript
+#: code:addons/dm_receipt/static/src/js/receipt_data.js:0
+#: code:addons/dm_receipt/static/src/xml/receipt.xml:0
+msgid "Transaction date:"
+msgstr "Tanggal transaksi:"
+
+#. module: dm_receipt
+#. odoo-javascript
+#: code:addons/dm_receipt/static/src/js/receipt_data.js:0
+#: code:addons/dm_receipt/static/src/xml/receipt.xml:0
+msgid "Print date:"
+msgstr "Tanggal cetak:"
+
+#. module: dm_receipt
+#. odoo-javascript
+#: code:addons/dm_receipt/static/src/js/receipt_data.js:0
+msgid "Clerk: %s"
+msgstr "Kasir: %s"
+
+#. module: dm_receipt
+#. odoo-javascript
+#: code:addons/dm_receipt/static/src/js/receipt_data.js:0
+msgid "Receipt"
+msgstr "No. Struk"
+
+#. module: dm_receipt
+#. odoo-javascript
+#: code:addons/dm_receipt/static/src/js/receipt_data.js:0
+msgid "Invoice"
+msgstr "No. Faktur"
+
+#. module: dm_receipt
+#. odoo-javascript
+#: code:addons/dm_receipt/static/src/js/receipt_data.js:0
+#: code:addons/dm_receipt/static/src/settings/schema.js:0
+msgid "both"
+msgstr "keduanya"
+
+#. module: dm_receipt
+#. odoo-javascript
+#: code:addons/dm_receipt/static/src/js/receipt_data.js:0
+#: code:addons/dm_receipt/static/src/settings/schema.js:0
+msgid "mix"
+msgstr "campur"
+
+#. module: dm_receipt
+#. odoo-javascript
+#: code:addons/dm_receipt/static/src/js/text.js:0
+msgid "printing failed"
+msgstr "gagal mencetak"
+
+#. module: dm_receipt
+#. odoo-javascript
+#: code:addons/dm_receipt/static/src/js/text.js:0
+msgid "[dm_receipt] Logo could not be prepared, receipt printed without logo:"
+msgstr "[dm_receipt] Logo tidak bisa disiapkan, nota dicetak tanpa logo:"
+
+#. module: dm_receipt
+#. odoo-javascript
+#: code:addons/dm_receipt/static/src/js/text.js:0
+msgid "[dm_receipt] Logo could not be processed, printed as it is:"
+msgstr "[dm_receipt] Logo tidak bisa diolah, dicetak seperti aslinya:"
+
+#. module: dm_receipt
+#. odoo-javascript
+#: code:addons/dm_receipt/static/src/js/text.js:0
+msgid "[dm_receipt] Receipt print count not recorded:"
+msgstr "[dm_receipt] Jumlah cetak nota tidak tercatat:"
+
+#. module: dm_receipt
+#. odoo-javascript
+#: code:addons/dm_receipt/static/src/js/text.js:0
+msgid "[dm_receipt] Text mode failed, using image printing:"
+msgstr "[dm_receipt] Mode teks gagal, memakai cetak gambar:"
+
+#. module: dm_receipt
+#. odoo-javascript
+#: code:addons/dm_receipt/static/src/large/data.js:0
+msgid "Tel: "
+msgstr "Telp: "
+
+#. module: dm_receipt
+#. odoo-javascript
+#: code:addons/dm_receipt/static/src/large/data.js:0
+msgid "Inv. "
+msgstr "Faktur "
+
+#. module: dm_receipt
+#. odoo-javascript
+#: code:addons/dm_receipt/static/src/large/data.js:0
+msgid "Customer"
+msgstr "Pelanggan"
+
+#. module: dm_receipt
+#. odoo-javascript
+#: code:addons/dm_receipt/static/src/large/data.js:0
+msgid "Date"
+msgstr "Tanggal"
+
+#. module: dm_receipt
+#. odoo-javascript
+#: code:addons/dm_receipt/static/src/large/data.js:0
+msgid "Due Date"
+msgstr "Jatuh Tempo"
+
+#. module: dm_receipt
+#. odoo-javascript
+#: code:addons/dm_receipt/static/src/large/data.js:0
+msgid "Terms"
+msgstr "Termin"
+
+#. module: dm_receipt
+#. odoo-javascript
+#: code:addons/dm_receipt/static/src/large/data.js:0
+msgid "Clerk"
+msgstr "Kasir"
+
+#. module: dm_receipt
+#. odoo-javascript
+#: code:addons/dm_receipt/static/src/large/data.js:0
+msgid "<letterhead>"
+msgstr "<kop>"
+
+#. module: dm_receipt
+#. odoo-javascript
+#: code:addons/dm_receipt/static/src/large/data.js:0
+msgid "</letterhead>"
+msgstr "</kop>"
+
+#. module: dm_receipt
+#. odoo-javascript
+#: code:addons/dm_receipt/static/src/large/render.js:0
+msgid "%s: \"%s\" is not a number"
+msgstr "%s: \"%s\" bukan angka"
+
+#. module: dm_receipt
+#. odoo-javascript
+#: code:addons/dm_receipt/static/src/large/render.js:0
+msgid "column 0 characters wide"
+msgstr "kolom selebar 0 huruf"
+
+#. module: dm_receipt
+#. odoo-javascript
+#: code:addons/dm_receipt/static/src/large/render.js:0
+msgid "text \"%s\" is wider than its column (%s)"
+msgstr "teks \"%s\" lebih lebar dari kolomnya (%s)"
+
+#. module: dm_receipt
+#. odoo-javascript
+#: code:addons/dm_receipt/static/src/large/render.js:0
+msgid "attribute %s must be a number"
+msgstr "atribut %s harus angka"
+
+#. module: dm_receipt
+#. odoo-javascript
+#: code:addons/dm_receipt/static/src/large/render.js:0
+msgid "cpi must be 10, 12, or 17"
+msgstr "cpi harus 10, 12, atau 17"
+
+#. module: dm_receipt
+#. odoo-javascript
+#: code:addons/dm_receipt/static/src/large/render.js:0
+msgid "lpi must be 6 or 8"
+msgstr "lpi harus 6 atau 8"
+
+#. module: dm_receipt
+#. odoo-javascript
+#: code:addons/dm_receipt/static/src/large/render.js:0
+msgid "paper height must be 3 to 22 inches (7.6 to 55.8 cm)"
+msgstr "tinggi kertas harus 3 sampai 22 inci (7,6 sampai 55,8 cm)"
+
+#. module: dm_receipt
+#. odoo-javascript
+#: code:addons/dm_receipt/static/src/large/render.js:0
+msgid "print area width must be 4 to 13.6 inches"
+msgstr "lebar area cetak harus 4 sampai 13,6 inci"
+
+#. module: dm_receipt
+#. odoo-javascript
+#: code:addons/dm_receipt/static/src/large/render.js:0
+msgid "margin-top must be 0 to 10 lines"
+msgstr "margin-top harus 0 sampai 10 baris"
+
+#. module: dm_receipt
+#. odoo-javascript
+#: code:addons/dm_receipt/static/src/large/render.js:0
+msgid "margin-bottom must be 1 to 10 lines"
+msgstr "margin-bottom harus 1 sampai 10 baris"
+
+#. module: dm_receipt
+#. odoo-javascript
+#: code:addons/dm_receipt/static/src/large/render.js:0
+msgid "margin-left-mm must be 0 to 40"
+msgstr "margin-left-mm harus 0 sampai 40"
+
+#. module: dm_receipt
+#. odoo-javascript
+#: code:addons/dm_receipt/static/src/large/render.js:0
+msgid "quality must be draft or nlq"
+msgstr "kualitas harus draft atau nlq"
+
+#. module: dm_receipt
+#. odoo-javascript
+#: code:addons/dm_receipt/static/src/large/render.js:0
+msgid "paper too tall for this lpi"
+msgstr "kertas terlalu tinggi untuk lpi ini"
+
+#. module: dm_receipt
+#. odoo-javascript
+#: code:addons/dm_receipt/static/src/large/render.js:0
+msgid "only %s characters per line: reduce the left margin or use a larger cpi"
+msgstr "hanya %s huruf per baris: kurangi margin kiri atau pakai cpi lebih besar"
+
+#. module: dm_receipt
+#. odoo-javascript
+#: code:addons/dm_receipt/static/src/large/render.js:0
+msgid "format \"%s\" unknown (use money, qty, inWords, or html)"
+msgstr "format \"%s\" tidak dikenal (pakai uang, qty, terbilang, atau html)"
+
+#. module: dm_receipt
+#. odoo-javascript
+#: code:addons/dm_receipt/static/src/large/render.js:0
+msgid "label \"%s\" too long for its block"
+msgstr "label \"%s\" terlalu panjang untuk bloknya"
+
+#. module: dm_receipt
+#. odoo-javascript
+#: code:addons/dm_receipt/static/src/large/render.js:0
+msgid "number %s does not fit in its block: widen the block or use a larger cpi"
+msgstr "angka %s tidak muat di bloknya: lebarkan blok atau pakai cpi lebih besar"
+
+#. module: dm_receipt
+#. odoo-javascript
+#: code:addons/dm_receipt/static/src/large/render.js:0
+msgid "number %s does not fit in its block"
+msgstr "angka %s tidak muat di bloknya"
+
+#. module: dm_receipt
+#. odoo-javascript
+#: code:addons/dm_receipt/static/src/large/render.js:0
+msgid "<block right> must be 10 to 90 (percent)"
+msgstr "<block right> harus 10 sampai 90 (persen)"
+
+#. module: dm_receipt
+#. odoo-javascript
+#: code:addons/dm_receipt/static/src/large/render.js:0
+msgid "<block middle> must be 10 to 80 (percent)"
+msgstr "<block middle> harus 10 sampai 80 (persen)"
+
+#. module: dm_receipt
+#. odoo-javascript
+#: code:addons/dm_receipt/static/src/large/render.js:0
+msgid "three-column block too narrow"
+msgstr "blok tiga kolom terlalu sempit"
+
+#. module: dm_receipt
+#. odoo-javascript
+#: code:addons/dm_receipt/static/src/large/render.js:0
+msgid "block too narrow"
+msgstr "blok terlalu sempit"
+
+#. module: dm_receipt
+#. odoo-javascript
+#: code:addons/dm_receipt/static/src/large/render.js:0
+msgid "<signature height> 1 to 10"
+msgstr "<signature height> 1 sampai 10"
+
+#. module: dm_receipt
+#. odoo-javascript
+#: code:addons/dm_receipt/static/src/large/render.js:0
+msgid "too many signature columns for the paper width"
+msgstr "terlalu banyak kolom tanda tangan untuk lebar kertas"
+
+#. module: dm_receipt
+#. odoo-javascript
+#: code:addons/dm_receipt/static/src/large/render.js:0
+msgid "element <%s> unknown in <%s>"
+msgstr "elemen <%s> tidak dikenal di <%s>"
+
+#. module: dm_receipt
+#. odoo-javascript
+#: code:addons/dm_receipt/static/src/large/render.js:0
+msgid "<table> without <column>"
+msgstr "<table> tanpa <column>"
+
+#. module: dm_receipt
+#. odoo-javascript
+#: code:addons/dm_receipt/static/src/large/render.js:0
+msgid "line %s has %s cells, there are %s columns"
+msgstr "baris ke-%s punya %s sel, kolom ada %s"
+
+#. module: dm_receipt
+#. odoo-javascript
+#: code:addons/dm_receipt/static/src/large/render.js:0
+msgid "line %s column %s"
+msgstr "baris %s kolom %s"
+
+#. module: dm_receipt
+#. odoo-javascript
+#: code:addons/dm_receipt/static/src/large/render.js:0
+msgid "column format \"%s\" unknown"
+msgstr "format kolom \"%s\" tidak dikenal"
+
+#. module: dm_receipt
+#. odoo-javascript
+#: code:addons/dm_receipt/static/src/large/render.js:0
+msgid "column width \"%s\" invalid (a number, auto, or rest)"
+msgstr "lebar kolom \"%s\" tidak sah (angka, auto, atau sisa)"
+
+#. module: dm_receipt
+#. odoo-javascript
+#: code:addons/dm_receipt/static/src/large/render.js:0
+msgid "table does not fit in %s characters per line (remaining column width %s). Use a larger cpi (e.g. 17), reduce the left margin, or narrow other columns."
+msgstr "tabel tidak muat di %s huruf per baris (kolom lebar tersisa %s). Pakai cpi lebih besar (mis. 17), perkecil margin kiri, atau sempitkan kolom lain."
+
+#. module: dm_receipt
+#. odoo-javascript
+#: code:addons/dm_receipt/static/src/large/render.js:0
+msgid "table %s characters wide, paper only %s. Use a larger cpi."
+msgstr "tabel selebar %s huruf, kertas hanya %s. Pakai cpi lebih besar."
+
+#. module: dm_receipt
+#. odoo-javascript
+#: code:addons/dm_receipt/static/src/large/render.js:0
+msgid "markup is not valid XML: %s"
+msgstr "markup bukan XML yang sah: %s"
+
+#. module: dm_receipt
+#. odoo-javascript
+#: code:addons/dm_receipt/static/src/large/render.js:0
+msgid "markup must have <document> as its root"
+msgstr "markup harus berakar <document>"
+
+#. module: dm_receipt
+#. odoo-javascript
+#: code:addons/dm_receipt/static/src/large/render.js:0
+msgid "page too short: letterhead %s + table title %s + closing %s + %s lines of %s > %s lines available. Reduce the letterhead/closing contents, use lpi 8, or check the paper height."
+msgstr "halaman terlalu pendek: kop %s + judul tabel %s + penutup %s + %s baris %s > %s baris tersedia. Kurangi isi kop/penutup, pakai lpi 8, atau periksa tinggi kertas."
+
+#. module: dm_receipt
+#. odoo-javascript
+#: code:addons/dm_receipt/static/src/large/render.js:0
+msgid "document longer than 60 pages"
+msgstr "dokumen lebih dari 60 halaman"
+
+#. module: dm_receipt
+#. odoo-javascript
+#: code:addons/dm_receipt/static/src/large/render.js:0
+msgid "Pg. %s/%s"
+msgstr "Hal. %s/%s"
+
+#. module: dm_receipt
+#. odoo-javascript
+#: code:addons/dm_receipt/static/src/large/render.js:0
+msgid "Page %s/%s"
+msgstr "Halaman %s/%s"
+
+#. module: dm_receipt
+#. odoo-javascript
+#: code:addons/dm_receipt/static/src/large/render.js:0
+msgid "internal layout error"
+msgstr "kesalahan internal tata letak"
+
+#. module: dm_receipt
+#. odoo-javascript
+#: code:addons/dm_receipt/static/src/large/render.js:0
+msgid "footer"
+msgstr "kaki"
+
+#. module: dm_receipt
+#. odoo-javascript
+#: code:addons/dm_receipt/static/src/large/render.js:0
+msgid "page number"
+msgstr "nomor halaman"
+
+#. module: dm_receipt
+#. odoo-javascript
+#: code:addons/dm_receipt/static/src/large/render.js:0
+msgid "suffix"
+msgstr "akhiran"
+
+#. module: dm_receipt
+#. odoo-javascript
+#: code:addons/dm_receipt/static/src/large/render.js:0
+msgid "character"
+msgstr "karakter"
+
+#. module: dm_receipt
+#. odoo-javascript
+#: code:addons/dm_receipt/static/src/large/render.js:0
+msgid "Use a larger cpi (e.g. 17), reduce the left margin, or narrow other columns."
+msgstr "Pakai cpi lebih besar (mis. 17), perkecil margin kiri, atau sempitkan kolom lain."
+
+#. module: dm_receipt
+#. odoo-javascript
+#: code:addons/dm_receipt/static/src/large/render.js:0
+msgid "letterhead"
+msgstr "kop"
+
+#. module: dm_receipt
+#. odoo-javascript
+#: code:addons/dm_receipt/static/src/large/render.js:0
+msgid "Reduce the letterhead/closing contents, use lpi 8, or check the paper height."
+msgstr "Kurangi isi kop/penutup, pakai lpi 8, atau periksa tinggi kertas."
+
+#. module: dm_receipt
+#. odoo-javascript
+#: code:addons/dm_receipt/static/src/settings/dot.js:0
+msgid "canvas is required to draw characters"
+msgstr "butuh canvas untuk menggambar huruf"
+
+#. module: dm_receipt
+#. odoo-javascript
+#: code:addons/dm_receipt/static/src/settings/schema.js:0
+msgid "%s: must be yes or no"
+msgstr "%s: harus ya atau tidak"
+
+#. module: dm_receipt
+#. odoo-javascript
+#: code:addons/dm_receipt/static/src/settings/schema.js:0
+msgid "%s: unknown choice"
+msgstr "%s: pilihan tidak dikenal"
+
+#. module: dm_receipt
+#. odoo-javascript
+#: code:addons/dm_receipt/static/src/settings/schema.js:0
+msgid "%s: cannot be empty"
+msgstr "%s: tidak boleh kosong"
+
+#. module: dm_receipt
+#. odoo-javascript
+#: code:addons/dm_receipt/static/src/settings/schema.js:0
+msgid "%s: at most %s characters"
+msgstr "%s: maksimal %s huruf"
+
+#. module: dm_receipt
+#. odoo-javascript
+#: code:addons/dm_receipt/static/src/settings/schema.js:0
+msgid "%s: contains a character that cannot be printed"
+msgstr "%s: ada karakter yang tidak bisa dicetak"
+
+#. module: dm_receipt
+#. odoo-javascript
+#: code:addons/dm_receipt/static/src/settings/schema.js:0
+msgid "%s: must be a PNG or JPEG image"
+msgstr "%s: harus gambar PNG atau JPEG"
+
+#. module: dm_receipt
+#. odoo-javascript
+#: code:addons/dm_receipt/static/src/settings/schema.js:0
+msgid "%s: choose one of %s"
+msgstr "%s: pilih salah satu dari %s"
+
+#. module: dm_receipt
+#. odoo-javascript
+#: code:addons/dm_receipt/static/src/settings/schema.js:0
+msgid "%s: enter a number between 0.5 and 4, e.g. 1.2"
+msgstr "%s: isi angka antara 0.5 dan 4, misalnya 1.2"
+
+#. module: dm_receipt
+#. odoo-javascript
+#: code:addons/dm_receipt/static/src/settings/schema.js:0
+msgid "%s: enter a number above 0, e.g. 22"
+msgstr "%s: isi angka lebih dari 0, misalnya 22"
+
+#. module: dm_receipt
+#. odoo-javascript
+#: code:addons/dm_receipt/static/src/settings/schema.js:0
+msgid "%s: enter a number with unit mm, pt, or %%, e.g. %s"
+msgstr "%s: isi angka dengan satuan mm, pt, atau %%, misalnya %s"
+
+#. module: dm_receipt
+#. odoo-javascript
+#: code:addons/dm_receipt/static/src/settings/schema.js:0
+msgid "%s: the unit must be %s"
+msgstr "%s: satuan harus %s"
+
+#. module: dm_receipt
+#. odoo-javascript
+#: code:addons/dm_receipt/static/src/settings/schema.js:0
+msgid "%s: cannot be negative"
+msgstr "%s: tidak boleh negatif"
+
+#. module: dm_receipt
+#. odoo-javascript
+#: code:addons/dm_receipt/static/src/settings/schema.js:0
+msgid "%s: number too large"
+msgstr "%s: angka terlalu besar"
+
+#. module: dm_receipt
+#. odoo-javascript
+#: code:addons/dm_receipt/static/src/settings/schema.js:0
+msgid "%s: enter %s to %s mm"
+msgstr "%s: isi %s sampai %s mm"
+
+#. module: dm_receipt
+#. odoo-javascript
+#: code:addons/dm_receipt/static/src/settings/schema.js:0
+msgid "Method names: at most %s lines"
+msgstr "Nama metode: maksimal %s baris"
+
+#. module: dm_receipt
+#. odoo-javascript
+#: code:addons/dm_receipt/static/src/settings/schema.js:0
+msgid "Method names line %s: contains a character that cannot be printed"
+msgstr "Nama metode baris %s: ada karakter yang tidak bisa dicetak"
+
+#. module: dm_receipt
+#. odoo-javascript
+#: code:addons/dm_receipt/static/src/settings/schema.js:0
+msgid "Method names line %s: write \"Name in Odoo = Name on receipt\""
+msgstr "Nama metode baris %s: tulis \"Nama di Odoo = Nama di nota\""
+
+#. module: dm_receipt
+#. odoo-javascript
+#: code:addons/dm_receipt/static/src/settings/schema.js:0
+msgid "Method names line %s: at most %s characters per name"
+msgstr "Nama metode baris %s: maksimal %s huruf per nama"
+
+#. module: dm_receipt
+#. odoo-javascript
+#: code:addons/dm_receipt/static/src/settings/schema.js:0
+msgid "Method names line %s: at most %s characters"
+msgstr "Nama metode baris %s: maksimal %s huruf"
+
+#. module: dm_receipt
+#. odoo-javascript
+#: code:addons/dm_receipt/static/src/settings/schema.js:0
+msgid "mm or pt"
+msgstr "mm atau pt"
+
+#. module: dm_receipt
+#. odoo-javascript
+#: code:addons/dm_receipt/static/src/settings/schema.js:0
+msgid "A dot matrix printer only prints black. Original: colours become dot shading, suits dark "
+msgstr "Printer dot matrix hanya mencetak hitam. Asli: warna menjadi gradasi titik, cocok untuk logo berwarna "
+
+#. module: dm_receipt
+#. odoo-javascript
+#: code:addons/dm_receipt/static/src/settings/schema.js:0
+msgid "logos (light colours print faintly). Outline: suits light-coloured logos. See the result in the Preview."
+msgstr "gelap (warna terang tercetak tipis). Garis luar: cocok untuk logo berwarna terang. Lihat hasilnya di Pratinjau."
+
+#. module: dm_receipt
+#. odoo-javascript
+#: code:addons/dm_receipt/static/src/settings/schema.js:0
+msgid "Text mode only for a POS that prints through DmPOS (ePos Printer field "
+msgstr "Mode teks hanya untuk POS yang mencetak lewat DmPOS (kolom ePos Printer "
+
+#. module: dm_receipt
+#. odoo-javascript
+#: code:addons/dm_receipt/static/src/settings/schema.js:0
+msgid "filled). If it fails, the receipt is printed as an image automatically."
+msgstr "terisi). Bila gagal, nota otomatis dicetak sebagai gambar."
+
+#. module: dm_receipt
+#. odoo-javascript
+#: code:addons/dm_receipt/static/src/settings/schema.js:0
+msgid "The Receipt No. is always there. The Invoice No. is only there when the cashier makes an invoice; a transaction without "
+msgstr "No. Struk selalu ada. No. Faktur hanya ada bila kasir membuat faktur; transaksi tanpa "
+
+#. module: dm_receipt
+#. odoo-javascript
+#: code:addons/dm_receipt/static/src/settings/schema.js:0
+msgid "an invoice does not print the Invoice No. line at all."
+msgstr "faktur tidak mencetak baris No. Faktur sama sekali."
+
+#. module: dm_receipt
+#. odoo-javascript
+#: code:addons/dm_receipt/static/src/settings/schema.js:0
+msgid "One per line. A method whose name STARTS WITH this name is printed with that name only "
+msgstr "Satu per baris. Metode yang namanya DIAWALI nama ini dicetak dengan nama itu saja "
+
+#. module: dm_receipt
+#. odoo-javascript
+#: code:addons/dm_receipt/static/src/settings/schema.js:0
+msgid "(\"Cash Store 1\" -> \"Cash\"; upper / lower case is ignored). Cash, Transfer, QRIS, "
+msgstr "(\"Kas Toko\" -> \"Kas\"; huruf besar / kecil tidak dibedakan). Tunai, Transfer, QRIS, "
+
+#. module: dm_receipt
+#. odoo-javascript
+#: code:addons/dm_receipt/static/src/settings/schema.js:0
+msgid "Debit Card, Debit and Customer Account always apply even when not written here. Write "
+msgstr "Kartu Debit, Debit dan Akun Pelanggan selalu berlaku walau tidak ditulis di sini. Tulis "
+
+#. module: dm_receipt
+#. odoo-javascript
+#: code:addons/dm_receipt/static/src/settings/schema.js:0
+msgid "\"Name in Odoo = Name on receipt\" for other names, e.g. \"Bank = Transfer\"."
+msgstr "\"Nama di Odoo = Nama di nota\" untuk nama lain, mis. \"Tunai = Kas\"."
+
+#. module: dm_receipt
+#. odoo-javascript
+#: code:addons/dm_receipt/static/src/settings/schema.js:0
+msgid "Company logo = the logo in Settings > Companies, the same as Odoo's default receipt. "
+msgstr "Logo perusahaan = logo di Pengaturan > Perusahaan, sama dengan nota bawaan Odoo. "
+
+#. module: dm_receipt
+#. odoo-javascript
+#: code:addons/dm_receipt/static/src/settings/schema.js:0
+msgid "Text mode: the logo is only printed when DmPOS on the cashier PC can print it (DmPOS 1.9 or later, "
+msgstr "Mode teks: logo hanya dicetak bila DmPOS di PC kasir bisa mencetaknya (DmPOS 1.9 ke atas, "
+
+#. module: dm_receipt
+#. odoo-javascript
+#: code:addons/dm_receipt/static/src/settings/schema.js:0
+msgid "ESC/POS printer); otherwise the receipt is printed without a logo."
+msgstr "printer ESC/POS); selain itu nota dicetak tanpa logo."
+
+#. module: dm_receipt
+#. odoo-javascript
+#: code:addons/dm_receipt/static/src/settings/schema.js:0
+msgid "A hidden column gives its space to the code and name columns (by their share). "
+msgstr "Kolom yang disembunyikan memberikan ruangnya ke kolom kode dan nama (menurut porsinya). "
+
+#. module: dm_receipt
+#. odoo-javascript
+#: code:addons/dm_receipt/static/src/settings/schema.js:0
+msgid "If both are hidden, the space is shared equally by the remaining columns. Empty title = default."
+msgstr "Bila keduanya disembunyikan, ruang dibagi rata ke kolom yang tersisa. Judul kosong = bawaan."
+
+#. module: dm_receipt
+#. odoo-javascript
+#: code:addons/dm_receipt/static/src/settings/schema.js:0
+msgid "The letterhead and footer text come from the Header and Footer of this POS (Bills & Receipts). "
+msgstr "Isi kop dan catatan kaki diambil dari Header dan Footer POS ini (Tagihan & Bon). "
+
+#. module: dm_receipt
+#. odoo-javascript
+#: code:addons/dm_receipt/static/src/settings/schema.js:0
+msgid "The first Header line = store name."
+msgstr "Baris pertama Header = nama toko."
+
+#. module: dm_receipt
+#. odoo-javascript
+#: code:addons/dm_receipt/static/src/settings/schema.js:0
+msgid "THANK YOU"
+msgstr "TERIMA KASIH"
+
+#. module: dm_receipt
+#. odoo-javascript
+#: code:addons/dm_receipt/static/src/settings/schema.js:0
+msgid "Code"
+msgstr "Kode"
+
+#. module: dm_receipt
+#. odoo-javascript
+#: code:addons/dm_receipt/static/src/settings/schema.js:0
+msgid "Product"
+msgstr "Nama Barang"
+
+#. module: dm_receipt
+#. odoo-javascript
+#: code:addons/dm_receipt/static/src/settings/schema.js:0
+msgid "Price"
+msgstr "Harga"
+
+#. module: dm_receipt
+#. odoo-javascript
+#: code:addons/dm_receipt/static/src/settings/schema.js:0
+msgid "Amount"
+msgstr "Jumlah"
+
+#. module: dm_receipt
+#. odoo-javascript
+#: code:addons/dm_receipt/static/src/settings/schema.js:0
+msgid "Its size is automatic: as large as possible without adding to the letterhead height (if it does not fit, it is not printed). "
+msgstr "Ukurannya otomatis: sebesar mungkin tanpa menambah tinggi kop (bila tidak muat, tidak dicetak). "
+
+#. module: dm_receipt
+#. odoo-javascript
+#: code:addons/dm_receipt/static/src/settings/schema.js:0
+msgid "The logo is only printed when DmPOS on the cashier PC can print it (DmPOS 1.9 or later, wide printer "
+msgstr "Logo hanya dicetak bila DmPOS di PC kasir bisa mencetaknya (DmPOS 1.9 ke atas, printer besar "
+
+#. module: dm_receipt
+#. odoo-javascript
+#: code:addons/dm_receipt/static/src/settings/schema.js:0
+msgid "ESC/P or through a driver); otherwise the receipt is printed without a logo."
+msgstr "ESC/P atau lewat driver); selain itu nota dicetak tanpa logo."
+
+#. module: dm_receipt
+#. odoo-javascript
+#: code:addons/dm_receipt/static/src/settings/schema.js:0
+msgid "Printed in the middle column of the letterhead. Data not filled in on the customer contact is not printed "
+msgstr "Dicetak di kolom tengah kop. Data yang tidak diisi di kontak pelanggan tidak dicetak "
+
+#. module: dm_receipt
+#. odoo-javascript
+#: code:addons/dm_receipt/static/src/settings/schema.js:0
+msgid "at all (no empty labels). Without a customer, this column is not there."
+msgstr "sama sekali (tanpa label kosong). Tanpa pelanggan, kolom ini tidak ada."
+
+#. module: dm_receipt
+#. odoo-javascript
+#: code:addons/dm_receipt/static/src/settings/schema.js:0
+msgid "RECEIPT NO."
+msgstr "NOMOR STRUK"
+
+#. module: dm_receipt
+#. odoo-javascript
+#: code:addons/dm_receipt/static/src/settings/schema.js:0
+msgid "A hidden column gives its space to Product (or Code when Product "
+msgstr "Kolom yang disembunyikan memberikan ruangnya ke Nama Barang (atau Kode bila Nama "
+
+#. module: dm_receipt
+#. odoo-javascript
+#: code:addons/dm_receipt/static/src/settings/schema.js:0
+msgid "is hidden). If both are hidden, the space is shared equally by the remaining columns."
+msgstr "disembunyikan). Bila keduanya disembunyikan, ruang dibagi rata ke kolom yang tersisa."
+
+#. module: dm_receipt
+#. odoo-javascript
+#: code:addons/dm_receipt/static/src/settings/schema.js:0
+msgid "TOTAL is always printed. Default: TOTAL DISC. and TOTAL "
+msgstr "TOTAL selalu dicetak. Bawaan: TOTAL DISKON dan TOTAL "
+
+#. module: dm_receipt
+#. odoo-javascript
+#: code:addons/dm_receipt/static/src/settings/schema.js:0
+msgid "(the Amount column is already after discount)."
+msgstr "(kolom Jumlah sudah setelah diskon)."
+
+#. module: dm_receipt
+#. odoo-javascript
+#: code:addons/dm_receipt/static/src/settings/schema.js:0
+msgid "taxbase"
+msgstr "dpp"
+
+#. module: dm_receipt
+#. odoo-javascript
+#: code:addons/dm_receipt/static/src/settings/schema.js:0
+msgid "A column that is not shown or has an empty title is not printed; its space is shared equally by the "
+msgstr "Kolom yang tidak tampil atau judulnya kosong tidak dicetak; ruangnya dibagi rata ke kolom yang "
+
+#. module: dm_receipt
+#. odoo-javascript
+#: code:addons/dm_receipt/static/src/settings/schema.js:0
+msgid "remaining columns. Cashier name: the transaction's cashier name is printed in place of that column's signature line (a long "
+msgstr "tersisa. Nama kasir: nama kasir transaksi dicetak di tempat garis tanda tangan kolom itu (nama "
+
+#. module: dm_receipt
+#. odoo-javascript
+#: code:addons/dm_receipt/static/src/settings/schema.js:0
+msgid "name wraps, it is not cut off); without a cashier name the line stays."
+msgstr "panjang dilipat, tidak dipotong); tanpa nama kasir tetap garis."
+
+#. module: dm_receipt
+#. odoo-javascript
+#: code:addons/dm_receipt/static/src/xml/receipt.xml:0
+msgid "Total items bought"
+msgstr "Total barang dibeli"
+
+#. module: dm_receipt
+#. odoo-javascript
+#: code:addons/dm_receipt/static/src/xml/receipt.xml:0
+msgid "Clerk:"
+msgstr "Kasir:"
+
+#. module: dm_receipt
+#: model:ir.model.fields,field_description:dm_receipt.field_pos_config_x_dm_receipt_big
+#: model:ir.model.fields,field_description:dm_receipt.field_res_config_settings_x_pos_dm_receipt_big
+#: model_terms:ir.ui.view,arch_db:dm_receipt.res_config_settings_view_form_dm_receipt
+msgid "Large receipt (dot matrix)"
+msgstr "Nota besar (dot matrix)"
+
+#. module: dm_receipt
+#: model:ir.model.fields,field_description:dm_receipt.field_pos_config_x_dm_receipt_big_settings
+msgid "Large receipt layout settings (dm_receipt)"
+msgstr "Setelan tampilan nota besar (dm_receipt)"
+
+#. module: dm_receipt
+#: model:ir.model.fields,field_description:dm_receipt.field_pos_config_x_dm_receipt_small_settings
+msgid "Small receipt layout settings (dm_receipt)"
+msgstr "Setelan tampilan nota kecil (dm_receipt)"
+
+#. module: dm_receipt
+#: model:ir.model.fields,help:dm_receipt.field_pos_config_x_dm_receipt_big
+msgid "Print an invoice-format receipt (9.5 x 5.5 inch continuous form) on a dot matrix printer through DmPOS."
+msgstr "Cetak nota format invoice (continuous form 9,5 x 5,5 inci) ke printer dot matrix lewat DmPOS."
+
+#. module: dm_receipt
+#: model:ir.model.fields,help:dm_receipt.field_pos_config_x_dm_receipt_big_settings
+msgid "Set with the \"Set up the large receipt layout\" button in the Point of Sale Settings. Empty = default layout."
+msgstr "Diatur lewat tombol \"Atur tampilan nota besar\" di Pengaturan Point of Sale. Kosong = tampilan bawaan."
+
+#. module: dm_receipt
+#: model:ir.model.fields,help:dm_receipt.field_pos_config_x_dm_receipt_small_settings
+msgid "Set with the \"Set up the small receipt layout\" button in the Point of Sale Settings. Empty = default layout."
+msgstr "Diatur lewat tombol \"Atur tampilan nota kecil\" di Pengaturan Point of Sale. Kosong = tampilan bawaan."
+
+#. module: dm_receipt
+#: model_terms:ir.ui.view,arch_db:dm_receipt.res_config_settings_view_form_dm_receipt
+msgid "Print an invoice-format receipt (9.5 x 5.5 inch continuous form) on a dot matrix printer through DmPOS. The cash drawer still goes through the receipt printer. Reopen the POS session after changing this."
+msgstr "Cetak nota format invoice (continuous form 9,5 x 5,5 inci) ke printer dot matrix lewat DmPOS. Laci kas tetap lewat printer nota. Buka ulang sesi POS setelah mengubah."
+
+#. module: dm_receipt
+#: model_terms:ir.ui.view,arch_db:dm_receipt.res_config_settings_view_form_dm_receipt
+msgid "Logo, table columns, font size, weight, alignment and spacing of every small receipt line, with a preview. Letterhead and footer from Header & Footer."
+msgstr "Logo, kolom tabel, ukuran huruf, ketebalan, perataan, dan jarak setiap baris nota kecil, dengan pratinjau. Kop dan catatan kaki dari Header & Footer."
+
+#. module: dm_receipt
+#: model_terms:ir.ui.view,arch_db:dm_receipt.res_config_settings_view_form_dm_receipt
+msgid "Logo, customer details, table columns, tax base & VAT, amount in words, and signature columns of the large receipt (dot matrix), with a preview."
+msgstr "Logo, identitas pelanggan, kolom tabel, DPP & PPN, terbilang, dan kolom tanda tangan nota besar (dot matrix), dengan pratinjau."
+
+#. module: dm_receipt
+#. odoo-javascript
+#: code:addons/dm_receipt/static/src/js/receipt_data.js:0
+msgid "VAT"
+msgstr "PPN"
+
+#. module: dm_receipt
+#. odoo-javascript
+#: code:addons/dm_receipt/static/src/large/data.js:0
+msgid "Tax base"
+msgstr "DPP"
+
+#. module: dm_receipt
+#. odoo-javascript
+#: code:addons/dm_receipt/static/src/large/data.js:0
+msgid "Tax ID: "
+msgstr "NPWP: "
+
+#. module: dm_receipt
+#. odoo-javascript
+#: code:addons/dm_receipt/static/src/settings/schema.js:0
+msgid "Tax ID"
+msgstr "NPWP"
+
+#. module: dm_receipt
+#. odoo-javascript
+#: code:addons/dm_receipt/static/src/backend/dialog.xml:0
+msgid "Header"
+msgstr "Kop"
+
+#. module: dm_receipt
+#. odoo-javascript
+#: code:addons/dm_receipt/static/src/backend/dialog.xml:0
+msgid "Footer"
+msgstr "Catatan Kaki"
+
+#. module: dm_receipt
+#. odoo-javascript
+#: code:addons/dm_receipt/static/src/backend/dialog.xml:0
+msgid "Continue Selling"
+msgstr "Lanjutkan Penjualan"

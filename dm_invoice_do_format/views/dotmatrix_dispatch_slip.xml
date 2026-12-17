@@ -1,0 +1,207 @@
+<odoo>
+<!-- Dot-matrix delivery slip for Delivery Orders, Internal Transfers, Receipts and Dropship (markup: views/dotmatrix_invoice.xml).
+     Transfers other than Delivery Orders ("between") use the warehouse's transfer letterhead, Ships from / Ships to
+     instead of the customer address, and Validator instead of Order. -->
+    <record id="dm_report_dispatch_slip" model="ir.actions.report">
+        <field name="name">Dot Matrix Delivery Slip</field>
+        <field name="model">stock.picking</field>
+        <field name="report_type">qweb-text</field>
+        <field name="report_name">dm_invoice_do_format.dm_dispatch_slip</field>
+        <field name="report_file">dm_invoice_do_format.dm_dispatch_slip</field>
+    </record>
+
+    <template id="dm_dispatch_slip">
+        <t t-foreach="docs" t-as="o">
+            <t t-set="c" t-value="o.company_id"/>
+            <t t-set="p" t-value="o.partner_id"/>
+            <t t-set="out" t-value="o.picking_type_code == 'outgoing'"/>
+            <t t-set="internal" t-value="o.picking_type_code == 'internal'"/>
+            <t t-set="inbound" t-value="o.picking_type_code == 'incoming'"/>
+            <t t-set="dropship" t-value="o.picking_type_code == 'dropship'"/>
+            <t t-set="between" t-value="internal or inbound or dropship"/>
+            <!-- Warehouse letterhead text (data/letterhead_warehouse.xml), max. 3 lines; empty: company letterhead -->
+            <t t-set="g" t-value="o.sudo().picking_type_id.warehouse_id"/>
+            <t t-set="j" t-value="'int' if between else 'do'"/>
+            <t t-set="letterhead_line" t-value="[x.strip() for x in ((g and g['x_dm_letterhead_%s' % j]) or '').splitlines() if x.strip()][:3]"/>
+            <!-- Bold settings of the warehouse (data/bold_warehouse.xml), as in the PDF (dm_layout); no warehouse: first line bold -->
+            <t t-set="letterhead_bold_first" t-value="g.sudo()['x_dm_letterhead_%s_bold_first' % j] if (g and j) else True"/>
+            <t t-set="letterhead_bold_other" t-value="bool(g and j and g.sudo()['x_dm_letterhead_%s_bold_other' % j])"/>
+            <t t-set="moves" t-value="o.move_ids.filtered(lambda m: m.state != 'cancel').sorted(lambda m: (m.sequence, m.id))"/>
+            <t t-set="date" t-value="o.date_done or o.scheduled_date"/>
+            <t t-if="between">
+                <t t-set="location" t-value="lambda l: '%s (%s)' % (l.warehouse_id.name, l.complete_name) if l.warehouse_id else l.complete_name"/>
+                <!-- Transit location (or internal outside a warehouse): follow the chained transfers to a warehouse location;
+                     used only when exactly one is found. -->
+                <t t-set="origin" t-value="o.sudo().location_id"/>
+                <t t-if="origin.usage == 'transit' or (origin.usage == 'internal' and not origin.warehouse_id)">
+                    <t t-set="before" t-value="o.sudo().move_ids.move_orig_ids.location_id.filtered('warehouse_id')"/>
+                    <t t-set="origin" t-value="before if len(before) == 1 else origin"/>
+                </t>
+                <t t-set="dest" t-value="o.sudo().location_dest_id"/>
+                <t t-if="dest.usage == 'transit' or (dest.usage == 'internal' and not dest.warehouse_id)">
+                    <!-- after validation: destination of the next transfer -->
+                    <t t-set="after" t-value="o.sudo().move_ids.move_dest_ids.location_dest_id.filtered('warehouse_id')"/>
+                    <t t-if="not after">
+                        <!-- before validation: the push rule from this location in the routes Odoo checks on validation;
+                             public fields only, so it survives Odoo upgrades. -->
+                        <t t-set="mv" t-value="o.sudo().move_ids"/>
+                        <t t-set="warehouse_mv" t-value="mv.warehouse_id | g"/>
+                        <t t-set="after" t-value="o.env['stock.rule'].sudo().search([('location_src_id', '=', dest.id), ('action', 'in', ['push', 'pull_push']), ('warehouse_id', 'in', [False] + warehouse_mv.ids), ('route_id', 'in', (mv.route_ids | mv.packaging_uom_id.package_type_id.route_ids | mv.product_id.route_ids | mv.product_id.categ_id.total_route_ids | warehouse_mv.route_ids).ids)]).location_dest_id.filtered('warehouse_id')"/>
+                    </t>
+                    <t t-set="dest" t-value="after if len(after) == 1 else dest"/>
+                </t>
+                <!-- Receipt from outside the warehouse: supplier / contact (Receive From); no contact: its location -->
+                <t t-set="from_" t-value="location(origin) if internal or origin.warehouse_id or not p else p.name"/>
+                <!-- destination still transit: its name without the stored prefix "Transit ke " (11 characters) -->
+                <t t-set="without_transit" t-value="(dest.name or '')[11:].strip() if (dest.name or '').lower().startswith('transit ke ') else ''"/>
+                <t t-set="to" t-value="without_transit or location(dest)"/>
+                <t t-set="since_line" t-value="[from_]"/>
+                <t t-set="to_line" t-value="[to]"/>
+                <!-- Dropship: vendor of the PO; Ships to = PO Dropship Address, else the Sales Order delivery address.
+                     Same order as the PDF Delivery Address in dm_delivery_compact (views/report_style.xml): change both. -->
+                <t t-if="dropship">
+                    <t t-set="po_dropship" t-value="o.sudo().purchase_id | o.sudo().move_ids.purchase_line_id.order_id"/>
+                    <t t-set="since_line" t-value="po_dropship.partner_id.mapped('name') or since_line"/>
+                    <t t-set="to_line" t-value="(po_dropship.dest_address_id or (o.sudo().sale_id | o.sudo().move_ids.sale_line_id.order_id).mapped(lambda s: s.partner_shipping_id or s.partner_id)).mapped('display_name') or to_line"/>
+                </t>
+                <!-- Validator = author of the last state change ("Done" is final, so that is the validation) -->
+                <t t-set="validator" t-value="(o.sudo().message_ids.tracking_value_ids.filtered(lambda t: t.field_id.name == 'state').sorted('id')[-1:].mail_message_id.author_id.name or '') if o.state == 'done' else user.name"/>
+            </t>
+            <!-- Quantity columns as in the PDF (dm_delivery_compact). After validation both use Odoo's aggregated lines,
+                 so Ordered includes the backorder and Left = what moved to the backorder. -->
+            <t t-set="mode_column" t-value="c.x_dm_do_column or 'delivered'"/>
+            <t t-set="printout_remainder" t-value="out and o.x_delivered_partial"/>
+            <t t-set="printout_ordered" t-value="not out or o.x_delivered_partial or mode_column != 'delivered'"/>
+            <t t-set="printout_delivered" t-value="not out or o.x_delivered_partial or mode_column != 'ordered'"/>
+            <t t-set="use_agg" t-value="(out or between) and o.state == 'done'"/>
+            <t t-set="n_line" t-value="len(moves)"/>
+            <t t-if="use_agg">
+                <t t-set="agg" t-value="o.move_ids.move_line_ids._get_aggregated_product_quantities()"/>
+                <t t-set="agg_line" t-value="sorted(agg.items(), key=lambda kv: (kv[1]['move'].sequence, kv[1]['move'].id))"/>
+                <t t-set="booking_this" t-value="[(o.move_line_ids._get_aggregated_properties(move=pm)['line_key'], pm.product_uom_qty) for pm in o.move_ids if pm.product_uom_qty] if printout_remainder else []"/>
+                <t t-set="n_line" t-value="len(agg_line)"/>
+            </t>
+            <t t-elif="printout_remainder">
+                <!-- before validation: all lines with an ordered quantity, like the PDF (cancelled ones with Left 0) -->
+                <t t-set="moves_remainder" t-value="o.move_ids.filtered(lambda m: m.product_uom_qty).sorted(lambda m: (m.sequence, m.id))"/>
+                <t t-set="n_line" t-value="len(moves_remainder)"/>
+            </t>
+            <!-- Source Doc No. goes on the side that keeps the letterhead shorter (left on a tie). Estimate only.
+                 Widths 29/33/20/15 = 46 left or 32 right characters minus "Source Doc No. : " (17), "Ships from : " (13),
+                 "Validator : " (12): keep them in step with the labels and block right="40". -->
+            <t t-if="between and o.origin">
+                <t t-set="nb" t-value="lambda v, w: max(1, -(-len(v or '') // w))"/>
+                <t t-set="letterhead_n" t-value="len(letterhead_line) or 1"/>
+                <t t-set="since_to" t-value="since_line + to_line"/>
+                <t t-set="height_left" t-value="max(letterhead_n + sum([nb(x, 29) for x in since_to]) + nb(o.origin, 29), 3 + nb(validator, 20))"/>
+                <t t-set="height_right" t-value="max(letterhead_n + sum([nb(x, 33) for x in since_to]), 3 + nb(validator, 15) + nb(o.origin, 15))"/>
+                <t t-set="source_left" t-value="height_left &lt;= height_right"/>
+            </t>
+            <document t-att-number="o.name" cpi="10" lpi="6" height="5.5" width="8.0"
+                     margin-top="0" margin-bottom="3" margin-left-mm="0" quality="draft" decimal="2">
+                <letterhead>
+                    <!-- Delivery Order: the full delivery address is required on a delivery slip; transfers: locations only -->
+                    <block right="40" left-widen="1">
+                        <t t-call="dm_invoice_do_format.dm_logo"/>
+                        <t t-if="letterhead_line">
+                            <left t-att-bold="'1' if letterhead_bold_first else None" t-out="letterhead_line[0]"/>
+                            <left t-foreach="letterhead_line[1:]" t-as="line" t-att-bold="'1' if letterhead_bold_other else None" t-out="line"/>
+                        </t>
+                        <t t-elif="between">
+                            <!-- transfer letterhead cleared: company name only, like its default -->
+                            <left t-att-bold="'1' if letterhead_bold_first else None" t-out="c.name"/>
+                        </t>
+                        <t t-else="">
+                            <left t-att-bold="'1' if letterhead_bold_first else None" t-out="c.name"/>
+                            <!-- no street: first line of Company Details after the company name -->
+                            <left t-if="c.street" t-att-bold="'1' if letterhead_bold_other else None" t-out="c.street"/>
+                            <t t-elif="not c.is_company_details_empty">
+                                <left format="html" max-line="1" t-att-drop="c.name" t-att-bold="'1' if letterhead_bold_other else None" t-out="str(c.company_details)"/>
+                            </t>
+                        </t>
+                        <t t-if="between">
+                            <!-- label on the first line only -->
+                            <left t-foreach="since_line" t-as="x" t-att-label="'Ships from' if x_first else ''" t-out="x"/>
+                            <left t-foreach="to_line" t-as="x" t-att-label="'Ships to' if x_first else ''" bold="1" t-out="x"/>
+                            <left t-if="source_left" label="Source Doc No." t-out="o.origin"/>
+                        </t>
+                        <t t-else="">
+                            <left label="Ships to" bold="1" t-out="p.name or ''"/>
+                            <!-- one comma-separated line; below the right column it uses the full width (left-widen) -->
+                            <left label="" t-out="', '.join([x for x in [p.street, p.street2, ' '.join([y for y in [p.city, p.state_id.name, p.zip] if y]), p.phone and ('Telp: ' + p.phone)] if x])"/>
+                        </t>
+                        <!-- Title and number on separate lines so they do not wrap at cpi="10" -->
+                        <right bold="1" align="right" t-out="'GOODS RECEIPT' if inbound else 'DROPSHIP' if dropship else 'DELIV. SLIP'"/>
+                        <right bold="1" align="right" t-out="('Internal Transfer ' if internal else 'Receipt ' if inbound else 'No. ') + (o.name or '')"/>
+                        <!-- dates are stored in UTC; context_timestamp converts them to the user's time zone -->
+                        <right label="Date" t-out="date and context_timestamp(date).strftime('%d/%m/%Y') or ''"/>
+                        <right t-if="between" label="Validator" t-out="validator"/>
+                        <right t-else="" label="Order" t-out="o.origin or ''"/>
+                        <right t-if="between and o.origin and not source_left" label="Source Doc No." t-out="o.origin"/>
+                    </block>
+                </letterhead>
+                <table space-line="1">
+                    <column title="No" width="auto" align="right"/>
+                    <column title="Code" width="14" flex="1"/>
+                    <column title="Description" width="rest"/>
+                    <column t-if="printout_ordered" t-att-title="'Demand' if between else 'Ordered'" width="auto" align="right" format="qty"/>
+                    <column title="Shipped" width="auto" align="right" format="qty" t-if="printout_delivered"/>
+                    <column title="Left" width="auto" align="right" format="qty" t-if="printout_remainder"/>
+                    <column title="UoM" width="5"/>
+                    <t t-if="not use_agg and not printout_remainder"><t t-foreach="moves" t-as="m">
+                        <!-- 19.0: the unit entered on the order is packaging_uom_id; product_uom is the product's unit -->
+                        <t t-set="sat" t-value="m.packaging_uom_id or m.product_uom"/>
+                        <line>
+                            <cell t-out="m_index + 1"/>
+                            <cell t-out="m.product_id.default_code or ''"/>
+                            <cell t-out="m.product_id.name or ''"/>
+                            <cell t-if="printout_ordered" t-out="round(m.product_uom._compute_quantity(m.product_uom_qty, sat, round=False), 3)"/>
+                            <cell t-if="printout_delivered" t-out="round(m.product_uom._compute_quantity(m.quantity, sat, round=False), 3)"/>
+                            <cell t-out="(sat.name or '').rsplit('-', 1)[0] if '-' in (sat.name or '') and (sat.name or '').rsplit('-', 1)[1].isdigit() else (sat.name or '')"/>
+                        </line>
+                    </t></t>
+                    <t t-if="not use_agg and printout_remainder"><t t-foreach="moves_remainder" t-as="m">
+                        <t t-set="sat" t-value="m.packaging_uom_id or m.product_uom"/>
+                        <line>
+                            <cell t-out="m_index + 1"/>
+                            <cell t-out="m.product_id.default_code or ''"/>
+                            <cell t-out="m.product_id.name or ''"/>
+                            <cell t-out="round(m.product_uom._compute_quantity(m.product_uom_qty, sat, round=False), 3)"/>
+                            <cell t-out="round(m.product_uom._compute_quantity(m.quantity, sat, round=False), 3)"/>
+                            <cell t-out="round(m.product_uom._compute_quantity(0 if m.state == 'cancel' else max(m.product_uom_qty - m.quantity, 0), sat, round=False), 3)"/>
+                            <cell t-out="(sat.name or '').rsplit('-', 1)[0] if '-' in (sat.name or '') and (sat.name or '').rsplit('-', 1)[1].isdigit() else (sat.name or '')"/>
+                        </line>
+                    </t></t>
+                    <t t-if="use_agg"><t t-foreach="agg_line" t-as="kv">
+                        <t t-set="bl" t-value="kv[1]"/>
+                        <t t-set="sat" t-value="bl['packaging_uom_id'] or bl['product_uom']"/>
+                        <line>
+                            <cell t-out="kv_index + 1"/>
+                            <cell t-out="bl['product'].default_code or ''"/>
+                            <cell t-out="bl['product'].name or ''"/>
+                            <cell t-if="printout_ordered" t-out="round(bl['product_uom']._compute_quantity(bl['qty_ordered'], sat, round=False), 3)"/>
+                            <cell t-if="printout_delivered" t-out="round(bl['product_uom']._compute_quantity(bl['quantity'] or 0, sat, round=False), 3)"/>
+                            <cell t-if="printout_remainder" t-out="round(bl['product_uom']._compute_quantity(max(bl['qty_ordered'] - sum([q for k, q in booking_this if kv[0].startswith(k)]), 0), sat, round=False), 3)"/>
+                            <cell t-out="(sat.name or '').rsplit('-', 1)[0] if '-' in (sat.name or '') and (sat.name or '').rsplit('-', 1)[1].isdigit() else (sat.name or '')"/>
+                        </line>
+                    </t></t>
+                </table>
+                <closing>
+                    <stroke/>
+                    <block right="60">
+                        <left t-out="'Total items: %s lines' % n_line"/>
+                        <right align="right" t-out="'Printed by: ' + user.name"/>
+                    </block>
+                    <signature height="2">
+                        <column>Prepared By</column>
+                        <column>Checked By</column>
+                        <column>Approved By</column>
+                        <column>Shipped By</column>
+                        <column>Received By</column>
+                    </signature>
+                </closing>
+                <t t-call="dm_invoice_do_format.dm_footer"/>
+            </document>
+        </t>
+    </template>
+</odoo>

@@ -1,0 +1,136 @@
+<?xml version="1.0" encoding="UTF-8"?>
+<templates id="template" xml:space="preserve">
+
+    <!-- Standalone receipt (js/receipt.js points OrderReceipt here; also the Settings preview), so Odoo
+         upgrades of its default receipt do not change it. Layout comes from n.style and n.column (settings/schema.js). -->
+    <t t-name="dm_receipt.ReceiptDm">
+        <t t-set="n" t-value="receipt"/>
+        <div class="pos-receipt receipt-dm" t-att-style="n.style">
+
+            <!-- POS Header: first line = store name, the rest = address -->
+            <div class="receipt-header">
+                <img t-if="n.logo" class="receipt-logo" t-att-src="n.logo" alt=""/>
+                <div t-if="n.header.title" class="receipt-title-store">
+                    <t t-out="n.header.title"/>
+                </div>
+                <div t-if="n.header.rest" class="receipt-address">
+                    <t t-out="n.header.rest"/>
+                </div>
+            </div>
+
+            <!-- Shown only when receipt data could not be read in full; the receipt still prints -->
+            <div t-if="n.warning" class="receipt-warning">
+                <t t-out="n.warning"/>
+            </div>
+
+            <!-- Item table: titles and contents share one grid, so columns always line up -->
+            <div class="receipt-table">
+                <div class="receipt-line receipt-header-table">
+                    <t t-foreach="n.column" t-as="k" t-key="k.key">
+                        <div t-att-class="k.tier"><t t-foreach="k.titlePart" t-as="bg" t-key="bg_index"><wbr t-if="!bg_first"/><t t-out="bg"/></t></div>
+                    </t>
+                </div>
+                <div class="receipt-item" t-foreach="n.line" t-as="b" t-key="b_index">
+                    <t t-set="existsDiscount" t-value="b.discount and !n.basic"/>
+                    <div class="receipt-line" t-att-class="{'have-discount': existsDiscount}">
+                        <t t-foreach="n.column" t-as="k" t-key="k.key">
+                            <div t-att-class="k.tier" t-out="b[k.key]"/>
+                        </t>
+                    </div>
+                    <div t-if="existsDiscount" class="receipt-line line-discount">
+                        <div class="k-discount-label">Disc. <t t-out="b.discountPercent"/></div>
+                        <div class="k-discount-value" t-out="b.discount"/>
+                    </div>
+                </div>
+            </div>
+
+            <!-- Pushes the bottom block down -->
+            <div class="receipt-empty"/>
+
+            <!-- Bottom block, moved as one unit by shift-block-bottom -->
+            <div class="receipt-bottom">
+
+              <!-- Line spacing from spacing-block-bottom -->
+              <div class="receipt-total-group">
+
+                <!-- Empty on a simplified receipt; same as DmPOS text mode -->
+                <div t-if="n.totalGoods" class="receipt-count-goods">
+                    <span>Total items bought</span>
+                    <span t-out="n.totalGoods"/>
+                </div>
+
+                <div class="receipt-stroke"/>
+
+                <!-- Payment details: zero lines skipped; none on a Basic Receipt (no prices) -->
+                <t t-if="!n.basic">
+                <div class="receipt-detail">
+                    <div t-if="n.detail.subtotalNeed" class="detail-line">
+                        <span t-out="n.detail.labelSubtotal"/>
+                        <span t-out="n.detail.subtotal"/>
+                    </div>
+                    <div t-if="n.detail.discount" class="detail-line">
+                        <span>Disc.</span>
+                        <span t-out="n.detail.discount"/>
+                    </div>
+                    <div class="detail-line" t-foreach="n.detail.taxAdd" t-as="p" t-key="p_index">
+                        <span t-out="p.label"/>
+                        <span t-out="p.amount"/>
+                    </div>
+                    <div class="detail-line detail-info" t-foreach="n.detail.taxIncluding" t-as="p" t-key="p_index">
+                        <span t-out="p.label"/>
+                        <span t-out="p.amount"/>
+                    </div>
+                    <div t-if="n.detail.rounding" class="detail-line">
+                        <span>Rounding</span>
+                        <span t-out="n.detail.rounding"/>
+                    </div>
+                    <div class="detail-line detail-total">
+                        <span>TOTAL DUE</span>
+                        <span t-out="n.detail.total"/>
+                    </div>
+                    <t t-if="n.detail.pay.length">
+                        <div class="detail-separator"/>
+                        <div class="detail-line" t-foreach="n.detail.pay" t-as="p" t-key="p_index">
+                            <span t-out="p.label"/>
+                            <span t-out="p.amount"/>
+                        </div>
+                        <div t-if="n.detail.pay.length &gt; 1" class="detail-line">
+                            <span>Total received</span>
+                            <span t-out="n.detail.received"/>
+                        </div>
+                        <div t-if="n.detail.cashback" class="detail-line detail-cashback">
+                            <span>Change</span>
+                            <span t-out="n.detail.cashback"/>
+                        </div>
+                    </t>
+                </div>
+
+                <div class="receipt-stroke"/>
+                </t>
+
+                <!-- Number, date and THANK YOU: each with its own settings -->
+                <div t-if="n.number.length" class="receipt-number">
+                    <div t-foreach="n.number" t-as="num" t-key="num_index"><t t-out="num.label"/> <t t-out="num.value"/></div>
+                </div>
+                <div t-if="n.date" class="receipt-date"><span class="receipt-label">Transaction date: </span><t t-out="n.date"/></div>
+                <div t-if="n.thanks" class="receipt-thanks" t-out="n.thanks"/>
+
+              </div>
+
+              <!-- Print time and cashier name -->
+              <div class="receipt-info">
+                  <div><span class="receipt-label">Print date: </span><t t-out="n.timePrintout"/></div>
+                  <div t-if="n.cashier">Clerk: <t t-out="n.cashier"/></div>
+              </div>
+
+              <!-- POS Footer: own settings, not those of the total block -->
+              <div t-if="n.footer" class="receipt-note">
+                  <t t-out="n.footer"/>
+              </div>
+
+            </div>
+
+        </div>
+    </t>
+
+</templates>

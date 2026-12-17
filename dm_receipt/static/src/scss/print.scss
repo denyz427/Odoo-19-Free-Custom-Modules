@@ -1,0 +1,5 @@
+/* POS bundle only: @page applies to the whole page, so in the backend it would change every printout.
+   Fallback size; with LONG_AUTOMATIC in print.js the height follows the receipt. */
+@media print {
+    @page { size: 74mm 234mm; margin: 0; }
+}

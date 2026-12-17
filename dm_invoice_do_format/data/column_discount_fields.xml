@@ -1,0 +1,103 @@
+<odoo>
+    <!-- Which discount column the SO, PO and invoice printouts show (views/report_*.xml, views/dotmatrix_*.xml):
+         'percent' = any percentage discount, "Disc%" prints x_discount_label (e.g. 5+10+2); 'rp' = only Rp discounts,
+         "Disc Rp" prints x_discount_rp_printout; '' = no discount, no column. A discount without dm_discount details
+         (old documents, typed in directly) counts as a percentage.
+         dm_discount is optional: its fields are read only when they exist, and stay out of "depends" (Odoo deletes a
+         field together with a field it depends on). Without it every discount is a percentage and "Disc%" prints
+         Odoo's own discount percentage.
+         The three computes are the same except for the line field and filter: change all three. -->
+    <record id="field_sale_order_x_dm_column_discount" model="ir.model.fields">
+        <field name="name">x_dm_column_discount</field>
+        <field name="field_description">Printed Discount Column</field>
+        <field name="model_id" ref="sale.model_sale_order"/>
+        <field name="ttype">char</field>
+        <field name="store" eval="False"/>
+        <field name="readonly" eval="True"/>
+        <field name="copied" eval="False"/>
+        <field name="depends">order_line.discount, order_line.display_type, order_line.is_downpayment</field>
+        <field name="compute"><![CDATA[def exists_percent(text):
+    # a non-zero digit in the percentage text (10+2 yes; 0 / empty no)
+    for c in (text or ''):
+        if c in '123456789':
+            return True
+    return False
+
+details = 'x_discount_input' in self.order_line._fields  # dm_discount installed
+for rec in self:
+    line = rec.order_line.filtered(lambda l: not l.display_type and not l.is_downpayment)
+    percent = details and (exists_percent(rec.x_discount_global_input) or bool(rec.x_discount_global_pct))
+    rp = details and bool(rec.x_discount_global_rp)
+    global_exists = percent or rp
+    for l in line:
+        p = details and exists_percent(l.x_discount_input)
+        r = details and bool(l.x_discount_rp or l.x_discount_rp_total)
+        percent = percent or p or bool(l.discount and not p and not r and not global_exists)
+        rp = rp or r
+    found = any(line.mapped('discount'))
+    rec['x_dm_column_discount'] = ('rp' if rp and not percent else 'percent') if found else ''
+]]></field>
+    </record>
+    <record id="field_purchase_order_x_dm_column_discount" model="ir.model.fields">
+        <field name="name">x_dm_column_discount</field>
+        <field name="field_description">Printed Discount Column</field>
+        <field name="model_id" ref="purchase.model_purchase_order"/>
+        <field name="ttype">char</field>
+        <field name="store" eval="False"/>
+        <field name="readonly" eval="True"/>
+        <field name="copied" eval="False"/>
+        <field name="depends">order_line.discount, order_line.display_type, order_line.is_downpayment</field>
+        <field name="compute"><![CDATA[def exists_percent(text):
+    # a non-zero digit in the percentage text (10+2 yes; 0 / empty no)
+    for c in (text or ''):
+        if c in '123456789':
+            return True
+    return False
+
+details = 'x_discount_input' in self.order_line._fields  # dm_discount installed
+for rec in self:
+    line = rec.order_line.filtered(lambda l: not l.display_type and not l.is_downpayment)
+    percent = details and (exists_percent(rec.x_discount_global_input) or bool(rec.x_discount_global_pct))
+    rp = details and bool(rec.x_discount_global_rp)
+    global_exists = percent or rp
+    for l in line:
+        p = details and exists_percent(l.x_discount_input)
+        r = details and bool(l.x_discount_rp or l.x_discount_rp_total)
+        percent = percent or p or bool(l.discount and not p and not r and not global_exists)
+        rp = rp or r
+    found = any(line.mapped('discount'))
+    rec['x_dm_column_discount'] = ('rp' if rp and not percent else 'percent') if found else ''
+]]></field>
+    </record>
+    <record id="field_account_move_x_dm_column_discount" model="ir.model.fields">
+        <field name="name">x_dm_column_discount</field>
+        <field name="field_description">Printed Discount Column</field>
+        <field name="model_id" ref="account.model_account_move"/>
+        <field name="ttype">char</field>
+        <field name="store" eval="False"/>
+        <field name="readonly" eval="True"/>
+        <field name="copied" eval="False"/>
+        <field name="depends">invoice_line_ids.discount, invoice_line_ids.display_type, invoice_line_ids.is_downpayment</field>
+        <field name="compute"><![CDATA[def exists_percent(text):
+    # a non-zero digit in the percentage text (10+2 yes; 0 / empty no)
+    for c in (text or ''):
+        if c in '123456789':
+            return True
+    return False
+
+details = 'x_discount_input' in self.invoice_line_ids._fields  # dm_discount installed
+for rec in self:
+    line = rec.invoice_line_ids.filtered(lambda l: l.display_type == 'product' and not l.is_downpayment)
+    percent = details and (exists_percent(rec.x_discount_global_input) or bool(rec.x_discount_global_pct))
+    rp = details and bool(rec.x_discount_global_rp)
+    global_exists = percent or rp
+    for l in line:
+        p = details and exists_percent(l.x_discount_input)
+        r = details and bool(l.x_discount_rp or l.x_discount_rp_total)
+        percent = percent or p or bool(l.discount and not p and not r and not global_exists)
+        rp = rp or r
+    found = any(line.mapped('discount'))
+    rec['x_dm_column_discount'] = ('rp' if rp and not percent else 'percent') if found else ''
+]]></field>
+    </record>
+</odoo>

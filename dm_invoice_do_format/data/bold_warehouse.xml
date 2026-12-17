@@ -1,0 +1,242 @@
+<odoo>
+    <!-- Bold letterhead and footer per warehouse and document (codes as in data/letterhead_warehouse.xml), read from the
+         same warehouse as the text, also for the company letterhead printed when the text is empty. Defaults: first line and
+         footer bold. Printed by views/report_style.xml, views/dotmatrix_*.xml (attribute bold). -->
+    <record id="field_stock_warehouse_x_dm_letterhead_so_bold_first" model="ir.model.fields">
+        <field name="name">x_dm_letterhead_so_bold_first</field>
+        <field name="field_description">Sales Order / Quotation Letterhead: First Line Bold</field>
+        <field name="help">First letterhead line of this warehouse's Sales Orders / Quotations in bold (PDF and dot matrix). Also the company name when the letterhead text is empty.</field>
+        <field name="model_id" ref="stock.model_stock_warehouse"/>
+        <field name="ttype">boolean</field>
+        <field name="store" eval="True"/>
+        <field name="copied" eval="True"/>
+    </record>
+    <record id="field_stock_warehouse_x_dm_letterhead_so_bold_other" model="ir.model.fields">
+        <field name="name">x_dm_letterhead_so_bold_other</field>
+        <field name="field_description">Sales Order / Quotation Letterhead: Other Lines Bold</field>
+        <field name="help">Second and third letterhead lines of this warehouse's Sales Orders / Quotations in bold (PDF and dot matrix). Also the company address and phone when the letterhead text is empty.</field>
+        <field name="model_id" ref="stock.model_stock_warehouse"/>
+        <field name="ttype">boolean</field>
+        <field name="store" eval="True"/>
+        <field name="copied" eval="True"/>
+    </record>
+    <record id="field_stock_warehouse_x_dm_footer_so_bold" model="ir.model.fields">
+        <field name="name">x_dm_footer_so_bold</field>
+        <field name="field_description">Footer Sales Order / Quotation Bold</field>
+        <field name="help">Sales Order / Quotation footer of this warehouse in bold (PDF and dot matrix).</field>
+        <field name="model_id" ref="stock.model_stock_warehouse"/>
+        <field name="ttype">boolean</field>
+        <field name="store" eval="True"/>
+        <field name="copied" eval="True"/>
+    </record>
+    <record id="field_stock_warehouse_x_dm_letterhead_do_bold_first" model="ir.model.fields">
+        <field name="name">x_dm_letterhead_do_bold_first</field>
+        <field name="field_description">Delivery Order Letterhead: First Line Bold</field>
+        <field name="help">First letterhead line of this warehouse's Delivery Orders in bold (dot matrix; PDF: all transfers of this warehouse). Also the company name when the letterhead text is empty.</field>
+        <field name="model_id" ref="stock.model_stock_warehouse"/>
+        <field name="ttype">boolean</field>
+        <field name="store" eval="True"/>
+        <field name="copied" eval="True"/>
+    </record>
+    <record id="field_stock_warehouse_x_dm_letterhead_do_bold_other" model="ir.model.fields">
+        <field name="name">x_dm_letterhead_do_bold_other</field>
+        <field name="field_description">Delivery Order Letterhead: Other Lines Bold</field>
+        <field name="help">Second and third letterhead lines of this warehouse's Delivery Orders in bold (dot matrix; PDF: all transfers of this warehouse). Also the company address and phone when the letterhead text is empty.</field>
+        <field name="model_id" ref="stock.model_stock_warehouse"/>
+        <field name="ttype">boolean</field>
+        <field name="store" eval="True"/>
+        <field name="copied" eval="True"/>
+    </record>
+    <record id="field_stock_warehouse_x_dm_footer_do_bold" model="ir.model.fields">
+        <field name="name">x_dm_footer_do_bold</field>
+        <field name="field_description">Footer Delivery Order Bold</field>
+        <field name="help">Delivery Order footer of this warehouse in bold (dot matrix; PDF: all transfers of this warehouse).</field>
+        <field name="model_id" ref="stock.model_stock_warehouse"/>
+        <field name="ttype">boolean</field>
+        <field name="store" eval="True"/>
+        <field name="copied" eval="True"/>
+    </record>
+    <record id="field_stock_warehouse_x_dm_letterhead_inv_bold_first" model="ir.model.fields">
+        <field name="name">x_dm_letterhead_inv_bold_first</field>
+        <field name="field_description">Invoice Letterhead: First Line Bold</field>
+        <field name="help">First letterhead line of this warehouse's Invoices in bold (PDF and dot matrix). Also the company name when the letterhead text is empty.</field>
+        <field name="model_id" ref="stock.model_stock_warehouse"/>
+        <field name="ttype">boolean</field>
+        <field name="store" eval="True"/>
+        <field name="copied" eval="True"/>
+    </record>
+    <record id="field_stock_warehouse_x_dm_letterhead_inv_bold_other" model="ir.model.fields">
+        <field name="name">x_dm_letterhead_inv_bold_other</field>
+        <field name="field_description">Invoice Letterhead: Other Lines Bold</field>
+        <field name="help">Second and third letterhead lines of this warehouse's Invoices in bold (PDF and dot matrix). Also the company address and phone when the letterhead text is empty.</field>
+        <field name="model_id" ref="stock.model_stock_warehouse"/>
+        <field name="ttype">boolean</field>
+        <field name="store" eval="True"/>
+        <field name="copied" eval="True"/>
+    </record>
+    <record id="field_stock_warehouse_x_dm_footer_inv_bold" model="ir.model.fields">
+        <field name="name">x_dm_footer_inv_bold</field>
+        <field name="field_description">Invoice Footer Bold</field>
+        <field name="help">Invoice footer of this warehouse in bold (PDF and dot matrix).</field>
+        <field name="model_id" ref="stock.model_stock_warehouse"/>
+        <field name="ttype">boolean</field>
+        <field name="store" eval="True"/>
+        <field name="copied" eval="True"/>
+    </record>
+    <record id="field_stock_warehouse_x_dm_letterhead_rinv_bold_first" model="ir.model.fields">
+        <field name="name">x_dm_letterhead_rinv_bold_first</field>
+        <field name="field_description">Credit Note Letterhead: First Line Bold</field>
+        <field name="help">First letterhead line of this warehouse's Credit Notes in bold (PDF and dot matrix). Also the company name when the letterhead text is empty.</field>
+        <field name="model_id" ref="stock.model_stock_warehouse"/>
+        <field name="ttype">boolean</field>
+        <field name="store" eval="True"/>
+        <field name="copied" eval="True"/>
+    </record>
+    <record id="field_stock_warehouse_x_dm_letterhead_rinv_bold_other" model="ir.model.fields">
+        <field name="name">x_dm_letterhead_rinv_bold_other</field>
+        <field name="field_description">Credit Note Letterhead: Other Lines Bold</field>
+        <field name="help">Second and third letterhead lines of this warehouse's Credit Notes in bold (PDF and dot matrix). Also the company address and phone when the letterhead text is empty.</field>
+        <field name="model_id" ref="stock.model_stock_warehouse"/>
+        <field name="ttype">boolean</field>
+        <field name="store" eval="True"/>
+        <field name="copied" eval="True"/>
+    </record>
+    <record id="field_stock_warehouse_x_dm_footer_rinv_bold" model="ir.model.fields">
+        <field name="name">x_dm_footer_rinv_bold</field>
+        <field name="field_description">Credit Note Footer Bold</field>
+        <field name="help">Credit Note footer of this warehouse in bold (PDF and dot matrix).</field>
+        <field name="model_id" ref="stock.model_stock_warehouse"/>
+        <field name="ttype">boolean</field>
+        <field name="store" eval="True"/>
+        <field name="copied" eval="True"/>
+    </record>
+    <record id="field_stock_warehouse_x_dm_letterhead_int_bold_first" model="ir.model.fields">
+        <field name="name">x_dm_letterhead_int_bold_first</field>
+        <field name="field_description">Internal Transfer / Receipt Letterhead: First Line Bold</field>
+        <field name="help">First letterhead line of this warehouse's Internal Transfers / Receipts in bold (dot matrix; the PDF uses the Delivery Order setting). Also the company name when the letterhead text is empty.</field>
+        <field name="model_id" ref="stock.model_stock_warehouse"/>
+        <field name="ttype">boolean</field>
+        <field name="store" eval="True"/>
+        <field name="copied" eval="True"/>
+    </record>
+    <record id="field_stock_warehouse_x_dm_letterhead_int_bold_other" model="ir.model.fields">
+        <field name="name">x_dm_letterhead_int_bold_other</field>
+        <field name="field_description">Internal Transfer / Receipt Letterhead: Other Lines Bold</field>
+        <field name="help">Second and third letterhead lines of this warehouse's Internal Transfers / Receipts in bold (dot matrix; the PDF uses the Delivery Order setting). Also the company address and phone when the letterhead text is empty.</field>
+        <field name="model_id" ref="stock.model_stock_warehouse"/>
+        <field name="ttype">boolean</field>
+        <field name="store" eval="True"/>
+        <field name="copied" eval="True"/>
+    </record>
+    <record id="field_stock_warehouse_x_dm_footer_int_bold" model="ir.model.fields">
+        <field name="name">x_dm_footer_int_bold</field>
+        <field name="field_description">Internal Transfer / Receipt Footer Bold</field>
+        <field name="help">Internal Transfer / Receipt footer of this warehouse in bold (dot matrix; the PDF uses the Delivery Order setting).</field>
+        <field name="model_id" ref="stock.model_stock_warehouse"/>
+        <field name="ttype">boolean</field>
+        <field name="store" eval="True"/>
+        <field name="copied" eval="True"/>
+    </record>
+    <record id="field_stock_warehouse_x_dm_letterhead_po_bold_first" model="ir.model.fields">
+        <field name="name">x_dm_letterhead_po_bold_first</field>
+        <field name="field_description">Purchase Order / RFQ Letterhead: First Line Bold</field>
+        <field name="help">First letterhead line of this warehouse's Purchase Orders / RFQs in bold (PDF and dot matrix). Also the company name when the letterhead text is empty.</field>
+        <field name="model_id" ref="stock.model_stock_warehouse"/>
+        <field name="ttype">boolean</field>
+        <field name="store" eval="True"/>
+        <field name="copied" eval="True"/>
+    </record>
+    <record id="field_stock_warehouse_x_dm_letterhead_po_bold_other" model="ir.model.fields">
+        <field name="name">x_dm_letterhead_po_bold_other</field>
+        <field name="field_description">Purchase Order / RFQ Letterhead: Other Lines Bold</field>
+        <field name="help">Second and third letterhead lines of this warehouse's Purchase Orders / RFQs in bold (PDF and dot matrix). Also the company address and phone when the letterhead text is empty.</field>
+        <field name="model_id" ref="stock.model_stock_warehouse"/>
+        <field name="ttype">boolean</field>
+        <field name="store" eval="True"/>
+        <field name="copied" eval="True"/>
+    </record>
+    <record id="field_stock_warehouse_x_dm_footer_po_bold" model="ir.model.fields">
+        <field name="name">x_dm_footer_po_bold</field>
+        <field name="field_description">Footer Purchase Order / RFQ Bold</field>
+        <field name="help">Purchase Order / RFQ footer of this warehouse in bold (PDF and dot matrix).</field>
+        <field name="model_id" ref="stock.model_stock_warehouse"/>
+        <field name="ttype">boolean</field>
+        <field name="store" eval="True"/>
+        <field name="copied" eval="True"/>
+    </record>
+    <record id="field_stock_warehouse_x_dm_letterhead_bill_bold_first" model="ir.model.fields">
+        <field name="name">x_dm_letterhead_bill_bold_first</field>
+        <field name="field_description">Vendor Bill Letterhead: First Line Bold</field>
+        <field name="help">First letterhead line of this warehouse's Vendor Bills in bold (PDF and dot matrix). Also the company name when the letterhead text is empty.</field>
+        <field name="model_id" ref="stock.model_stock_warehouse"/>
+        <field name="ttype">boolean</field>
+        <field name="store" eval="True"/>
+        <field name="copied" eval="True"/>
+    </record>
+    <record id="field_stock_warehouse_x_dm_letterhead_bill_bold_other" model="ir.model.fields">
+        <field name="name">x_dm_letterhead_bill_bold_other</field>
+        <field name="field_description">Vendor Bill Letterhead: Other Lines Bold</field>
+        <field name="help">Second and third letterhead lines of this warehouse's Vendor Bills in bold (PDF and dot matrix). Also the company address and phone when the letterhead text is empty.</field>
+        <field name="model_id" ref="stock.model_stock_warehouse"/>
+        <field name="ttype">boolean</field>
+        <field name="store" eval="True"/>
+        <field name="copied" eval="True"/>
+    </record>
+    <record id="field_stock_warehouse_x_dm_footer_bill_bold" model="ir.model.fields">
+        <field name="name">x_dm_footer_bill_bold</field>
+        <field name="field_description">Vendor Bill Footer Bold</field>
+        <field name="help">Vendor Bill footer of this warehouse in bold (PDF and dot matrix).</field>
+        <field name="model_id" ref="stock.model_stock_warehouse"/>
+        <field name="ttype">boolean</field>
+        <field name="store" eval="True"/>
+        <field name="copied" eval="True"/>
+    </record>
+    <record id="field_stock_warehouse_x_dm_letterhead_rbill_bold_first" model="ir.model.fields">
+        <field name="name">x_dm_letterhead_rbill_bold_first</field>
+        <field name="field_description">Vendor Credit Note Letterhead: First Line Bold</field>
+        <field name="help">First letterhead line of this warehouse's Vendor Credit Notes in bold (PDF and dot matrix). Also the company name when the letterhead text is empty.</field>
+        <field name="model_id" ref="stock.model_stock_warehouse"/>
+        <field name="ttype">boolean</field>
+        <field name="store" eval="True"/>
+        <field name="copied" eval="True"/>
+    </record>
+    <record id="field_stock_warehouse_x_dm_letterhead_rbill_bold_other" model="ir.model.fields">
+        <field name="name">x_dm_letterhead_rbill_bold_other</field>
+        <field name="field_description">Vendor Credit Note Letterhead: Other Lines Bold</field>
+        <field name="help">Second and third letterhead lines of this warehouse's Vendor Credit Notes in bold (PDF and dot matrix). Also the company address and phone when the letterhead text is empty.</field>
+        <field name="model_id" ref="stock.model_stock_warehouse"/>
+        <field name="ttype">boolean</field>
+        <field name="store" eval="True"/>
+        <field name="copied" eval="True"/>
+    </record>
+    <record id="field_stock_warehouse_x_dm_footer_rbill_bold" model="ir.model.fields">
+        <field name="name">x_dm_footer_rbill_bold</field>
+        <field name="field_description">Vendor Credit Note Footer Bold</field>
+        <field name="help">Vendor Credit Note footer of this warehouse in bold (PDF and dot matrix).</field>
+        <field name="model_id" ref="stock.model_stock_warehouse"/>
+        <field name="ttype">boolean</field>
+        <field name="store" eval="True"/>
+        <field name="copied" eval="True"/>
+    </record>
+
+    <!-- Bold on for existing and new warehouses, once only (marker bold_default_done): a re-import does not switch bold
+         on again where the user switched it off. automation_letterhead_change watches only the text, not these fields. -->
+    <record id="action_bold_default" model="ir.actions.server">
+        <field name="name">DM: default bold letterhead and footer</field>
+        <field name="model_id" ref="stock.model_stock_warehouse"/>
+        <field name="state">code</field>
+        <field name="group_ids" eval="[(6, 0, [ref('base.group_system')])]"/>
+        <field name="code"><![CDATA[
+ON = ['x_dm_letterhead_so_bold_first', 'x_dm_letterhead_do_bold_first', 'x_dm_letterhead_inv_bold_first', 'x_dm_letterhead_rinv_bold_first', 'x_dm_letterhead_int_bold_first', 'x_dm_letterhead_po_bold_first', 'x_dm_letterhead_bill_bold_first', 'x_dm_letterhead_rbill_bold_first', 'x_dm_footer_so_bold', 'x_dm_footer_do_bold', 'x_dm_footer_inv_bold', 'x_dm_footer_rinv_bold', 'x_dm_footer_int_bold', 'x_dm_footer_po_bold', 'x_dm_footer_bill_bold', 'x_dm_footer_rbill_bold']
+MODULE = 'dm_invoice_do_format'
+IMD = env['ir.model.data'].sudo()
+if not IMD.search_count([('module', '=', MODULE), ('name', '=', 'bold_default_done')]):
+    for f in ON:
+        env['ir.default'].sudo().set('stock.warehouse', f, True)
+    env['stock.warehouse'].sudo().with_context(active_test=False).search([]).write(dict.fromkeys(ON, True))
+    IMD.create({'module': MODULE, 'name': 'bold_default_done', 'model': 'ir.actions.server',
+                'res_id': env.ref(MODULE + '.action_bold_default').id, 'noupdate': True})
+]]></field>
+    </record>
+    <function model="ir.actions.server" name="run" eval="[ref('action_bold_default')]"/>
+</odoo>

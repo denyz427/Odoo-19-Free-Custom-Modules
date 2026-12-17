@@ -1,0 +1,338 @@
+<?xml version="1.0" encoding="UTF-8"?>
+<templates id="template" xml:space="preserve">
+
+    <t t-name="dm_receipt.Dialog">
+        <!-- Computed ONCE per render, outside the Dialog so the footer slot sees it too. -->
+        <t t-set="h" t-value="count"/>
+        <Dialog title="title" size="'xl'" contentClass="'o_dm_receipt_dialog'">
+
+            <div t-if="state.errorLoad" class="alert alert-danger" role="alert" t-out="state.errorLoad"/>
+            <p class="text-muted mb-3">
+                The letterhead and footer come from the <b>Header</b> and <b>Footer</b> of this POS (the
+                Bills &amp; Receipts section). Nothing is saved before <b>Apply</b> is pressed. After
+                applying, open the cashier screens that are open again from the Point of Sale menu (the
+                <b>Continue Selling</b> button); just reloading the cashier page is not enough.
+            </p>
+
+            <div class="row g-4">
+                <!-- Large receipt preview: full dialog width for 96 characters per line. -->
+                <div t-if="state.preview and large" class="col-12">
+                    <t t-call="dm_receipt.PreviewBig"/>
+                </div>
+
+                <!-- Entries -->
+                <div t-att-class="state.preview and !large ? 'col-lg-7' : 'col-12'">
+                    <t t-foreach="group" t-as="g" t-key="g.title">
+                        <section class="o_dm_group mb-3">
+                            <h5 class="o_dm_group_title" t-out="g.title"/>
+                            <p t-if="g.hint" class="text-muted small mb-2" t-out="g.hint"/>
+
+                            <table t-if="g.column" class="table table-sm align-middle mb-0 o_dm_column">
+                                <thead>
+                                    <tr><th>Column</th><th>Title on receipt</th><th class="text-center">Shown</th></tr>
+                                </thead>
+                                <tbody>
+                                    <tr t-foreach="columnDef" t-as="code" t-key="code[0]">
+                                        <td t-out="code[2]"/>
+                                        <td><input type="text" class="form-control form-control-sm" maxlength="20"
+                                                   t-att-placeholder="code[1]" t-model="state.column[code[0]].title"/></td>
+                                        <td class="text-center"><input type="checkbox" class="form-check-input"
+                                                   t-model="state.column[code[0]].show"/></td>
+                                    </tr>
+                                </tbody>
+                            </table>
+
+                            <!-- Signature columns: entries stay in g.fields (checked and saved as usual) but show only here. -->
+                            <table t-elif="g.signature" class="table table-sm align-middle mb-0 o_dm_column">
+                                <thead>
+                                    <tr><th>Column</th><th>Title on receipt</th><th class="text-center">Shown</th>
+                                        <th class="text-center">Cashier name</th></tr>
+                                </thead>
+                                <tbody>
+                                    <tr t-foreach="g.signature" t-as="t" t-key="t.k">
+                                        <td>
+                                            <label class="mb-0" t-att-for="idArea(t)" t-out="t.name"/>
+                                            <div class="form-text mt-0">default: <t t-out="t.title"/></div>
+                                        </td>
+                                        <td>
+                                            <input type="text" class="form-control form-control-sm" maxlength="20" t-att-id="idArea(t)"
+                                                   t-att-class="{'is-invalid': h.error[t.k]}" t-model="state.raw[t.k]"/>
+                                            <div t-if="h.error[t.k]" class="text-danger small" t-out="h.error[t.k]"/>
+                                        </td>
+                                        <td class="text-center"><input type="checkbox" class="form-check-input"
+                                                   t-att-aria-label="labelShown(t)" t-model="state.raw[t.show]"/></td>
+                                        <td class="text-center"><input type="checkbox" class="form-check-input"
+                                                   t-att-aria-label="labelCashier(t)" t-model="state.raw[t.cashier]"/></td>
+                                    </tr>
+                                </tbody>
+                            </table>
+
+                            <t t-foreach="g.signature ? [] : g.fields or []" t-as="f" t-key="f.k">
+                            <div t-if="show(f)" class="row o_dm_line">
+                                <label class="col-sm-5 col-form-label col-form-label-sm" t-att-for="idArea(f)" t-out="f.label"/>
+                                <div class="col-sm-7">
+                                    <t t-set="choices" t-value="choiceToward(f)"/>
+                                    <div t-if="f.kind === 'bool'" class="form-check pt-1">
+                                        <input type="checkbox" class="form-check-input" t-att-id="idArea(f)" t-model="state.raw[f.k]"/>
+                                    </div>
+                                    <select t-elif="choices" class="form-select form-select-sm" t-att-id="idArea(f)"
+                                            t-att-class="{'o_dm_narrow': narrow(f)}" t-model="state.raw[f.k]">
+                                        <option t-foreach="choices" t-as="p" t-key="p[0]" t-att-value="p[0]" t-out="p[1]"/>
+                                    </select>
+                                    <textarea t-elif="f.kind === 'method'" rows="4" class="form-control form-control-sm font-monospace"
+                                              t-att-id="idArea(f)" t-model="state.raw[f.k]"/>
+                                    <!-- Custom logo: the image already checked by the schema (h.s), not the raw entry. -->
+                                    <div t-elif="f.kind === 'image'" class="d-flex align-items-center gap-3 flex-wrap pt-1">
+                                        <div class="o_dm_logo_box border rounded d-flex align-items-center justify-content-center">
+                                            <img t-if="h.s.v[f.k]" t-att-src="h.s.v[f.k]" alt="Custom logo"/>
+                                            <span t-else="" class="text-muted small">No image yet</span>
+                                        </div>
+                                        <div class="d-flex flex-column align-items-start gap-1">
+                                            <label class="btn btn-secondary btn-sm mb-0">
+                                                Upload image...
+                                                <input type="file" class="d-none" accept="image/png,image/jpeg" t-att-id="idArea(f)"
+                                                       t-on-change="(ev) => this.onFileLogo(ev, f)"/>
+                                            </label>
+                                            <button t-if="h.s.v[f.k]" type="button" class="btn btn-secondary btn-sm"
+                                                    t-on-click="() => this.cutLogo(f, h.s.v[f.k])">Crop again</button>
+                                            <button t-if="h.s.v[f.k]" type="button" class="btn btn-link btn-sm text-danger p-0"
+                                                    t-on-click="() => this.removeLogo(f)">Remove image</button>
+                                        </div>
+                                    </div>
+                                    <input t-else="" type="text" class="form-control form-control-sm" t-att-id="idArea(f)"
+                                           t-att-class="{'o_dm_narrow': narrow(f), 'is-invalid': h.error[f.k]}"
+                                           t-att-maxlength="f.max or 40" t-model="state.raw[f.k]"/>
+                                    <div t-if="h.error[f.k]" class="text-danger small" t-out="h.error[f.k]"/>
+                                    <div class="form-text mt-0" t-out="hint(f, h.s)"/>
+                                </div>
+                            </div>
+                            </t>
+                        </section>
+                    </t>
+                </div>
+
+                <!-- Small receipt preview: next to the entries -->
+                <div t-if="state.preview and !large" class="col-lg-5">
+                    <div class="o_dm_preview_pinned">
+                        <t t-call="dm_receipt.PreviewSmall"/>
+                    </div>
+                </div>
+            </div>
+
+            <t t-set-slot="footer">
+                <div class="d-flex flex-wrap align-items-center gap-2 w-100">
+                    <div class="d-flex flex-wrap align-items-center gap-3 me-auto">
+                        <span class="fw-bold">Apply to:</span>
+                        <div class="form-check mb-0">
+                            <input class="form-check-input" type="radio" value="current" t-att-id="'dm_receipt_scope_this_' + props.kind"
+                                   t-model="state.scope"/>
+                            <label class="form-check-label" t-att-for="'dm_receipt_scope_this_' + props.kind">
+                                This POS only (<t t-out="labelThisPos"/>)
+                            </label>
+                        </div>
+                        <div class="form-check mb-0">
+                            <input class="form-check-input" type="radio" value="all" t-att-id="'dm_receipt_scope_all_' + props.kind"
+                                   t-model="state.scope"/>
+                            <label class="form-check-label" t-att-for="'dm_receipt_scope_all_' + props.kind">
+                                All POS<t t-if="state.amountPos"> (<t t-out="state.amountPos"/>)</t>
+                            </label>
+                        </div>
+                    </div>
+                    <button type="button" class="btn btn-secondary" t-on-click="togglePreview">
+                        <i class="fa fa-eye me-1"/><t t-out="labelPreview"/>
+                    </button>
+                    <button type="button" class="btn btn-secondary" t-on-click="revertDefault"
+                            title="Fill in all default values again (not saved until Apply is pressed)">
+                        Restore defaults
+                    </button>
+                    <button type="button" class="btn btn-primary" t-on-click="apply"
+                            t-att-disabled="!state.ready or state.saving or h.existsWrong">
+                        Apply
+                    </button>
+                    <button type="button" class="btn btn-link" t-on-click="props.close">Cancel</button>
+                </div>
+            </t>
+        </Dialog>
+    </t>
+
+    <!-- Small receipt preview: image mode (real receipt template) or text mode (DmPOS line layout). -->
+    <t t-name="dm_receipt.PreviewSmall">
+        <t t-set="mode" t-value="modeShow(h.s)"/>
+        <div class="d-flex flex-wrap align-items-center gap-2 mb-2">
+            <div class="btn-group btn-group-sm" role="group" aria-label="Print mode">
+                <button type="button" t-att-class="'btn ' + (mode === 'image' ? 'btn-primary' : 'btn-outline-primary')"
+                        t-on-click="() => state.modePreview = 'image'">Image</button>
+                <button type="button" t-att-class="'btn ' + (mode === 'text' ? 'btn-primary' : 'btn-outline-primary')"
+                        t-on-click="() => state.modePreview = 'text'">Text</button>
+            </div>
+            <span class="small text-muted ms-1">View:</span>
+            <div t-if="mode === 'text'" class="btn-group btn-group-sm" role="group" aria-label="Preview view">
+                <button type="button" t-att-class="'btn ' + (state.viewText === 'dot' ? 'btn-secondary' : 'btn-outline-secondary')"
+                        t-on-click="() => state.viewText = 'dot'">Dot matrix</button>
+                <button type="button" t-att-class="'btn ' + (state.viewText === 'huruf' ? 'btn-secondary' : 'btn-outline-secondary')"
+                        t-on-click="() => state.viewText = 'huruf'">Plain text</button>
+            </div>
+            <div t-else="" class="btn-group btn-group-sm" role="group" aria-label="Preview view">
+                <button type="button" t-att-class="'btn ' + (state.viewImage === 'design' ? 'btn-secondary' : 'btn-outline-secondary')"
+                        t-on-click="() => state.viewImage = 'design'">Design</button>
+                <button type="button" t-att-class="'btn ' + (state.viewImage === 'dot' ? 'btn-secondary' : 'btn-outline-secondary')"
+                        t-on-click="() => state.viewImage = 'dot'">Dot matrix</button>
+            </div>
+            <small class="text-muted" t-if="mode !== h.s.v.mode">(not the chosen print mode)</small>
+        </div>
+        <t t-if="mode === 'text'">
+            <div t-if="sourceLogoSmall(h.s)" class="small text-muted mb-2">
+                Text mode: the logo is only printed when DmPOS on the cashier PC can print it (DmPOS 1.9 or later,
+                ESC/POS printer). Otherwise the text receipt is printed without a logo.
+            </div>
+            <div class="d-flex flex-wrap gap-2 align-items-center small mb-2">
+                <label for="dm_receipt_column_text">Characters per line</label>
+                <input id="dm_receipt_column_text" type="number" min="20" max="80" class="form-control form-control-sm o_dm_numeric"
+                       t-model.number="state.columnText"/>
+                <label for="dm_receipt_column_big">large size</label>
+                <input id="dm_receipt_column_big" type="number" min="10" max="80" class="form-control form-control-sm o_dm_numeric"
+                       t-att-disabled="adjustText.font !== 'preset'"
+                       t-att-title="titleColumnBig"
+                       t-model.number="state.columnTextBig"/>
+                <span class="d-inline-flex align-items-center gap-2">
+                    <label for="dm_receipt_font_text">Font</label>
+                    <select id="dm_receipt_font_text" class="form-select form-select-sm w-auto" t-model="state.fontText">
+                        <option value="preset">built-in</option>
+                        <option value="A">A</option>
+                        <option value="B">B</option>
+                    </select>
+                </span>
+            </div>
+            <t t-set="logoTk" t-value="logoText(h.s)"/>
+            <t t-if="state.viewText === 'dot'">
+                <PreviewDot kind="'text'" line="lineCompose(h.s)" column="widthText()" columnBig="widthTextBig()"
+                                print="printoutDmpos" logo="logoTk"/>
+                <p class="small text-muted mt-2 mb-0">
+                    Printout of the TM-U220 printer; 100% = actual size (approximately, depends on the screen and the
+                    browser zoom). The position of every character, line breaks, alignment, bold and
+                    large size are computed exactly as DmPOS prints, when Characters per line and Font
+                    above match the DmPOS Printer tab (TM-U220: 40 and 33, built-in Font; with Font
+                    A/B, the large size uses Characters per line). The character shapes are only imitations:
+                    the printer uses the font inside the printer. The line spacing of double-height characters and the empty
+                    space above/below the receipt (distance to the cutter) are only estimates.
+                </p>
+            </t>
+            <t t-else="">
+                <div class="o_dm_paper">
+                    <div class="o_dm_text" t-attf-style="width: {{ widthText() }}ch">
+                        <img t-if="logoTk" class="o_dm_logo_text" t-att-src="logoTk.src" alt="Logo" t-attf-style="width: {{ percentLogoText(logoTk) }}%"/>
+                        <div t-foreach="lineText(h.s)" t-as="r" t-key="r_index" class="o_dm_b" t-att-class="{'o_dm_h2': r.heightDouble}"><t t-out="r.pad"/><span t-att-class="{'fw-bold': r.bold, 'o_dm_lg': r.widthDouble, 'o_dm_tg': r.heightDouble}" t-attf-style="--n: {{ r.text.length }}" t-out="r.text"/></div>
+                    </div>
+                </div>
+                <p class="small text-muted mt-2 mb-0">
+                    Characters per line and Font match the DmPOS Printer tab (TM-U220: 40 and 33, built-in
+                    Font). The real character shapes = the font inside the printer.
+                </p>
+            </t>
+        </t>
+        <t t-elif="state.viewImage === 'dot'">
+            <div class="d-flex flex-wrap gap-2 align-items-center small mb-2">
+                <label for="dm_receipt_width_dot">Print width (dots)</label>
+                <input id="dm_receipt_width_dot" type="number" min="8" max="400" class="form-control form-control-sm o_dm_numeric"
+                       t-model.number="state.widthDot"/>
+                <label for="dm_receipt_threshold">Black threshold</label>
+                <input id="dm_receipt_threshold" type="number" min="1" max="240" class="form-control form-control-sm o_dm_numeric"
+                       t-model.number="state.thresholdBlack"/>
+            </div>
+            <div t-if="printoutDmpos.print_width_dots > 400" class="text-danger small mb-2 o_dm_width_via">
+                TM-U220B: an image wider than 400 dots is refused by the printer, the receipt fails to print. The print width
+                in DmPOS (print_width_dots) is at most 400.
+            </div>
+            <div class="d-flex flex-wrap gap-2 align-items-center small mb-2">
+                <label for="dm_receipt_calibration_width">Box width (mm)</label>
+                <input id="dm_receipt_calibration_width" type="number" min="0" step="0.1" class="form-control form-control-sm o_dm_numeric"
+                       t-model.number="state.calibrationWidth"/>
+                <label for="dm_receipt_calibration_height">Box height (mm)</label>
+                <input id="dm_receipt_calibration_height" type="number" min="0" step="0.1" class="form-control form-control-sm o_dm_numeric"
+                       t-model.number="state.calibrationHeight"/>
+            </div>
+            <PreviewDot kind="'image'" print="printoutDmpos">
+                <PreviewImage receipt="receiptImage(h.s)"/>
+            </PreviewDot>
+            <p class="small text-muted mt-2 mb-0">
+                Imitation of the image mode path: the receipt (Design view) is drawn by the browser like Odoo's cashier
+                screen (1 pixel = 1 screen pixel, text slightly shrunk like Odoo), turned by Odoo
+                into black and white (dithering), then DmPOS stretches it to the print width, corrects
+                its height with the calibration, and applies the black threshold. Match the figures above with
+                DmPOS on the cashier PC: the black threshold and the calibration box width/height are in the Printer tab
+                (0 = not calibrated yet); a print width of 400 dots = TM-U220B. The real result can differ slightly
+                when the browser or the Arial font on the cashier PC differs from this computer.
+            </p>
+        </t>
+        <t t-else="">
+            <div class="o_dm_paper">
+                <PreviewImage receipt="receiptImage(h.s)"/>
+            </div>
+            <p class="small text-muted mt-2 mb-0">
+                1 mm on screen = 1 mm printed (when DmPOS is calibrated). Example: a transaction
+                with discount, VAT, and an invoice.
+            </p>
+        </t>
+    </t>
+
+    <!-- Large receipt preview: dot matrix printout on continuous form, or fixed-width text pages. -->
+    <t t-name="dm_receipt.PreviewBig">
+        <t t-set="hb" t-value="pageBig(h.s)"/>
+        <div t-if="hb.fail" class="alert alert-danger mb-2">
+            The layout does not fit and the large receipt will fail to print: <t t-out="hb.fail"/>
+        </div>
+        <div t-elif="hb.logoNoLoad" class="alert alert-warning py-2 mb-2">
+            The logo does not fit next to the header without adding to the letterhead height, so the receipt is printed without a logo.
+            Shorten the POS Header lines or hide some customer details / right letterhead entries.
+        </div>
+        <div t-elif="hb.logo" class="small text-muted mb-2">
+            The logo is only printed when DmPOS on the cashier PC can print it (DmPOS 1.9 or later, wide printer
+            ESC/P or through a driver). Otherwise the receipt is printed without a logo, with the same letterhead.
+        </div>
+        <div class="d-flex flex-wrap align-items-center gap-2 mb-2">
+            <t t-if="!hb.fail">
+                <span class="small text-muted">View:</span>
+                <div class="btn-group btn-group-sm" role="group" aria-label="Preview view">
+                    <button type="button" t-att-class="'btn ' + (state.viewBig === 'dot' ? 'btn-secondary' : 'btn-outline-secondary')"
+                            t-on-click="() => state.viewBig = 'dot'">Dot matrix</button>
+                    <button type="button" t-att-class="'btn ' + (state.viewBig === 'huruf' ? 'btn-secondary' : 'btn-outline-secondary')"
+                            t-on-click="() => state.viewBig = 'huruf'">Plain text</button>
+                </div>
+            </t>
+            <label class="small text-muted ms-2 mb-0" for="dm_receipt_goods_example">Sample items</label>
+            <input id="dm_receipt_goods_example" type="number" min="1" t-att-max="maxGoodsExample"
+                   class="form-control form-control-sm o_dm_numeric" t-model.number="state.goodsExample"
+                   title="Number of items in the sample transaction. Increase it to see a receipt longer than one sheet."/>
+        </div>
+        <t t-if="!hb.fail and state.viewBig === 'dot'">
+            <PreviewDot kind="'large'" page="hb.page" settings="hb.settings" logo="hb.logo"/>
+            <p class="small text-muted mt-2 mb-0">
+                Printout of the LX-310 printer; 100% = actual size (approximately, depends on the screen and the browser
+                zoom): continuous form 9.5 x 5.5 inch, 12 characters per inch, 6 lines per inch. Columns, lines,
+                sheet breaks and bold are exactly as DmPOS sends them to the printer; the character
+                shapes only imitate the printer's draft font. The position on the paper is only an estimate: the print area of
+                8 inches in the middle of the sheet and the first line 8.5 mm below the perforation (depends on how the
+                paper sits in the tractor and the paper's start position in the printer). Example: full customer,
+                discount, VAT, and an invoice; increase <b>Sample items</b> to see a receipt longer than
+                one sheet.
+            </p>
+        </t>
+        <t t-elif="!hb.fail">
+            <div class="o_dm_paper o_dm_paper_big">
+                <div t-foreach="hb.page" t-as="pg" t-key="pg_index" class="o_dm_page">
+                    <div class="o_dm_page_label">Page <t t-out="pg_index + 1"/> / <t t-out="hb.page.length"/></div>
+                    <div class="o_dm_page_content">
+                        <img t-if="hb.logo" class="o_dm_logo_big" t-att-src="hb.logo.src" alt="Logo"
+                             t-attf-style="left: {{ hb.logo.column }}ch; top: {{ hb.logo.line * 1.2 }}em; width: {{ hb.logo.width }}ch; height: {{ hb.logo.height * 1.2 }}em;"/>
+                        <div t-foreach="pg" t-as="bar" t-key="bar_index" class="o_dm_b"><t t-foreach="bar" t-as="seg" t-key="seg_index"><b t-if="seg[1]" t-out="seg[0]"/><t t-else="" t-out="seg[0]"/></t></div>
+                    </div>
+                </div>
+            </div>
+            <p class="small text-muted mt-2 mb-0">
+                Continuous form 9.5 x 5.5 inch, 12 characters per inch. Example: full customer, discount,
+                VAT, and an invoice. Empty customer data is not printed.
+            </p>
+        </t>
+    </t>
+
+</templates>

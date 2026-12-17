@@ -1,0 +1,22 @@
+digraph G {
+  graph [fontname="Carlito", bgcolor="white", pad="0.25", nodesep="0.35", ranksep="0.4", rankdir=TB, newrank=true];
+  node [fontname="Carlito", fontsize=11, margin="0.15,0.07"];
+  edge [fontname="Carlito", fontsize=10, color="#595959", arrowsize=0.8];
+  btn [label="User clicks a dot-matrix button\n(Print Invoice, Print Delivery Order, Print SO, ...)\nor \"Dot Matrix Preview\"", shape=box, style="rounded,filled", fillcolor="#E2EFDA", color="#548235"];
+  qweb [label="Odoo renders the QWeb text report\nGET /report/text/<report>/<id>\n= layout MARKUP (<dokumen>, <letterhead>, <tabel>, ...)", shape=box, style="rounded,filled", fillcolor="#DDEBF7", color="#2E75B6"];
+  susun [label="render.js in the browser builds the pages:\nword wrap, page split, closing block on the last page,\n\"<number>  Page x/y\" on every page", shape=box, style="rounded,filled", fillcolor="#DDEBF7", color="#2E75B6"];
+  mode [label="Preview\nor print?", shape=diamond, style="filled", fillcolor="#FFF2CC", color="#BF8F00"];
+  dlg [label="Dialog on screen\n(nothing is printed)", shape=box, style="rounded,filled", fillcolor="#EDEDED", color="#7F7F7F"];
+  tanya [label="Logo in the letterhead? Ask DmPOS\n{\"tanya\": \"kemampuan\"} (max 1.5 s)", shape=box, style="rounded,filled", fillcolor="#DDEBF7", color="#2E75B6"];
+  post [label="POST <DmPOS Address>/dmpos/dotmatrix\nJSON payload v2 (v3 = with logo)\ntimeout 60 s", shape=box, style="rounded,filled", fillcolor="#DDEBF7", color="#2E75B6"];
+  dp [label="DmPOS app on the user PC\nsends the finished pages to the printer\n(the printer fonts; ESC/P by default)", shape=box, style="filled,dashed", fillcolor="#F2F2F2", color="#7F7F7F"];
+  ok [label="Notification \"Sent to the dot matrix printer\n(N pages).\" or a red error", shape=box, style="rounded,filled", fillcolor="#EDEDED", color="#7F7F7F"];
+  btn -> qweb;
+  qweb -> susun;
+  susun -> mode;
+  mode -> dlg [label="preview"];
+  mode -> tanya [label="print"];
+  tanya -> post;
+  post -> dp;
+  dp -> ok;
+}

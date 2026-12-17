@@ -1,0 +1,38 @@
+// Letterhead logo widget and crop dialog (logo_letterhead.js)
+.o_dm_logo_letterhead .o_dm_logo_preview {
+    width: 120px;
+    height: 80px;
+    background: repeating-conic-gradient(#eee 0% 25%, #fff 0% 50%) 50% / 12px 12px;    // checkerboard: transparency visible
+    img {
+        max-width: 100%;
+        max-height: 100%;
+        object-fit: contain;
+    }
+}
+.o_dm_cut {
+    position: relative;
+    user-select: none;
+    touch-action: none;
+    background: repeating-conic-gradient(#eee 0% 25%, #fff 0% 50%) 50% / 16px 16px;
+    img {
+        display: block;
+        pointer-events: none;
+    }
+    .o_dm_cut_box {
+        position: absolute;
+        outline: 2px solid $o-brand-primary;
+        box-shadow: 0 0 0 9999px rgba(0, 0, 0, 0.45);
+        cursor: move;
+    }
+    .o_dm_cut_corner {
+        position: absolute;
+        width: 12px;
+        height: 12px;
+        background: #fff;
+        border: 2px solid $o-brand-primary;
+        &.nw { left: -7px; top: -7px; cursor: nwse-resize; }
+        &.ne { right: -7px; top: -7px; cursor: nesw-resize; }
+        &.sw { left: -7px; bottom: -7px; cursor: nesw-resize; }
+        &.se { right: -7px; bottom: -7px; cursor: nwse-resize; }
+    }
+}

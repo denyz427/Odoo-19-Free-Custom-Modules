@@ -1,0 +1,4 @@
+# Module zips are built from the folders when importing (see README)
+*.zip
+__pycache__/
+*.pyc

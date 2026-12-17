@@ -1,0 +1,52 @@
+<?xml version="1.0" encoding="UTF-8"?>
+<templates xml:space="preserve">
+
+    <!-- Insert Order (insertion_dialog.js) -->
+    <t t-name="dm_transaction_seal.InsertionDialog">
+        <Dialog title="dialogTitle" size="'md'">
+            <p class="text-muted">
+                To replace a transaction that went missing, after it was checked (e.g. CCTV). The order is created and paid as
+                usual; its date, receipt number and cashier follow this form, also on its receipt.
+            </p>
+            <div class="mb-3">
+                <label class="form-label fw-bold" for="dm_insert_date">Order date and time</label>
+                <input id="dm_insert_date" type="datetime-local" class="form-control" t-model="state.date" t-att-max="maxDate"/>
+            </div>
+            <div class="mb-3">
+                <label class="form-label fw-bold" for="dm_insert_ticket">Receipt number <span class="fw-normal text-muted">(optional)</span></label>
+                <input id="dm_insert_ticket" type="text" class="form-control" t-model.trim="state.ticket" placeholder="Leave empty for the next number"/>
+                <div class="form-text">Fill in the missing receipt number if it is known.</div>
+            </div>
+            <div t-if="hasEmployees" class="mb-3">
+                <label class="form-label fw-bold" for="dm_insert_cashier">Cashier</label>
+                <select id="dm_insert_cashier" class="form-select" t-model="state.cashierId">
+                    <t t-foreach="employees" t-as="employee" t-key="employee.id">
+                        <!-- selected: t-model alone does not preselect options rendered with the select -->
+                        <option t-att-value="employee.id" t-att-selected="isChosen(employee.id, state.cashierId)" t-esc="employee.name"/>
+                    </t>
+                </select>
+            </div>
+            <div class="mb-3">
+                <label class="form-label fw-bold" for="dm_insert_gap">Fills number gap <span class="fw-normal text-muted">(optional)</span></label>
+                <select id="dm_insert_gap" class="form-select" t-model="state.gapId">
+                    <option value="">Does not fill a gap</option>
+                    <t t-foreach="state.gaps" t-as="gap" t-key="gap.id">
+                        <option t-att-value="gap.id" t-att-selected="isChosen(gap.id, state.gapId)" t-esc="gap.x_name"/>
+                    </t>
+                </select>
+                <div t-if="state.gapsError" class="form-text text-danger" t-esc="state.gapsError"/>
+            </div>
+            <div class="mb-3">
+                <label class="form-label fw-bold" for="dm_insert_reason">Reason <span class="fw-normal text-muted">(optional)</span></label>
+                <textarea id="dm_insert_reason" class="form-control" rows="3" t-model="state.reason"
+                          placeholder="E.g. receipt 2625-1-1102110 missing, per CCTV 25/11 14:30"/>
+            </div>
+            <div t-if="state.error" class="alert alert-danger mb-0" role="alert" t-esc="state.error"/>
+            <t t-set-slot="footer">
+                <button class="btn btn-primary" t-att-disabled="state.saving" t-on-click="confirm">Start Inserted Order</button>
+                <button class="btn btn-secondary" t-on-click="props.close">Cancel</button>
+            </t>
+        </Dialog>
+    </t>
+
+</templates>

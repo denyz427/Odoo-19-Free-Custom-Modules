@@ -1,0 +1,79 @@
+<?xml version="1.0" encoding="UTF-8"?>
+<odoo>
+    <!-- Per-POS receipt fields and the Settings > Point of Sale > Bills & Receipts options and layout buttons.
+         Layout settings are JSON in two pos.config text fields (empty = default), edited by static/src/backend/.
+         Odoo 19 sends x_ fields to the cashier screen only in config.raw; settings/schema.js reads them there. -->
+    <record id="field_pos_config_x_dm_receipt_big" model="ir.model.fields">
+        <field name="name">x_dm_receipt_big</field>
+        <field name="model">pos.config</field>
+        <field name="model_id" ref="point_of_sale.model_pos_config"/>
+        <field name="ttype">boolean</field>
+        <field name="field_description">Large receipt (dot matrix)</field>
+        <field name="help">Print an invoice-format receipt (9.5 x 5.5 inch continuous form) on a dot matrix printer through DmPOS.</field>
+        <field name="state">manual</field>
+        <field name="store" eval="True"/>
+        <field name="copied" eval="True"/>
+    </record>
+
+    <!-- Layout settings: JSON with only the entries that differ from the defaults. -->
+    <record id="field_pos_config_x_dm_receipt_small_settings" model="ir.model.fields">
+        <field name="name">x_dm_receipt_small_settings</field>
+        <field name="model">pos.config</field>
+        <field name="model_id" ref="point_of_sale.model_pos_config"/>
+        <field name="ttype">text</field>
+        <field name="field_description">Small receipt layout settings (dm_receipt)</field>
+        <field name="help">Set with the "Set up the small receipt layout" button in the Point of Sale Settings. Empty = default layout.</field>
+        <field name="state">manual</field>
+        <field name="store" eval="True"/>
+        <field name="copied" eval="True"/>
+    </record>
+
+    <record id="field_pos_config_x_dm_receipt_big_settings" model="ir.model.fields">
+        <field name="name">x_dm_receipt_big_settings</field>
+        <field name="model">pos.config</field>
+        <field name="model_id" ref="point_of_sale.model_pos_config"/>
+        <field name="ttype">text</field>
+        <field name="field_description">Large receipt layout settings (dm_receipt)</field>
+        <field name="help">Set with the "Set up the large receipt layout" button in the Point of Sale Settings. Empty = default layout.</field>
+        <field name="state">manual</field>
+        <field name="store" eval="True"/>
+        <field name="copied" eval="True"/>
+    </record>
+
+    <!-- Related to the POS chosen on the Settings page, like Odoo's pos_* fields. The layout settings deliberately
+         have no such field: the dialog writes straight to the POS, so saving Settings never overwrites them. -->
+    <record id="field_res_config_settings_x_pos_dm_receipt_big" model="ir.model.fields">
+        <field name="name">x_pos_dm_receipt_big</field>
+        <field name="model">res.config.settings</field>
+        <field name="model_id" ref="base.model_res_config_settings"/>
+        <field name="ttype">boolean</field>
+        <field name="field_description">Large receipt (dot matrix)</field>
+        <field name="state">manual</field>
+        <field name="related">pos_config_id.x_dm_receipt_big</field>
+        <field name="readonly" eval="False"/>
+        <field name="store" eval="False"/>
+    </record>
+
+    <!-- Order matters in the two-column grid: each layout button lands below its receipt option. -->
+    <record id="res_config_settings_view_form_dm_receipt" model="ir.ui.view">
+        <field name="name">res.config.settings.view.form.dm_receipt</field>
+        <field name="model">res.config.settings</field>
+        <field name="inherit_id" ref="point_of_sale.res_config_settings_view_form"/>
+        <field name="arch" type="xml">
+            <xpath expr="//block[@id='pos_bills_and_receipts_section']" position="inside">
+                <setting id="dm_receipt_big" string="Large receipt (dot matrix)"
+                         help="Print an invoice-format receipt (9.5 x 5.5 inch continuous form) on a dot matrix printer through DmPOS. The cash drawer still goes through the receipt printer. Reopen the POS session after changing this.">
+                    <field name="x_pos_dm_receipt_big"/>
+                </setting>
+                <setting id="dm_receipt_small_appearance" string="Small receipt layout"
+                         help="Logo, table columns, font size, weight, alignment and spacing of every small receipt line, with a preview. Letterhead and footer from Header &amp; Footer.">
+                    <widget name="dm_receipt_button" kind="small"/>
+                </setting>
+                <setting id="dm_receipt_big_appearance" string="Large receipt layout"
+                         help="Logo, customer details, table columns, tax base &amp; VAT, amount in words, and signature columns of the large receipt (dot matrix), with a preview.">
+                    <widget name="dm_receipt_button" kind="large"/>
+                </setting>
+            </xpath>
+        </field>
+    </record>
+</odoo>

@@ -1,0 +1,267 @@
+<!DOCTYPE html>
+<html lang="en">
+<head>
+<meta charset="utf-8">
+<title>Transaction Seal Guide (dm_transaction_seal)</title>
+<style>
+body { font-family: "Segoe UI", Roboto, Helvetica, Arial, sans-serif; max-width: 62rem; margin: 2rem auto; padding: 0 1rem; line-height: 1.55; color: #212529; }
+table { border-collapse: collapse; margin: 1rem 0; }
+th, td { border: 1px solid #ced4da; padding: .3rem .6rem; vertical-align: top; }
+th { background: #f1f3f5; }
+code { background: #f1f3f5; padding: 0 .2rem; }
+pre { background: #f1f3f5; padding: .7rem; overflow: auto; }
+pre code { padding: 0; }
+img { max-width: 100%; border: 1px solid #ced4da; }
+blockquote { border-left: 4px solid #ced4da; margin-left: 0; padding-left: 1rem; color: #495057; }
+</style>
+</head>
+<body>
+<h1 id="transaction-seal-guide-dm_transaction_seal">Transaction Seal Guide (dm_transaction_seal)</h1>
+<p>This module makes sure <strong>POS sales cannot disappear or be changed silently</strong>. Every sale is "sealed" when it is
+paid, and the Odoo server then matches that seal against the order that arrives. If something is missing or
+different, Odoo shows it under <strong>Point of Sale &gt; Transaction Seal</strong>.</p>
+<p>The module <strong>never blocks a sale</strong>. Cashiers keep selling as usual, online or offline.</p>
+<hr />
+<h2 id="1-before-you-start">1. Before you start</h2>
+<ul>
+<li>Import <strong>dm_pos_ext</strong> first, then <strong>dm_transaction_seal</strong>. Use dm_pos_ext <strong>1.11.1 or later</strong>.</li>
+<li>With an older dm_pos_ext, one part does nothing: recording the seals of backup files before they are deleted
+  (section 6). Everything else works.</li>
+<li>Import while the store is quiet, then reopen the POS from the Point of Sale dashboard (Open / Continue Selling).</li>
+<li>The Transaction Seal menu is visible to <strong>Role = Administrator</strong> and <strong>Point of Sale / Administrator</strong>.
+  Because the menu lives inside the Point of Sale app, an Administrator also needs Point of Sale access.</li>
+<li>The module is <strong>multi-company</strong>: every record gets the company of its POS, and each company sees only the rows of
+  its own POS.</li>
+</ul>
+<hr />
+<h2 id="2-what-happens-on-every-sale">2. What happens on every sale</h2>
+<ol>
+<li>When the cashier presses <strong>Validate</strong> (pay), the POS creates a <strong>sealed record</strong>: the order contents (products,
+   quantities, prices, discounts, payments, total, cashier, time), with a <strong>sequence number</strong> and a
+   <strong>digital signature</strong>.</li>
+<li>The record is first stored in the browser, then sent to the server <strong>separately from the order</strong>.
+   Normally the record waits for its order to be sent first (at most 10 minutes), so it can be matched right away.</li>
+<li>The server compares the record with the order:
+   - identical → <strong>Matches</strong>;
+   - order not there yet → <strong>Order not on the server yet</strong> (waiting);
+   - contents differ → <strong>Differs from the order on the server</strong>, with what changed
+     (old → new).</li>
+<li>If the backup folder is active (from dm_pos_ext), the same seal is also stored in the <strong>backup file</strong>.</li>
+</ol>
+<p>This applies to <strong>sales, refunds and inserted orders</strong>.</p>
+<p><strong>Offline?</strong> No problem. Records wait in the browser and are sent automatically when the internet is back.</p>
+<hr />
+<h2 id="3-what-a-device-is">3. What a "device" is</h2>
+<p>One <strong>device</strong> = one browser (browser profile) on one POS. Example: Edge on Cashier PC 1 for the POS "Toko".
+- Every device has <strong>its own secret key</strong> for signing. This key cannot be read or copied, not even by the POS
+  code itself.
+- Every device has <strong>its own sequence</strong>: 1, 2, 3, ... with no gaps. This number is <strong>not the receipt number</strong>.
+- If the browser data is cleared, that browser becomes a <strong>new device</strong> (new key, numbering restarts at 1).
+- If the server lost the data of a device (the module was reinstalled, or the database was replaced), the browser
+  registers the device again. It sends a <strong>baseline number</strong>: the numbers up to it had already left the browser
+  before the server lost its data, so they are <strong>not counted as gaps</strong>. A "New key" record named "Registered again
+  (server data lost)" is made (see section 5).</p>
+<p>While online, every device <strong>reports every minute</strong> (a "heartbeat"): the last number used and how many records
+are still unsent.</p>
+<hr />
+<h2 id="4-the-menus-and-what-they-mean">4. The menus and what they mean</h2>
+<h3 id="needs-review">Needs Review</h3>
+<p>Backup files that were <strong>not restored automatically</strong> because they could not be proven genuine. Each entry shows
+the reason, the data in the file, and the record made at payment (the original version) if there is one. Options:
+- <strong>Create Order from Original Version</strong>: the order is created from the record made at
+  payment. <em>(Administrator only)</em>
+- <strong>Create Order from File Version</strong>: the order is created from the file contents.
+  Afterwards the Differences menu shows exactly what was changed in the file. <em>(Administrator only)</em>
+- <strong>Reject</strong>: not turned into an order. The POS deletes the backup file from the folder. The data stays
+  stored in this entry. Other open entries for the same order are closed too. <em>(Administrator and POS
+  Administrator)</em></p>
+<p>When an order is created from an entry:
+- A draft order on the server is completed.
+- An order that was <strong>cancelled</strong> on the server is refused: reject the entry. If the sale is genuine, enter it
+  again in the POS.
+- The result must be <strong>paid</strong>. If it is not, nothing is created.
+- Other open entries for the same order are closed too.</p>
+<p>Every decision records who made it and when. A POS Administrator can only reject an entry, and cannot reopen it.</p>
+<h3 id="number-gaps">Number Gaps</h3>
+<p><strong>Sequence numbers that never reached</strong> the server. This means a sale was probably deleted before it was sent.
+Shown per device, with the number range and time range. Sources:
+- <strong>A later number already arrived</strong>: for example #5 and #7 arrived, #6 did not.
+- <strong>POS report (last number)</strong>: the POS reports it reached #9 with nothing pending, but the server only has up to #6.
+- <strong>Journal in the backup folder</strong>: a browser whose data was cleared left a note of its last number in the backup
+  folder.</p>
+<p>Gap status:
+- <strong>Open</strong>: needs follow-up.
+- <strong>Filled</strong>: the number finally arrived, or a <strong>paid</strong> inserted order took one number of the gap (see section 7).
+- <strong>Explained</strong>: a POS Administrator / Administrator wrote an explanation (required), with who and when.</p>
+<p>A gap can be "Filled" only when its numbers have really arrived, or with a paid inserted order made for this gap.
+A POS Administrator can only write an explanation and choose Explained or Open; the server fills in the rest. A POS
+Administrator cannot change a filled gap. Every status change records who made it and when.</p>
+<h3 id="orders-not-received">Orders Not Received</h3>
+<p>Sale records <strong>whose order is not on the server</strong>. The record shows a summary of products, total, payments,
+cashier and time. An Administrator can press <strong>Create Order from This Record</strong> to
+create the order on its original date (needs an open POS session).</p>
+<h3 id="differences">Differences</h3>
+<p>Orders that <strong>differ</strong> from what was paid, for example the total, product lines or payments. Shown as
+"x in the record, y on the server". Cash rounding and change lines are not counted as differences. Also records with <strong>"Same number, different contents"</strong>, which is a sign that something is wrong.</p>
+<h3 id="transaction-records">Transaction Records</h3>
+<p>All records: sales, refunds, inserted orders and events (see section 5).</p>
+<h3 id="devices">Devices</h3>
+<p>All browsers per POS: browser name, Odoo device code, last number, unsent records, <strong>last online</strong>, and when it was
+first seen. The filter <strong>Idle, with unsent records</strong> shows devices that have unsent records and were not online for
+more than a day. The column <strong>Baseline Number</strong> can be shown (see section 3).</p>
+<hr />
+<h2 id="5-events-that-are-also-recorded-information-not-alarms">5. Events that are also recorded (information, not alarms)</h2>
+<table>
+<thead>
+<tr>
+<th>Event</th>
+<th>Meaning</th>
+</tr>
+</thead>
+<tbody>
+<tr>
+<td>New key</td>
+<td>A new browser is used for this POS, or the old browser's data was cleared</td>
+</tr>
+<tr>
+<td>Registered again (server data lost)</td>
+<td>A "New key" record with this name: the server no longer knew this device (module reinstalled or database replaced), so the browser registered it again with a baseline number</td>
+</tr>
+<tr>
+<td>Replaces an old device</td>
+<td>A new browser found the old browser's journal in the backup folder and reported its last number. If the old device was still online after the new one appeared, it is not treated as replaced and the entry says "Not processed"</td>
+</tr>
+<tr>
+<td>Data reload</td>
+<td>POS data in the browser was cleared (Reload Data) since the POS was last opened</td>
+</tr>
+<tr>
+<td>Offline period</td>
+<td>The POS was offline 2 minutes or more: from when to when, and how many sales</td>
+</tr>
+<tr>
+<td>Odoo device code changed</td>
+<td>Odoo gave this browser a new device code (common, harmless)</td>
+</tr>
+<tr>
+<td>Opened in a browser that is not allowed</td>
+<td>The browser does not match the "POS Browser" setting for the cashier who is logged in. It is checked at the start and after each cashier login, and recorded with the cashier's name (at most once a day per POS and right)</td>
+</tr>
+</tbody>
+</table>
+<hr />
+<h2 id="6-backup-files">6. Backup files</h2>
+<ul>
+<li>Every backup file contains a <strong>seal</strong>. When the POS restores a file (because its order is not on the server),
+  the file is only resent if:</li>
+<li>the seal exists and is intact,</li>
+<li>the contents are exactly what was signed,</li>
+<li>the signature matches a device key the server knows,</li>
+<li>and it matches the record on the server (if there is one).</li>
+<li>Otherwise the file is <strong>held</strong> and goes to <strong>Needs Review</strong>. The cashier sees the notice "held for review by the
+  Administrator". Possible reasons:</li>
+<li>"File without a seal" (made before this module was active, or the seal was removed)</li>
+<li>"The order contents in the file were changed after payment"</li>
+<li>"The seal in the file was changed"</li>
+<li>"The seal signature does not match"</li>
+<li>"The seal in the file is not for this transaction"</li>
+<li>"The file contents differ from the record made at payment on the server"</li>
+<li>"The device that made the file is unknown to the server"</li>
+<li>If an intact file comes from an old browser whose data was cleared, its seal is also sent as a record of that old
+  device, so <strong>its number gap closes by itself</strong>.</li>
+<li>Files rejected by the Administrator are <strong>deleted</strong> from the folder on the next restore.</li>
+<li>Before a backup file is deleted because its sale is complete on the server, a seal of another device in it is
+  checked. If that device's record never reached the server, the seal is recorded as that record, so the number is
+  not counted as missing. This needs dm_pos_ext 1.11.1 or later (see section 1).</li>
+<li>The backup folder holds one <code>_seal_....json</code> file per device: a <strong>journal</strong> with the last number. Do not delete it.</li>
+</ul>
+<hr />
+<h2 id="7-insert-order-role--administrator-only">7. Insert Order (Role = Administrator only)</h2>
+<p>To <strong>replace a missing transaction</strong>, for example after checking CCTV footage.</p>
+<ul>
+<li>In the POS, menu <strong>☰ &gt; Insert Order</strong>. Only shown to Role = Administrator, while online (with employee login, see
+  below).
+  POS Administrators and cashiers <strong>cannot</strong> use it, and the server refuses it even if tried another way.</li>
+<li>Fields:</li>
+<li><strong>Date and time</strong> (required, must be in the past)</li>
+<li><strong>Receipt number</strong> (may be empty = the next number). If filled: it must belong to this POS, must not be used by
+    another order, and must not be from a later year. With the monthly receipt numbers of dm_pos_receipt_number it
+    also must not be from a later month, and in the current month it must not be higher than the newest number
+    already given out this month. In an earlier month any number that was not used is accepted.
+    The number this order would have received goes to the next sale. The server also refuses a receipt number that
+    another order of this POS already uses.</li>
+<li><strong>Cashier</strong> (when employee login is active)</li>
+<li><strong>Fill a number gap</strong> (optional): choose an open gap of this POS</li>
+<li><strong>Reason</strong> (optional)</li>
+<li>With employee login, the employee logged in at the POS must be the Administrator user's own employee. Otherwise
+  the menu is not shown, and an open Insert Order dialog shows "Only an Administrator can insert orders; the
+  employee logged in at the POS must be this user's employee."</li>
+<li>Then add products and pay as usual. The screen shows an orange label "Inserted order ...".</li>
+<li>The gap is filled <strong>only when the inserted order is paid</strong>. The order takes <strong>one number</strong> of the gap (the gap is
+  split if it had more numbers). If the inserted order is cancelled, the gap is open again. If the gap was no longer
+  open when the order was paid, the order does not fill it, and a note is written in the order's chatter.</li>
+<li>If a normal order later arrives with the same receipt number as an inserted order, a warning is written in the
+  chatter of both orders: the same sale may be recorded twice. Check both.</li>
+<li><strong>Receipt</strong>: date, receipt number and cashier follow the fields. In dm_receipt, "Print date" also
+  uses the chosen date (inserted orders only).</li>
+<li>On the server, the order is marked <strong>Inserted Order</strong>: who inserted it and when, plus a note in
+  the order's chatter.</li>
+<li>The order goes into the <strong>currently open session</strong>. Stock and money are counted in that session. If it was paid in
+  cash, put the money in the drawer right away so the cash count matches at closing.</li>
+</ul>
+<hr />
+<h2 id="8-access-rights">8. Access rights</h2>
+<table>
+<thead>
+<tr>
+<th>Role</th>
+<th>Can</th>
+</tr>
+</thead>
+<tbody>
+<tr>
+<td>Cashier (Point of Sale / User)</td>
+<td>Their POS creates records and reports automatically. Cannot change or delete records, cannot see gaps</td>
+</tr>
+<tr>
+<td>POS Administrator</td>
+<td>See all menus, explain gaps (only the status and the explanation), reject Needs Review entries (only Reject)</td>
+</tr>
+<tr>
+<td>Role = Administrator</td>
+<td>Everything above, plus Create Order (original version / file / from record) and Insert Order</td>
+</tr>
+</tbody>
+</table>
+<p><strong>Nobody can delete</strong> records, gaps or Needs Review entries, Administrator included.</p>
+<p>These limits are checked by the server, not only by the screens. Each company sees only the rows of its own POS.
+The company of a device follows its POS and cannot be changed.</p>
+<hr />
+<h2 id="9-limits-what-cannot-be-detected">9. Limits (what cannot be detected)</h2>
+<ul>
+<li>Sales that were <strong>never entered</strong> in the POS.</li>
+<li>Changes to an order <strong>on the server</strong> after its record was already matched (not checked again).</li>
+<li>Someone who can open <strong>DevTools / the console</strong> on the POS page can forge data. That is why DevTools and browser
+  extensions must stay blocked on cashier PCs.</li>
+<li>If <strong>the browser data and the whole backup folder</strong> are deleted while offline: only <em>that</em> it happened, when, and
+  on which device is known, not how many sales were lost. Compare with CCTV, cash and stock.</li>
+<li>Firefox and Safari cannot use the backup folder (seal records still work).</li>
+</ul>
+<hr />
+<h2 id="10-important-uninstall">10. Important: uninstall</h2>
+<p><strong>Uninstalling this module deletes ALL records, gaps, Needs Review entries, the device list, and the Inserted Order
+marks on orders.</strong> The orders themselves stay.</p>
+<hr />
+<h2 id="11-suggested-routine-sop">11. Suggested routine (SOP)</h2>
+<ul>
+<li><strong>Daily</strong>: open <strong>Number Gaps</strong> (status Open) and <strong>Orders Not Received</strong>. A record that has been "not on server
+  yet" for a few minutes is normal; wait up to 10 minutes.</li>
+<li><strong>Daily</strong>: open <strong>Needs Review</strong> and decide on new entries.</li>
+<li><strong>Weekly</strong>: check <strong>Devices</strong>: any unknown new device? Any device that has not been online for a long time even
+  though its POS is in use? Use the filter <strong>Idle, with unsent records</strong>: such a device may hold sales that never
+  reached the server.</li>
+<li>For a gap that turns out to be legitimate (for example a test), write an explanation and set the status to
+  <strong>Explained</strong>.</li>
+</ul>
+</body>
+</html>

@@ -1,0 +1,755 @@
+<odoo>
+    <!-- PDF layout of invoices, delivery slips and quotations (purchase documents: views/report_purchase.xml).
+         dm_layout replaces any Document Layout (Odoo's are made for A4: on 14 cm paper the letterhead overlaps the content
+         and the page number is cut off); the chosen layout's font, colours and table style still apply.
+         Letterhead height is capped (2 lines per row, the logo never adds height) to fit header_spacing 23 mm (data/paperformat.xml).
+         Set inside div.page: dm_layout, dm_sign_labels, dm_letterhead_tel, dm_warehouse + dm_kind, dm_refund, dm_title(_no), dm_letterhead_content
+         ('top': at the start of the content; 'address': in place of the information block; both: empty header, paper margin_top 4, header_spacing 0). -->
+
+    <!-- Removes the old per-layout views replaced by dm_layout; search gives no error when they never existed -->
+    <delete model="ir.ui.view" search="[('key', 'in', [
+        'dm_invoice_do_format.dm_sign_layout_standard', 'dm_invoice_do_format.dm_sign_layout_boxed',
+        'dm_invoice_do_format.dm_sign_layout_bold', 'dm_invoice_do_format.dm_sign_layout_striped',
+        'dm_invoice_do_format.dm_sign_layout_folder', 'dm_invoice_do_format.dm_sign_layout_wave',
+        'dm_invoice_do_format.dm_sign_layout_bubble'])]"/>
+
+    <!-- CSS of the document content; header and footer are separate HTML, their CSS is in dm_layout -->
+    <template id="dm_compact_style">
+        <style>
+            .article { font-size: 8.5pt; line-height: 1.25; }
+            .article h1, .article h2 { font-size: 13pt; margin: 0 0 2mm 0; }
+            .article h3, .article h4, .article h5 { font-size: 10pt; margin: 0 0 1mm 0; }
+            .article table.table td, .article table.table th {
+                padding-top: 4px !important;
+                padding-bottom: 4px !important;
+            }
+            .article .mt-4, .article .mt-5, .article .my-4, .article .my-5 { margin-top: 2mm !important; }
+            .article .mb-4, .article .mb-5, .article .my-4, .article .my-5 { margin-bottom: 2mm !important; }
+            /* Address block right below the letterhead, without the envelope window spacing */
+            .article .address, .article .o_followup_address { padding-top: 0 !important; }
+            .article div[name="address"] address { margin-bottom: 0 !important; }
+            /* Address block on the right (customer / delivery address, since 3.73): right-aligned, aligned with the title above it. The
+               d-flex rows of the contact widget (address, phone) go right too: justify-content in browsers, -webkit-box-pack in wkhtmltopdf */
+            .article div[name="address"] { text-align: right; }
+            .article div[name="address"] .d-flex { justify-content: flex-end; -webkit-box-pack: end; }
+            /* Quotation summary: Odoo pulls it up (mt-n3) over the last table row;
+               in wkhtmltopdf the last row then gets pushed down. Placed directly below the table. */
+            .article table.o_main_table { margin-bottom: 0 !important; }
+            .article [name="so_total_summary"] div#total { margin-top: 1mm !important; }
+            /* Closing: signatures (left) + totals (right), always whole on the last page */
+            .article .dm-closing { page-break-inside: avoid; margin-top: 2mm; }
+            .article .dm-closing-remark p { margin: 0 0 1mm 0; text-align: left !important; }
+            .article table.dm-closing-table { width: 100%; border-collapse: separate; border-spacing: 0; border: 0 none; margin: 0; background: transparent; }
+            .article table.dm-closing-table > tbody > tr > td { border: 0 none; padding: 0; vertical-align: top; background: transparent; }
+            /* totals cell width = content width; numbers never wrap to the next line */
+            .article td.dm-total-cell { width: 1%; white-space: nowrap; padding-left: 4mm !important; }
+            .article td.dm-total-cell table.o_total_table { width: auto; margin: 0 0 0 auto !important; }
+            .article td.dm-total-cell table.o_total_table td { padding: 1px 0 1px 4mm !important; white-space: nowrap; }
+            .article td.dm-total-cell table.o_total_table td:first-child { padding-left: 0 !important; }
+            /* Quotation / Sales Order (since 3.53): text 3 mm from the totals box border, labels left and numbers right */
+            .article td.dm-total-roomy table.o_total_table td { padding-right: 3mm !important; }
+            .article td.dm-total-roomy table.o_total_table td:first-child { padding-left: 3mm !important; padding-right: 0 !important; }
+            .article table.dm-signature { width: 100%; table-layout: fixed; border-collapse: separate; border-spacing: 0; border: 0 none; margin: 0; font-size: 7pt; line-height: 1.2; }
+            .article table.dm-signature td { border: 0 none; padding: 0 1.5mm; background: transparent; }
+            .article td.dm-signature-label { text-align: center; }
+            .article td.dm-signature-room { height: 9mm; }
+            .article td.dm-signature-date { white-space: nowrap; text-align: center; }
+            .article td.dm-signature-date span { display: inline-block; width: 60%; border-bottom: 1px solid #333; }
+            /* the name of the user printing in place of the Prepared By line: a long name wraps in its column, it does not overlap other columns */
+            .article td.dm-signature-name { text-align: center; word-wrap: break-word; }
+            /* Document footer (since 3.76.0, dm_footer_document): below the signatures, inside the closing (on the same page) */
+            .article .dm-footer-doc { margin-top: 1.5mm; font-size: 7pt; line-height: 1.25; text-align: left; word-wrap: break-word; }
+            .article .dm-footer-doc div { margin: 0; }
+        </style>
+    </template>
+
+    <!-- Under Prepared By: the printing user's name, but a line with dm_sign_stroke_just (transfers), for portal / public
+         users and for OdooBot (PDFs Odoo makes itself, e.g. bulk sending).
+         Same condition as dot-matrix dm_sign_prepared_by (views/dotmatrix_invoice.xml): change both. -->
+    <template id="dm_sign">
+        <t t-set="dm_sign_name" t-value="'' if dm_sign_stroke_just or user.share or user._is_superuser() else user.name"/>
+        <table class="dm-signature o_ignore_layout_styling">
+            <tr>
+                <t t-foreach="dm_sign_labels" t-as="lbl">
+                    <td class="dm-signature-label"><t t-out="lbl"/></td>
+                </t>
+            </tr>
+            <tr>
+                <t t-foreach="dm_sign_labels" t-as="lbl">
+                    <td class="dm-signature-room"/>
+                </t>
+            </tr>
+            <tr>
+                <t t-foreach="dm_sign_labels" t-as="lbl">
+                    <td t-if="lbl == 'Prepared By' and dm_sign_name" class="dm-signature-name" t-out="dm_sign_name"/>
+                    <td t-else="" class="dm-signature-date"><span>&#160;</span></td>
+                </t>
+            </tr>
+        </table>
+    </template>
+
+    <!-- Footer per warehouse and document (data/footer_warehouse.xml) inside the closing, which is never split: same page as the signatures.
+         No warehouse: the company's first warehouse, same as the letterhead logo and dot-matrix dm_footer
+         (views/dotmatrix_invoice.xml): change both. -->
+    <template id="dm_footer_document">
+        <t t-set="dm_footer_co" t-value="(dm_warehouse and dm_warehouse.company_id) or (o or doc).company_id"/>
+        <t t-set="dm_footer_warehouse" t-value="dm_kind and (dm_warehouse or dm_footer_co.env['stock.warehouse'].sudo().search([('company_id', '=', dm_footer_co.id)], limit=1)).sudo()"/>
+        <t t-set="dm_footer_line" t-value="[x.strip() for x in ((dm_footer_warehouse and dm_footer_warehouse['x_dm_footer_%s' % dm_kind]) or '').splitlines() if x.strip()]"/>
+        <!-- bold from the same warehouse as its text (data/bold_warehouse.xml) -->
+        <div t-if="dm_footer_line" t-attf-class="dm-footer-doc #{'fw-bold' if dm_footer_warehouse['x_dm_footer_%s_bold' % dm_kind] else ''}" name="dm_footer_doc">
+            <div t-foreach="dm_footer_line" t-as="x" t-out="x"/>
+        </div>
+    </template>
+
+    <!-- Same structure as web.external_layout_standard: div.header, div.article, div.footer -->
+    <template id="dm_layout">
+        <!-- In the Document Layout preview 'company' is the base.document.layout wizard, which has no address fields:
+             address and phone come from the real company (dm_co). Tagline, footer, background and style still come from
+             'company' so the preview follows the wizard. -->
+        <t t-set="dm_co" t-value="company if company._name == 'res.company' else (company.company_id.sudo() if 'company_id' in company else res_company)"/>
+        <t t-set="dm_style" t-value="{
+            'web.external_layout_boxed': 'o_report_layout_boxed o_table_boxed',
+            'web.external_layout_bold': 'o_report_layout_bold o_table_bold',
+            'web.external_layout_striped': 'o_report_layout_striped o_table_striped',
+            'web.external_layout_folder': 'o_report_layout_folder o_table_striped',
+            'web.external_layout_wave': 'o_report_layout_wave o_table_striped',
+            'web.external_layout_bubble': 'o_report_layout_bubble o_table_boxed-rounded',
+        }.get(company.external_report_layout_id.sudo().key, 'o_report_layout_standard o_table_standard')"/>
+        <!-- Warehouse letterhead text for this document type, max. 3 lines -->
+        <t t-set="dm_letterhead_line" t-value="[x.strip() for x in ((dm_warehouse and dm_kind and dm_warehouse.sudo()['x_dm_letterhead_%s' % dm_kind]) or '').splitlines() if x.strip()][:3]"/>
+        <t t-set="dm_letterhead_name" t-value="dm_letterhead_line[0] if dm_letterhead_line else company.name"/>
+        <!-- Bold settings (data/bold_warehouse.xml) also apply to the company letterhead when the text is empty;
+             no warehouse: first line bold only. Same as dot matrix. -->
+        <t t-set="dm_letterhead_bold_first" t-value="dm_warehouse.sudo()['x_dm_letterhead_%s_bold_first' % dm_kind] if (dm_warehouse and dm_kind) else True"/>
+        <t t-set="dm_letterhead_bold_other" t-value="bool(dm_warehouse and dm_kind and dm_warehouse.sudo()['x_dm_letterhead_%s_bold_other' % dm_kind])"/>
+        <!-- Sender address: lines 2-3 of the warehouse text, else Street, else city/state/country (+ phone) -->
+        <t t-set="dm_letterhead_address" t-value="'\n'.join(dm_letterhead_line[1:]) if dm_letterhead_line else ', '.join([x for x in [
+            (dm_co.street or '').strip() or ', '.join([y for y in [dm_co.city, dm_co.state_id.name, dm_co.country_id.name] if y]),
+            dm_letterhead_tel and dm_co.phone and ('Telp: ' + dm_co.phone)] if x])"/>
+        <t t-set="dm_tagline" t-value="not is_html_empty(company.report_header)"/>
+        <!-- Logo (data/logo_letterhead.xml): no single warehouse = the company's first warehouse.
+             'company' = the real company logo (dm_co), not the wizard field. -->
+        <t t-set="dm_logo_warehouse" t-value="dm_kind and (dm_warehouse or dm_co.env['stock.warehouse'].sudo().search([('company_id', '=', dm_co.id)], limit=1))"/>
+        <t t-set="dm_logo_source" t-value="(dm_logo_warehouse and dm_logo_warehouse.sudo()['x_dm_logo_%s_source' % dm_kind]) or 'none'"/>
+        <t t-set="dm_logo" t-value="(dm_logo_source == 'custom' and dm_logo_warehouse.sudo()['x_dm_logo_%s' % dm_kind])
+                                      or (dm_logo_source == 'company' and dm_co.sudo().logo) or False"/>
+        <!-- Logo height (mm) = letterhead height with one text line per row, rounded down: text 9pt x 1.3 = 4.12; name row as
+             tall as RETURN (13pt x 1.3 = 5.96) or the title (15pt x 1.2 = 6.35); tagline + 1 mm.
+             Change these numbers when the letterhead font sizes below change. -->
+        <t t-set="dm_logo_height" t-value="max(4.12, 5.96 if dm_refund else 0, 6.35 if dm_title else 0)
+                                             + (4.12 if (dm_letterhead_address or dm_title_no) else 0) + (5.12 if dm_tagline else 0)"/>
+
+        <!-- 'address' without a recipient address (web.address_layout does not print the information block): letterhead at the start of the content -->
+        <t t-set="dm_letterhead_content" t-value="'top' if dm_letterhead_content == 'address' and not address else dm_letterhead_content"/>
+
+        <!-- Always rendered, even empty: Odoo pairs headers with documents by order, so a batch print needs one per document -->
+        <div t-attf-class="header o_company_#{company.id}_layout">
+            <t t-if="not dm_letterhead_content" t-call="dm_invoice_do_format.dm_letterhead"/>
+        </div>
+
+        <t t-set="layout_background_url"
+           t-value="'data:image/png;base64,%s' % company.layout_background_image.decode('utf-8') if company.layout_background_image and company.layout_background == 'Custom' else
+                '/base/static/img/demo_logo_report.png' if company.layout_background == 'Demo logo' else ''"/>
+        <div t-attf-class="article #{dm_style} o_company_#{company.id}_layout {{'o_report_layout_background' if company.layout_background != 'Blank' else ''}}"
+             t-attf-style="{{ 'background-image: url(%s);' % layout_background_url if layout_background_url else '' }}"
+             t-att-data-oe-model="o and o._name"
+             t-att-data-oe-id="o and o.id"
+             t-att-data-oe-lang="o and o.env.context.get('lang')">
+            <t t-if="dm_letterhead_content == 'top'" t-call="dm_invoice_do_format.dm_letterhead"/>
+            <!-- the letterhead replaces the document's information block (e.g. the PO shipping address) -->
+            <t t-elif="dm_letterhead_content == 'address'">
+                <t t-set="information_block"><t t-call="dm_invoice_do_format.dm_letterhead"/></t>
+            </t>
+            <t t-call="web.address_layout"/>
+            <!-- The title at the top right of the letterhead (dm_title) replaces the default title in the content -->
+            <h2 t-if="not dm_title" t-out="layout_document_title"/>
+            <t t-out="0"/>
+        </div>
+
+        <div t-attf-class="footer o_company_#{company.id}_layout {{report_type != 'pdf' and 'mt-auto'}}">
+            <style>
+                .dm-footer { font-size: 8pt; line-height: 1.25; }
+                .dm-footer table { width: 100%; border-collapse: separate; border-spacing: 0; border: 0 none; margin: 0; background: transparent; }
+                .dm-footer tbody, .dm-footer tr, .dm-footer td { border: 0 none; }
+                .dm-footer td { background: transparent; }
+                .dm-footer .dm-footer-line { border-top: 1px solid #999 !important; }
+                .dm-footer .dm-footer-line td { padding: 0.8mm 0 0 0; vertical-align: top; }
+                .dm-footer .dm-footer-text { color: #555; max-height: 2.5em; overflow: hidden; }
+                .dm-footer .dm-footer-text p { margin: 0; }
+                .dm-footer .dm-page { text-align: right; white-space: nowrap; padding-left: 3mm !important; }
+            </style>
+            <div class="dm-footer">
+                <table class="dm-footer-line o_ignore_layout_styling">
+                    <tr>
+                        <td><div class="dm-footer-text" t-if="not is_html_empty(company.report_footer)" t-field="company.report_footer"/></td>
+                        <td class="dm-page">
+                            <t t-if="report_type == 'pdf' and display_name_in_footer"><span t-out="o.name"/>, </t>
+                            <t t-if="report_type == 'pdf'">Page <span class="page"/> / <span class="topage"/></t>
+                        </td>
+                    </tr>
+                </table>
+            </div>
+        </div>
+    </template>
+
+    <!-- Letterhead, called by dm_layout. Header and 'top': 9pt table, logo dm_logo_height mm. 'address': content type size,
+         logo 1.3 em per text line, so the logo never makes it taller. -->
+    <template id="dm_letterhead">
+        <style>
+            .dm-letterhead { font-size: 9pt; line-height: 1.3; }
+            /* separate, not collapse: wkhtmltopdf draws a 0 border (solid style from Bootstrap)
+               on collapsed tables as a thin line */
+            .dm-letterhead table { width: 100%; table-layout: fixed; border-collapse: separate; border-spacing: 0; border: 0 none; margin: 0; background: transparent; }
+            .dm-letterhead tbody, .dm-letterhead tr, .dm-letterhead td { border: 0 none; }
+            .dm-letterhead td { padding: 0; vertical-align: bottom; background: transparent; }
+            .dm-letterhead .dm-line-tagline td { vertical-align: middle; padding-bottom: 1mm; }
+            /* logo beside the name and address: a cell as wide as its logo, height limited so the letterhead does not get taller */
+            .dm-letterhead table.dm-letterhead-outside { table-layout: auto; }
+            .dm-letterhead td.dm-letterhead-logo { width: 1%; padding-right: 3mm; vertical-align: middle; }
+            .dm-letterhead .dm-logo { max-width: 40mm; display: block; }
+            .dm-letterhead .o_company_tagline { max-height: 2.6em; overflow: hidden; text-align: right; font-weight: bold; }
+            .dm-letterhead .o_company_tagline p { margin: 0; }
+            .dm-letterhead .dm-refund { font-size: 13pt; font-weight: bold; letter-spacing: 0.15em; white-space: nowrap; }
+            /* Letterhead height limit: name and address max. 2 lines each, so the letterhead always
+               fits in header_spacing even with very long contents */
+            .dm-letterhead .dm-name, .dm-letterhead .dm-address { max-height: 2.6em; overflow: hidden; }
+            /* warehouse letterhead text: lines 2 and 3 stay on their own lines */
+            .dm-letterhead .dm-address { white-space: pre-line; }
+            /* Document title (SALES INVOICE / DELIVERY SLIP) top right, large type */
+            .dm-letterhead .dm-title { font-size: 15pt; font-weight: bold; text-transform: uppercase; text-align: right; white-space: nowrap; line-height: 1.2; }
+            .dm-letterhead .dm-title-no { text-align: right; white-space: nowrap; font-weight: bold; }
+            /* Letterhead in the content (dm_letterhead_content). 'top': spacing to the content = spacing between item rows (cell padding 2 x 4px).
+               'address': document content type, same as the recipient address beside it; text top-aligned like that address */
+            .dm-letterhead-top { margin-bottom: 8px; }
+            .dm-letterhead.dm-letterhead-address { font-size: inherit; }
+            .dm-letterhead-address td, .dm-letterhead-address td.dm-letterhead-logo { vertical-align: top; }
+            .dm-letterhead-address .o_company_tagline { text-align: left; }
+            .dm-letterhead-address td.dm-refund-cell { width: 1%; padding-left: 3mm; vertical-align: middle; }
+        </style>
+        <div t-if="dm_letterhead_content == 'address'" class="dm-letterhead dm-letterhead-address">
+            <table class="dm-letterhead-outside o_ignore_layout_styling"><tr>
+                <td t-if="dm_logo" class="dm-letterhead-logo">
+                    <img class="dm-logo" t-att-src="image_data_uri(dm_logo)" alt="Logo"
+                         t-attf-style="max-height: #{round(1.3 * (1 + (1 if dm_letterhead_address else 0) + (1 if dm_tagline else 0)), 2)}em;"/>
+                </td>
+                <td>
+                    <div class="dm-name"><strong t-if="dm_letterhead_bold_first" t-out="dm_letterhead_name"/><span t-else="" t-out="dm_letterhead_name"/></div>
+                    <div t-if="dm_letterhead_address" t-attf-class="dm-address #{'fw-bold' if dm_letterhead_bold_other else ''}" t-out="dm_letterhead_address"/>
+                    <div t-if="dm_tagline" class="o_company_tagline" t-field="company.report_header"/>
+                </td>
+                <td t-if="dm_refund" class="dm-refund-cell"><span class="dm-refund">RETURN</span></td>
+            </tr></table>
+        </div>
+        <div t-else="" t-attf-class="dm-letterhead {{'dm-letterhead-top' if dm_letterhead_content == 'top' else ''}}">
+            <table class="dm-letterhead-outside o_ignore_layout_styling"><tr>
+            <td t-if="dm_logo" class="dm-letterhead-logo">
+                <img class="dm-logo" t-att-src="image_data_uri(dm_logo)" alt="Logo"
+                     t-attf-style="max-height: #{dm_logo_height}mm;"/>
+            </td>
+            <td>
+            <table class="o_ignore_layout_styling">
+                <colgroup><col style="width: 40%;"/><col style="width: 20%;"/><col style="width: 40%;"/></colgroup>
+                <tr t-if="dm_tagline" class="dm-line-tagline">
+                    <td/>
+                    <td/>
+                    <td><div class="o_company_tagline" t-field="company.report_header"/></td>
+                </tr>
+                <!-- Name row: RETURN exactly in the middle of the paper, in its own cell (it cannot overlap the name) -->
+                <tr>
+                    <td><div class="dm-name"><strong t-if="dm_letterhead_bold_first" t-out="dm_letterhead_name"/><span t-else="" t-out="dm_letterhead_name"/></div></td>
+                    <td style="text-align: center;"><span t-if="dm_refund" class="dm-refund">RETURN</span></td>
+                    <td><div t-if="dm_title" class="dm-title" t-out="dm_title"/></td>
+                </tr>
+                <tr t-if="dm_letterhead_address or dm_title_no">
+                    <td t-att-colspan="2 if dm_title_no else 3"><div t-attf-class="dm-address #{'fw-bold' if dm_letterhead_bold_other else ''}" t-out="dm_letterhead_address"/></td>
+                    <td t-if="dm_title_no" style="vertical-align: top;"><div class="dm-title-no" t-out="'No. ' + dm_title_no"/></td>
+                </tr>
+            </table>
+            </td>
+            </tr></table>
+        </div>
+    </template>
+
+    <!-- dm_layout only when the document sets it; other documents keep the company's Document Layout -->
+    <template id="dm_external_layout_select" inherit_id="web.external_layout">
+        <xpath expr="//t[@t-if='company.external_report_layout_id']" position="attributes">
+            <attribute name="t-call">{{'dm_invoice_do_format.dm_layout' if dm_layout else company.external_report_layout_id.sudo().key}}</attribute>
+        </xpath>
+        <xpath expr="//t[@t-call='web.external_layout_standard']" position="attributes">
+            <attribute name="t-call">{{'dm_invoice_do_format.dm_layout' if dm_layout else 'web.external_layout_standard'}}</attribute>
+        </xpath>
+    </template>
+
+    <!-- Invoice / credit note. A t-set inside the t-call body is read by the layout
+         (the same pattern Odoo 19.0 uses for forced_vat and layout_document_title). -->
+    <template id="dm_invoice_compact" inherit_id="account.report_invoice_document">
+        <xpath expr="//div[hasclass('page')]" position="before">
+            <t t-call="dm_invoice_do_format.dm_compact_style"/>
+        </xpath>
+        <xpath expr="//div[hasclass('page')]" position="inside">
+            <t t-set="dm_layout" t-value="True"/>
+            <!-- Vendor bill: letterhead beside the vendor, no header room (dm_invoice_paper). Same as the DM PDF and
+                 dot-matrix bill (views/report_purchase.xml, views/dotmatrix_purchase.xml). -->
+            <t t-set="dm_bill" t-value="o.move_type in ('in_invoice', 'in_refund')"/>
+            <t t-set="dm_letterhead_content" t-value="'address' if dm_bill else None"/>
+            <!-- same signatures as dot matrix (views/dotmatrix_invoice.xml): change both -->
+            <t t-set="dm_sign_labels" t-value="['Prepared By', 'Paid By'] if dm_bill else ['Prepared By', 'Received By']"/>
+            <t t-set="dm_letterhead_tel" t-value="True"/>
+            <!-- Warehouse of the SO (customer) or PO (vendor bill); none or more than one: company letterhead -->
+            <t t-set="dm_warehouse_so" t-value="o.sudo().invoice_line_ids.purchase_line_id.order_id.picking_type_id.warehouse_id if dm_bill else o.sudo().line_ids.sale_line_ids.order_id.warehouse_id"/>
+            <t t-set="dm_warehouse" t-value="dm_warehouse_so if len(dm_warehouse_so) == 1 else False"/>
+            <t t-set="dm_kind" t-value="{'out_invoice': 'inv', 'out_refund': 'rinv', 'in_invoice': 'bill', 'in_refund': 'rbill'}.get(o.move_type)"/>
+            <!-- All kinds of credit notes (customer/vendor, PDF Invoice/PDF without Payments) -->
+            <t t-set="dm_refund" t-value="o.move_type in ('out_refund', 'in_refund')"/>
+            <!-- Posted customer invoice: SALES INVOICE large at the top right (same as dot matrix) -->
+            <t t-if="o.move_type == 'out_invoice' and o.state == 'posted' and not proforma">
+                <t t-set="dm_title" t-value="'SALES INVOICE'"/>
+                <t t-set="dm_title_no" t-value="o.name"/>
+            </t>
+        </xpath>
+        <!-- Unit entered on the line, always printed, without the conversion line to the product unit -->
+        <xpath expr="//td[@name='td_quantity']/span[@t-field='line.product_uom_id']" position="attributes">
+            <attribute name="groups"></attribute>
+            <!-- unit name without the "-number" suffix (DUS-24 -> DUS) -->
+            <attribute name="t-field"></attribute>
+            <attribute name="t-out">(line.product_uom_id.name or '').rsplit('-', 1)[0] if '-' in (line.product_uom_id.name or '') and (line.product_uom_id.name or '').rsplit('-', 1)[1].isdigit() else (line.product_uom_id.name or '')</attribute>
+        </xpath>
+        <xpath expr="//td[@name='td_quantity']/span[@t-if='line.product_uom_id != line.product_id.uom_id']" position="attributes">
+            <attribute name="t-if">False</attribute>
+        </xpath>
+        <!-- Recipient: name, Street (else city, state, country), Tax ID; no phone. Same as the dot-matrix print. -->
+        <xpath expr="//t[@t-set='forced_vat']" position="after">
+            <t t-set="dm_address_recipient" t-value="(o.partner_id.street or '').strip() or ', '.join([x for x in [o.partner_id.city, o.partner_id.state_id.name, o.partner_id.country_id.name] if x])"/>
+        </xpath>
+        <xpath expr="//div[@name='address_not_same_as_shipping']//address" position="attributes">
+            <attribute name="t-options">{"widget": "contact", "fields": ["name"], "no_marker": True}</attribute>
+        </xpath>
+        <xpath expr="//div[@name='address_not_same_as_shipping']//address" position="after">
+            <div name="dm_address_recipient" t-if="dm_address_recipient" t-out="dm_address_recipient"/>
+        </xpath>
+        <xpath expr="//div[@name='address_same_as_shipping']//address" position="attributes">
+            <attribute name="t-options">{"widget": "contact", "fields": ["name"], "no_marker": True}</attribute>
+        </xpath>
+        <xpath expr="//div[@name='address_same_as_shipping']//address" position="after">
+            <div name="dm_address_recipient" t-if="dm_address_recipient" t-out="dm_address_recipient"/>
+        </xpath>
+        <xpath expr="//div[@name='no_shipping']//address" position="attributes">
+            <attribute name="t-options">{"widget": "contact", "fields": ["name"], "no_marker": True}</attribute>
+        </xpath>
+        <xpath expr="//div[@name='no_shipping']//address" position="after">
+            <div name="dm_address_recipient" t-if="dm_address_recipient" t-out="dm_address_recipient"/>
+        </xpath>
+        <xpath expr="//div[@name='shipping_address_block']" position="attributes">
+            <attribute name="t-if">False</attribute>
+        </xpath>
+        <!-- Own payment communication and bank line, without Odoo's "(untrusted)". Odoo's container is hidden by the
+             paragraph's name only, because localisation modules change what is inside it. -->
+        <xpath expr="//p[@name='payment_communication']/.." position="attributes">
+            <attribute name="t-if">False</attribute>
+        </xpath>
+        <xpath expr="//div[@id='right-elements']" position="after">
+            <div class="mb-3" name="dm_payment"
+                 t-if="(o.move_type in ('out_invoice', 'in_refund') and o.payment_reference) or o.partner_bank_id">
+                <div t-if="o.move_type in ('out_invoice', 'in_refund') and o.payment_reference">
+                    Payment Communication: <span class="fw-bold" t-out="o.payment_reference"/>
+                </div>
+                <div t-if="o.partner_bank_id">
+                    <t t-set="dm_bank" t-value="o.partner_bank_id"/>
+                    Recipient Bank: <span class="fw-bold" t-out="', '.join([x for x in [dm_bank.bank_id.name, dm_bank.acc_number, dm_bank.acc_holder_name and ('account holder ' + dm_bank.acc_holder_name)] if x])"/>
+                </div>
+            </div>
+        </xpath>
+        <!-- The payment terms row only when it has content (Odoo always prints an empty row + its spacing). The condition is the same as
+             its content: the terms note, or the instalment details shown. -->
+        <xpath expr="//span[@id='payment_terms_note_id']/.." position="attributes">
+            <attribute name="t-if">o.invoice_payment_term_id.note or (o.invoice_payment_term_id.display_on_invoice and payment_term_details and o.show_payment_term_details)</attribute>
+        </xpath>
+        <!-- Vendor bill: without the mt-3 spacing above the notes block, so the signatures are directly below the last row (condition written
+             out directly: dm_bill is only set at the end of div.page, after this block is rendered) -->
+        <xpath expr="//div[@id='payment_term']" position="attributes">
+            <attribute name="class"/>
+            <attribute name="t-attf-class">clearfix #{'' if o.move_type in ('in_invoice', 'in_refund') else 'mt-3'}</attribute>
+        </xpath>
+        <!-- Closing at the end of the content (last page only): notes, then signatures and Odoo's totals table moved here -->
+        <xpath expr="//div[hasclass('page')]" position="inside">
+            <div class="dm-closing" name="dm_closing">
+                <div class="dm-closing-remark" name="dm_closing_note"/>
+                <table class="dm-closing-table o_ignore_layout_styling">
+                    <tr>
+                        <td class="dm-signature-cell"><t t-call="dm_invoice_do_format.dm_sign"/></td>
+                        <td class="dm-total-cell" name="dm_total_cell"/>
+                    </tr>
+                </table>
+                <t t-call="dm_invoice_do_format.dm_footer_document"/>
+            </div>
+        </xpath>
+        <!-- Return reason: Odoo stores the Credit Note wizard reason in Reference as
+             "Reversal of: <invoice no.>, <reason>" (translated). -->
+        <xpath expr="//div[@name='dm_closing_note']" position="inside">
+            <t t-set="dm_reason" t-value="(o.ref or '').split(o.reversed_entry_id.name + ', ', 1)[1].strip() if o.move_type in ('out_refund', 'in_refund') and o.reversed_entry_id.name and (o.reversed_entry_id.name + ', ') in (o.ref or '') else ''"/>
+            <p name="dm_reason_refund" t-if="dm_reason">Return reason: <span t-out="dm_reason"/></p>
+        </xpath>
+        <xpath expr="//div[@name='dm_closing_note']" position="inside">
+            <xpath expr="//div[@id='right-elements']/div[hasclass('mb-2')]" position="move"/>
+        </xpath>
+        <xpath expr="//td[@name='dm_total_cell']" position="inside">
+            <xpath expr="//table[hasclass('o_total_table')]" position="move"/>
+        </xpath>
+        <!-- the rest of #right-elements (company currency summary) no longer floats right with mt-5 -->
+        <xpath expr="//div[@id='right-elements']" position="attributes">
+            <attribute name="t-attf-class">clearfix</attribute>
+        </xpath>
+        <!-- Sales: Sales (Employee), else Odoo's Salesperson. Same as the dot-matrix print. -->
+        <xpath expr="//div[@id='informations']" position="inside">
+            <!-- sudo(): the employee may belong to a company the user has not ticked or cannot access; only the name is read -->
+            <t t-set="dm_sales" t-value="o.x_sales_employee_id.sudo().name or o.invoice_user_id.name"/>
+            <div class="col" t-if="dm_sales" name="dm_sales">
+                <strong>Sales</strong>
+                <div t-out="dm_sales"/>
+            </div>
+        </xpath>
+        <!-- Discount column from x_dm_column_discount (data/column_discount_fields.xml), same as dot matrix -->
+        <xpath expr="//t[@t-set='display_discount']" position="attributes">
+            <attribute name="t-value">bool(o.x_dm_column_discount)</attribute>
+        </xpath>
+        <xpath expr="//th[@name='th_discount']/span" position="attributes">
+            <attribute name="t-if">o.x_dm_column_discount != 'rp'</attribute>
+        </xpath>
+        <xpath expr="//th[@name='th_discount']/span" position="after">
+            <span t-else="">Disc Rp</span>
+        </xpath>
+        <!-- Taxes column not rendered (CSS hiding breaks section column widths); VAT is already in Amount and Total -->
+        <xpath expr="//t[@t-set='display_taxes']" position="attributes">
+            <attribute name="t-value">False</attribute>
+        </xpath>
+        <!-- Disc.%: the dm_discount label (10+2) while the database keeps 11,8; without a label the plain number.
+             Disc Rp: the line's total Rp reduction. -->
+        <xpath expr="//td[@name='td_discount']/span[@t-field='line.discount']" position="attributes">
+            <attribute name="t-field"></attribute>
+            <attribute name="t-if">o.x_dm_column_discount != 'rp'</attribute>
+            <attribute name="t-out">('x_discount_label' in line and line.x_discount_label) or ('%.2f' % line.discount).rstrip('0').rstrip('.').replace('.', ',')</attribute>
+        </xpath>
+        <xpath expr="//td[@name='td_discount']/span" position="after">
+            <span t-else="" class="text-nowrap" t-out="line.x_discount_rp_printout" t-options="{'widget': 'float', 'precision': o.currency_id.decimal_places}"/>
+        </xpath>
+        <!-- Summary same as dot matrix. Total Discount = sum of qty x Price x Disc. Total % (including VAT when prices include it).
+             Odoo's payment and Amount Due rows stay below it in "PDF Invoice". -->
+        <xpath expr="//t[@t-call='account.document_tax_totals']" position="replace">
+            <t t-set="dm_lines" t-value="o.invoice_line_ids.filtered(lambda l: l.display_type == 'product')"/>
+            <t t-set="dm_total_discount" t-value="o.currency_id.round(sum([l.quantity * l.price_unit * l.discount / 100.0 for l in dm_lines]))"/>
+            <tr>
+                <td>Total Discount</td>
+                <td class="text-end"><span class="text-nowrap" t-out="dm_total_discount" t-options='{"widget": "monetary", "display_currency": o.currency_id}'/></td>
+            </tr>
+            <tr class="fw-bold">
+                <td>Total</td>
+                <td class="text-end"><span class="text-nowrap" t-field="o.amount_total"/></td>
+            </tr>
+        </xpath>
+    </template>
+
+    <!-- Only vendor bills printed (empty header): 4 mm top margin, no header room; with customer invoices the normal margin.
+         Odoo reads data_report_* from the html tag (web.report_layout). -->
+    <template id="dm_invoice_paper" inherit_id="account.report_invoice">
+        <xpath expr="//t[@t-call='web.html_container']" position="before">
+            <t t-if="docs and all(d.move_type in ('in_invoice', 'in_refund') for d in docs)">
+                <t t-set="data_report_margin_top" t-value="4"/>
+                <!-- text: QWeb does not print the number 0 as an attribute -->
+                <t t-set="data_report_header_spacing" t-value="'0'"/>
+            </t>
+        </xpath>
+    </template>
+
+    <!-- Delivery Slip: 5 signature columns -->
+    <template id="dm_delivery_compact" inherit_id="stock.report_delivery_document">
+        <xpath expr="//div[hasclass('page')]" position="before">
+            <t t-call="dm_invoice_do_format.dm_compact_style"/>
+            <!-- Unvalidated outgoing delivery: notice instead of content unless "Print Delivery Order before validation" is set -->
+            <t t-set="dm_may_printout" t-value="o.picking_type_code != 'outgoing' or o.state == 'done' or o.company_id.x_dm_do_printout_draft"/>
+        </xpath>
+        <xpath expr="//div[hasclass('page')]" position="attributes">
+            <attribute name="t-if">dm_may_printout</attribute>
+        </xpath>
+        <xpath expr="//div[hasclass('page')]" position="after">
+            <div class="page" name="dm_do_pending_validated" t-if="not dm_may_printout">
+                <h4 class="mt-4">Delivery Order <span t-out="o.name"/> is not validated yet</h4>
+                <p>A Delivery Order can only be printed after the delivery is validated. To allow printing before
+                   validation: Settings &gt; Sales &gt; Shipping &gt; Print Delivery Order before validation.</p>
+            </div>
+        </xpath>
+        <xpath expr="//div[hasclass('page')]" position="inside">
+            <t t-set="dm_layout" t-value="True"/>
+            <t t-set="dm_sign_labels" t-value="['Prepared By', 'Checked By', 'Approved By', 'Shipped By', 'Received By']"/>
+            <!-- line under Prepared By, no user name; same as dot matrix (views/dotmatrix_dispatch_slip.xml) -->
+            <t t-set="dm_sign_stroke_just" t-value="True"/>
+            <!-- Letterhead per warehouse: the warehouse of this delivery's operation type (Delivery Order letterhead) -->
+            <t t-set="dm_warehouse" t-value="o.sudo().picking_type_id.warehouse_id"/>
+            <t t-set="dm_kind" t-value="'do'"/>
+            <!-- Signatures at the end of the content = last page only -->
+            <div class="dm-closing" name="dm_closing">
+                <t t-call="dm_invoice_do_format.dm_sign"/>
+                <t t-call="dm_invoice_do_format.dm_footer_document"/>
+            </div>
+        </xpath>
+        <!-- set before the content title is rendered, which it replaces -->
+        <xpath expr="//div[hasclass('page')]/h2" position="before">
+            <t t-if="o.picking_type_code == 'outgoing'">
+                <t t-set="dm_title" t-value="'DELIVERY SLIP'"/>
+                <t t-set="dm_title_no" t-value="o.name"/>
+            </t>
+        </xpath>
+        <xpath expr="//div[hasclass('page')]/h2" position="attributes">
+            <attribute name="t-if">not dm_title</attribute>
+        </xpath>
+        <!-- Outgoing delivery: x_dm_do_column picks the columns; when partially delivered (x_delivered_partial):
+             Ordered, Delivered, Remaining. After validation Remaining = Ordered (Odoo, including the backorder) minus this
+             delivery's ordered quantity, which Odoo lowers to the delivered quantity when the rest becomes a backorder.
+             Before validation: Ordered - Delivered. Also read by dm_delivery_aggregated_uom; unset there: Delivered only. -->
+        <xpath expr="//div[hasclass('page')]/h2" position="before">
+            <t t-set="dm_mode_column" t-value="o.company_id.x_dm_do_column or 'delivered'"/>
+            <t t-set="dm_hide_delivered" t-value="o.picking_type_code == 'outgoing' and not o.x_delivered_partial and dm_mode_column == 'ordered'"/>
+            <t t-set="dm_hide_ordered" t-value="o.picking_type_code == 'outgoing' and not o.x_delivered_partial and dm_mode_column == 'delivered'"/>
+            <t t-set="dm_show_remainder" t-value="o.picking_type_code == 'outgoing' and o.x_delivered_partial"/>
+            <!-- The ordered quantity of this delivery's lines per Odoo aggregated line key (key, quantity), for
+                 Remaining after validation. Only when needed. -->
+            <t t-if="dm_show_remainder and o.state == 'done'">
+                <t t-set="dm_booking_this" t-value="[(o.move_line_ids._get_aggregated_properties(move=m)['line_key'], m.product_uom_qty) for m in o.move_ids if m.product_uom_qty]"/>
+            </t>
+        </xpath>
+        <xpath expr="//th[@name='th_sm_ordered']" position="attributes">
+            <attribute name="t-if">not dm_hide_ordered</attribute>
+        </xpath>
+        <xpath expr="//th[@name='th_sm_quantity']" position="attributes">
+            <attribute name="t-if">not dm_hide_delivered</attribute>
+        </xpath>
+        <xpath expr="//th[@name='th_sm_quantity']" position="after">
+            <th name="th_dm_sm_remainder" class="text-end" t-if="dm_show_remainder"><strong>Remaining</strong></th>
+        </xpath>
+        <!-- With lot/serial numbers on the delivery slip, Odoo does not print the Ordered column (replaced by
+             Lot/Serial): the quantity per lot is the only quantity column, so it is still printed. -->
+        <xpath expr="//th[@name='th_sml_quantity']" position="attributes">
+            <attribute name="t-if">not dm_hide_delivered or has_serial_number</attribute>
+        </xpath>
+        <!-- No Remaining in the per lot/serial table (no Ordered column) -->
+        <xpath expr="//th[@name='th_sml_quantity']" position="after">
+            <th name="th_dm_sml_remainder" class="text-end" t-if="dm_show_remainder and not has_serial_number">Remaining</th>
+        </xpath>
+        <!-- Unit entered on the sales order: Odoo 19 stores it in packaging_uom_id (product_uom is the product's unit).
+             Quantities are converted to it. Same as the dot-matrix print. -->
+        <xpath expr="//span[@t-out='format_number(move.product_uom_qty)']/.." position="replace">
+            <td class="o_td_quantity text-end" t-if="not dm_hide_ordered">
+                <t t-set="dm_unit" t-value="move.packaging_uom_id or move.product_uom"/>
+                <span class="text-nowrap" t-out="format_number(round(move.product_uom._compute_quantity(move.product_uom_qty, dm_unit, round=False), 3))"/>
+                <span t-out="(dm_unit.name or '').rsplit('-', 1)[0] if '-' in (dm_unit.name or '') and (dm_unit.name or '').rsplit('-', 1)[1].isdigit() else (dm_unit.name or '')"/>
+            </td>
+        </xpath>
+        <xpath expr="//span[@t-out='format_number(move.quantity)']/.." position="replace">
+            <td class="o_td_quantity text-end" t-if="not dm_hide_delivered">
+                <t t-set="dm_unit" t-value="move.packaging_uom_id or move.product_uom"/>
+                <span class="text-nowrap" t-out="format_number(round(move.product_uom._compute_quantity(move.quantity, dm_unit, round=False), 3))"/>
+                <span t-out="(dm_unit.name or '').rsplit('-', 1)[0] if '-' in (dm_unit.name or '') and (dm_unit.name or '').rsplit('-', 1)[1].isdigit() else (dm_unit.name or '')"/>
+            </td>
+            <!-- Remaining before validation: Ordered - Delivered (cancelled lines: 0) -->
+            <td class="o_td_quantity text-end" name="dm_sm_remainder" t-if="dm_show_remainder">
+                <t t-set="dm_unit" t-value="move.packaging_uom_id or move.product_uom"/>
+                <span class="text-nowrap" t-out="format_number(round(move.product_uom._compute_quantity(0 if move.state == 'cancel' else max(move.product_uom_qty - move.quantity, 0), dm_unit, round=False), 3))"/>
+                <span t-out="(dm_unit.name or '').rsplit('-', 1)[0] if '-' in (dm_unit.name or '') and (dm_unit.name or '').rsplit('-', 1)[1].isdigit() else (dm_unit.name or '')"/>
+            </td>
+        </xpath>
+        <xpath expr="//span[@t-out='format_number(bo_line.product_uom_qty)']/.." position="replace">
+            <td class="text-end">
+                <t t-set="dm_unit" t-value="bo_line.packaging_uom_id or bo_line.product_uom"/>
+                <span t-out="format_number(round(bo_line.product_uom._compute_quantity(bo_line.product_uom_qty, dm_unit, round=False), 3))"/>
+                <span t-out="(dm_unit.name or '').rsplit('-', 1)[0] if '-' in (dm_unit.name or '') and (dm_unit.name or '').rsplit('-', 1)[1].isdigit() else (dm_unit.name or '')"/>
+            </td>
+        </xpath>
+        <!-- Dropship: the PO's Dropship Address read from the PO (Odoo's copy on the moves is made at confirmation), else the SO
+             delivery address. sudo: for users without Sales / Purchase rights.
+             Same order as dot-matrix "Ships to" (views/dotmatrix_dispatch_slip.xml): change both. -->
+        <xpath expr="//div[@name='outgoing_delivery_address']/div" position="replace">
+            <t t-set="dm_pk_all" t-value="o.move_ids[0].partner_id or o.partner_id"/>
+            <t t-if="o.picking_type_code == 'dropship'">
+                <t t-set="dm_pk_all" t-value="(o.sudo().purchase_id | o.sudo().move_ids.purchase_line_id.order_id).dest_address_id or (o.sudo().sale_id | o.sudo().move_ids.sale_line_id.order_id).mapped(lambda s: s.partner_shipping_id or s.partner_id) or dm_pk_all"/>
+            </t>
+            <t t-foreach="dm_pk_all" t-as="dm_pk">
+                <div><strong t-out="dm_pk.name"/></div>
+                <div t-out="', '.join([x for x in [dm_pk.street, dm_pk.street2, ' '.join([y for y in [dm_pk.city, dm_pk.state_id.name, dm_pk.zip] if y]), dm_pk.phone and ('Telp: ' + dm_pk.phone)] if x])"/>
+            </t>
+        </xpath>
+        <!-- Dropship, like Receipts: title DROPSHIP and Odoo's "Vendor Address" block with the PO vendors
+             (sudo: for users without Purchase rights; no PO: the transfer contact). -->
+        <xpath expr="//div[@name='vendor_address']" position="attributes">
+            <attribute name="t-if">o.picking_type_id.code in ('incoming', 'dropship') and partner</attribute>
+        </xpath>
+        <xpath expr="//div[@name='partner_header']" position="attributes">
+            <attribute name="t-if">show_partner and o.picking_type_code != 'dropship'</attribute>
+        </xpath>
+        <xpath expr="//div[@name='partner_header']" position="after">
+            <t t-if="show_partner and o.picking_type_code == 'dropship'">
+                <div t-foreach="(o.sudo().purchase_id | o.sudo().move_ids.purchase_line_id.order_id).partner_id or partner.commercial_partner_id"
+                     t-as="dm_vendor" name="dm_dropship_vendor" t-out="dm_vendor"
+                     t-options='{"widget": "contact", "fields": ["address", "name", "phone", "vat"], "no_marker": True, "phone_icons": True}'/>
+            </t>
+        </xpath>
+        <xpath expr="//div[hasclass('page')]/h2/span[1]" position="attributes">
+            <attribute name="t-out">'DROPSHIP' if o.picking_type_code == 'dropship' else o.picking_type_id._get_code_report_name()</attribute>
+        </xpath>
+        <!-- own "Ordered" label: Odoo's Indonesian translation reads "Memerintahkan" (table per move) -->
+        <xpath expr="//th[@name='th_sm_ordered']/strong" position="replace">
+            <strong>Ordered</strong>
+        </xpath>
+        <!-- Odoo's Lot/Serial is the t-else of Ordered; Ordered can be hidden here, so Lot/Serial gets its own t-elif -->
+        <xpath expr="//th[@name='th_sml_qty_ordered']" position="replace">
+            <th name="th_sml_qty_ordered" class="text-end" t-if="not has_serial_number and not dm_hide_ordered">Ordered</th>
+        </xpath>
+        <xpath expr="//th[@name='lot_serial']" position="attributes">
+            <attribute name="t-else"/>
+            <attribute name="t-elif">has_serial_number</attribute>
+        </xpath>
+    </template>
+
+    <!-- Delivery slip after validation (aggregated lines / per lot): the entered unit, same as above -->
+    <template id="dm_delivery_aggregated_uom" inherit_id="stock.stock_report_delivery_aggregated_move_lines">
+        <xpath expr="//td[@name='move_line_aggregated_qty_ordered']" position="replace">
+            <t t-set="dm_bl" t-value="aggregated_lines[line]"/>
+            <t t-set="dm_unit" t-value="dm_bl['packaging_uom_id'] or dm_bl['product_uom']"/>
+            <!-- Ordered column: see dm_hide_ordered in dm_delivery_compact -->
+            <td class="text-end" name="move_line_aggregated_qty_ordered" t-if="not dm_hide_ordered">
+                <span t-out="format_number(round(dm_bl['product_uom']._compute_quantity(dm_bl['qty_ordered'], dm_unit, round=False), 3))"/>
+                <span t-out="(dm_unit.name or '').rsplit('-', 1)[0] if '-' in (dm_unit.name or '') and (dm_unit.name or '').rsplit('-', 1)[1].isdigit() else (dm_unit.name or '')"/>
+            </td>
+        </xpath>
+        <xpath expr="//td[@name='move_line_aggregated_quantity']" position="replace">
+            <!-- Delivered column: see dm_hide_delivered in dm_delivery_compact -->
+            <td class="text-end" name="move_line_aggregated_quantity" t-if="not dm_hide_delivered">
+                <span t-out="format_number(round(dm_bl['product_uom']._compute_quantity(dm_bl['quantity'], dm_unit, round=False), 3))"/>
+                <span t-out="(dm_unit.name or '').rsplit('-', 1)[0] if '-' in (dm_unit.name or '') and (dm_unit.name or '').rsplit('-', 1)[1].isdigit() else (dm_unit.name or '')"/>
+            </td>
+            <!-- Remaining after validation: Ordered - the ordered quantity of this delivery's lines with the same key -->
+            <td class="text-end" name="dm_move_line_aggregated_remainder" t-if="dm_show_remainder">
+                <span t-out="format_number(round(dm_bl['product_uom']._compute_quantity(max(dm_bl['qty_ordered'] - sum([q for k, q in (dm_booking_this or []) if line.startswith(k)]), 0), dm_unit, round=False), 3))"/>
+                <span t-out="(dm_unit.name or '').rsplit('-', 1)[0] if '-' in (dm_unit.name or '') and (dm_unit.name or '').rsplit('-', 1)[1].isdigit() else (dm_unit.name or '')"/>
+            </td>
+        </xpath>
+    </template>
+    <template id="dm_delivery_serial_uom" inherit_id="stock.stock_report_delivery_has_serial_move_line">
+        <xpath expr="//td[@name='move_line_lot_quantity']" position="replace">
+            <td class="text-end" name="move_line_lot_quantity">
+                <t t-set="dm_unit" t-value="move_line.move_id.packaging_uom_id or move_line.product_uom_id"/>
+                <span t-out="format_number(round(move_line.product_uom_id._compute_quantity(move_line.quantity, dm_unit, round=False), 3))"/>
+                <span t-out="(dm_unit.name or '').rsplit('-', 1)[0] if '-' in (dm_unit.name or '') and (dm_unit.name or '').rsplit('-', 1)[1].isdigit() else (dm_unit.name or '')"/>
+            </td>
+        </xpath>
+    </template>
+
+    <!-- Quotation / Sales Order (also PRO-FORMA): paper, letterhead, footer and signatures same as the
+         invoice; recipient and summary same as the invoice and the dot-matrix quotation print. -->
+    <template id="dm_saleorder_compact" inherit_id="sale.report_saleorder_document">
+        <xpath expr="//div[hasclass('page')]" position="before">
+            <t t-call="dm_invoice_do_format.dm_compact_style"/>
+        </xpath>
+        <xpath expr="//div[hasclass('page')]" position="inside">
+            <t t-set="dm_layout" t-value="True"/>
+            <!-- same as <signature> in views/dotmatrix_quotation.xml -->
+            <t t-set="dm_sign_labels" t-value="['Prepared By', 'Customer']"/>
+            <t t-set="dm_letterhead_tel" t-value="True"/>
+            <!-- Letterhead per warehouse: the Warehouse on the Sales Order (Sales Order letterhead) -->
+            <t t-set="dm_warehouse" t-value="doc.sudo().warehouse_id"/>
+            <t t-set="dm_kind" t-value="'so'"/>
+        </xpath>
+        <!-- Recipient: name, short address (same rules as the invoice), Tax ID if any -->
+        <xpath expr="//t[@t-set='forced_vat']" position="after">
+            <t t-set="dm_address_recipient" t-value="(doc.partner_id.street or '').strip() or ', '.join([x for x in [doc.partner_id.city, doc.partner_id.state_id.name, doc.partner_id.country_id.name] if x])"/>
+        </xpath>
+        <xpath expr="//t[@t-set='address']/div[@t-field='doc.partner_id']" position="attributes">
+            <attribute name="t-options">{"widget": "contact", "fields": ["name"], "no_marker": True}</attribute>
+        </xpath>
+        <xpath expr="//t[@t-set='address']/div[@t-field='doc.partner_id']" position="after">
+            <div name="dm_address_recipient" t-if="dm_address_recipient" t-out="dm_address_recipient"/>
+        </xpath>
+        <!-- The separate billing/shipping address block is not printed (same as the invoice) -->
+        <xpath expr="//t[@t-set='information_block']" position="after">
+            <t t-set="information_block" t-value="None"/>
+        </xpath>
+        <!-- Salesperson column -> Sales (Employee) if filled, if empty Salesperson (same as the invoice) -->
+        <xpath expr="//div[@id='informations']/div[@t-if='doc.user_id.name']" position="replace">
+            <!-- sudo(): the employee may belong to a company the user has not ticked or cannot access; only the name is read -->
+            <t t-set="dm_sales" t-value="doc.x_sales_employee_id.sudo().name or doc.user_id.name"/>
+            <div class="col" t-if="dm_sales" name="dm_sales">
+                <strong>Sales</strong>
+                <div t-out="dm_sales"/>
+            </div>
+        </xpath>
+        <!-- Discount column same as the invoice (x_dm_column_discount): Disc.%, "Disc Rp", or no column when there is no discount;
+             the Taxes column is not rendered and Amount includes VAT (Odoo's own: hide_taxes_details), same as the invoice -->
+        <xpath expr="//t[@t-set='display_discount']" position="attributes">
+            <attribute name="t-value">bool(doc.x_dm_column_discount)</attribute>
+        </xpath>
+        <xpath expr="//th[@name='th_discount']/span" position="attributes">
+            <attribute name="t-if">doc.x_dm_column_discount != 'rp'</attribute>
+        </xpath>
+        <xpath expr="//th[@name='th_discount']/span" position="after">
+            <span t-else="">Disc Rp</span>
+        </xpath>
+        <xpath expr="//t[@t-set='hide_taxes_details']" position="attributes">
+            <attribute name="t-value">True</attribute>
+        </xpath>
+        <!-- Unit = the entered unit, without the "-number" suffix (DUS-24 -> DUS) -->
+        <xpath expr="//td[@name='td_product_quantity']/span[@t-field='line.product_uom_id']" position="attributes">
+            <attribute name="t-field"></attribute>
+            <attribute name="t-out">(line.product_uom_id.name or '').rsplit('-', 1)[0] if '-' in (line.product_uom_id.name or '') and (line.product_uom_id.name or '').rsplit('-', 1)[1].isdigit() else (line.product_uom_id.name or '')</attribute>
+        </xpath>
+        <!-- Unit = the entered unit, without the conversion line to the product unit -->
+        <xpath expr="//td[@name='td_product_quantity']/span[@t-if='line.product_uom_id != line.product_id.uom_id']" position="attributes">
+            <attribute name="t-if">False</attribute>
+        </xpath>
+        <!-- Disc.% / Disc Rp printed as on the invoice -->
+        <xpath expr="//td[@name='td_product_discount']//span[@t-field='line.discount']" position="attributes">
+            <attribute name="t-if">doc.x_dm_column_discount != 'rp'</attribute>
+            <attribute name="t-field"></attribute>
+            <attribute name="t-out">('x_discount_label' in line and line.x_discount_label) or ('%.2f' % line.discount).rstrip('0').rstrip('.').replace('.', ',')</attribute>
+        </xpath>
+        <xpath expr="//td[@name='td_product_discount']//span" position="after">
+            <span t-else="" t-out="line.x_discount_rp_printout" t-options="{'widget': 'float', 'precision': doc.currency_id.decimal_places}"/>
+        </xpath>
+        <!-- Closing at the end of the content (= last page only): signatures (left) + totals table (right,
+             moved from so_total_summary). Notes / payment terms stay above it, as wide as the paper. -->
+        <xpath expr="//div[hasclass('page')]" position="inside">
+            <div class="dm-closing" name="dm_closing">
+                <table class="dm-closing-table o_ignore_layout_styling">
+                    <tr>
+                        <td class="dm-signature-cell"><t t-call="dm_invoice_do_format.dm_sign"/></td>
+                        <td class="dm-total-cell dm-total-roomy" name="dm_total_cell"/>
+                    </tr>
+                </table>
+                <t t-call="dm_invoice_do_format.dm_footer_document"/>
+            </div>
+        </xpath>
+        <xpath expr="//td[@name='dm_total_cell']" position="inside">
+            <xpath expr="//div[@name='so_total_summary']//table[hasclass('o_total_table')]" position="move"/>
+        </xpath>
+        <!-- Summary same as the invoice and dot matrix: Total Discount and Total -->
+        <xpath expr="//t[@t-call='sale.document_tax_totals']" position="replace">
+            <t t-set="dm_lines" t-value="doc.order_line.filtered(lambda l: not l.display_type and not l.is_downpayment)"/>
+            <t t-set="dm_total_discount" t-value="doc.currency_id.round(sum([l.product_uom_qty * l.price_unit * l.discount / 100.0 for l in dm_lines]))"/>
+            <tr>
+                <td>Total Discount</td>
+                <td class="text-end"><span class="text-nowrap" t-out="dm_total_discount" t-options='{"widget": "monetary", "display_currency": doc.currency_id}'/></td>
+            </tr>
+            <tr class="fw-bold">
+                <td>Total</td>
+                <td class="text-end"><span class="text-nowrap" t-field="doc.amount_total"/></td>
+            </tr>
+        </xpath>
+    </template>
+
+    <template id="dm_picking_compact" inherit_id="stock.report_picking">
+        <xpath expr="//div[hasclass('page')]" position="before">
+            <t t-call="dm_invoice_do_format.dm_compact_style"/>
+        </xpath>
+        <!-- "Warehouse:" only when its operation type has a warehouse (a label without a value is not printed) -->
+        <xpath expr="//div[@name='div_warehouse']" position="attributes">
+            <attribute name="t-if">o.picking_type_id.warehouse_id</attribute>
+        </xpath>
+    </template>
+</odoo>

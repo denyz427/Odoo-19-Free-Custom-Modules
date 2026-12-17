@@ -1,0 +1,894 @@
+# Indonesian translation of the module dm_transaction_seal.
+# Shown to users whose language is Indonesian (Bahasa Indonesia); everyone else sees the English text.
+msgid ""
+msgstr ""
+"Project-Id-Version: Odoo Server 19.0\n"
+"Language: id\n"
+"MIME-Version: 1.0\n"
+"Content-Type: text/plain; charset=UTF-8\n"
+"Content-Transfer-Encoding: \n"
+"Plural-Forms: nplurals=1; plural=0;\n"
+
+#. module: dm_transaction_seal
+#. odoo-javascript
+#: code:addons/dm_transaction_seal/static/src/insertion/insertion.xml:0
+#: code:addons/dm_transaction_seal/static/src/insertion/insertion_dialog.js:0
+msgid "Insert Order"
+msgstr "Sisipkan Pesanan"
+
+#. module: dm_transaction_seal
+#. odoo-javascript
+#: code:addons/dm_transaction_seal/static/src/insertion/insertion_dialog.js:0
+msgid "The list of number gaps could not be loaded."
+msgstr "Daftar celah nomor tidak bisa dimuat."
+
+#. module: dm_transaction_seal
+#. odoo-javascript
+#: code:addons/dm_transaction_seal/static/src/insertion/insertion_dialog.js:0
+msgid "Receipt number format not recognised. Example of a number in this POS: %s."
+msgstr "Format nomor struk tidak dikenali. Contoh nomor di POS ini: %s."
+
+#. module: dm_transaction_seal
+#. odoo-javascript
+#: code:addons/dm_transaction_seal/static/src/insertion/insertion_dialog.js:0
+msgid "That receipt number belongs to another POS."
+msgstr "Nomor struk itu milik POS lain."
+
+#. module: dm_transaction_seal
+#. odoo-javascript
+#: code:addons/dm_transaction_seal/static/src/insertion/insertion_dialog.js:0
+msgid "That receipt number has never been used. Leave it empty to use the next number."
+msgstr "Nomor struk itu belum pernah dipakai. Kosongkan untuk memakai nomor berikutnya."
+
+#. module: dm_transaction_seal
+#. odoo-javascript
+#: code:addons/dm_transaction_seal/static/src/insertion/insertion_dialog.js:0
+msgid "That receipt number is already used."
+msgstr "Nomor struk itu sudah dipakai."
+
+#. module: dm_transaction_seal
+#. odoo-javascript
+#: code:addons/dm_transaction_seal/static/src/insertion/insertion_dialog.js:0
+msgid "Fill in the order date and time."
+msgstr "Isi tanggal dan jam pesanan."
+
+#. module: dm_transaction_seal
+#. odoo-javascript
+#: code:addons/dm_transaction_seal/static/src/insertion/insertion_dialog.js:0
+msgid "The date and time must be before now."
+msgstr "Tanggal dan jam harus sebelum sekarang."
+
+#. module: dm_transaction_seal
+#. odoo-javascript
+#: code:addons/dm_transaction_seal/static/src/insertion/insertion_dialog.js:0
+msgid "The POS is offline. Insert Order is only possible while online."
+msgstr "POS sedang offline. Sisipkan Pesanan hanya bisa saat online."
+
+#. module: dm_transaction_seal
+#. odoo-javascript
+#: code:addons/dm_transaction_seal/static/src/insertion/insertion_dialog.js:0
+msgid "The receipt number could not be checked with the server. Try again."
+msgstr "Nomor struk tidak bisa dicek ke server. Coba lagi."
+
+#. module: dm_transaction_seal
+#. odoo-javascript
+#: code:addons/dm_transaction_seal/static/src/insertion/insertion_dialog.js:0
+msgid "Inserted order started: add its products, then pay as usual."
+msgstr "Pesanan sisipan dimulai: tambahkan produknya, lalu bayar seperti biasa."
+
+#. module: dm_transaction_seal
+#. odoo-javascript
+#: code:addons/dm_transaction_seal/static/src/insertion/insertion_dialog.xml:0
+#: model:ir.model.fields,field_description:dm_transaction_seal.field_x_dm_seal_memo__x_cashier
+msgid "Cashier"
+msgstr "Kasir"
+
+#. module: dm_transaction_seal
+#. odoo-javascript
+#: code:addons/dm_transaction_seal/static/src/insertion/insertion_dialog.xml:0
+#: model:ir.model.fields,field_description:dm_transaction_seal.field_x_dm_seal_check__x_reason
+#: model_terms:ir.ui.view,arch_db:dm_transaction_seal.view_pos_order_form_insertion
+msgid "Reason"
+msgstr "Alasan"
+
+#. module: dm_transaction_seal
+#. odoo-javascript
+#: code:addons/dm_transaction_seal/static/src/insertion/insertion_dialog.xml:0
+msgid "To replace a transaction that went missing, after it was checked (e.g. CCTV). The order is created and paid as\n                usual; its date, receipt number and cashier follow this form, also on its receipt."
+msgstr "Untuk mengganti transaksi yang hilang, setelah dicek (mis. CCTV). Pesanan dibuat dan dibayar seperti\n                biasa; tanggal, nomor struk dan kasirnya mengikuti isian ini, juga di struknya."
+
+#. module: dm_transaction_seal
+#. odoo-javascript
+#: code:addons/dm_transaction_seal/static/src/insertion/insertion_dialog.xml:0
+msgid "Order date and time"
+msgstr "Tanggal dan jam pesanan"
+
+#. module: dm_transaction_seal
+#. odoo-javascript
+#: code:addons/dm_transaction_seal/static/src/insertion/insertion_dialog.xml:0
+msgid "Receipt number"
+msgstr "Nomor struk"
+
+#. module: dm_transaction_seal
+#. odoo-javascript
+#: code:addons/dm_transaction_seal/static/src/insertion/insertion_dialog.xml:0
+msgid "(optional)"
+msgstr "(boleh kosong)"
+
+#. module: dm_transaction_seal
+#. odoo-javascript
+#: code:addons/dm_transaction_seal/static/src/insertion/insertion_dialog.xml:0
+msgid "Leave empty for the next number"
+msgstr "Kosongkan untuk nomor berikutnya"
+
+#. module: dm_transaction_seal
+#. odoo-javascript
+#: code:addons/dm_transaction_seal/static/src/insertion/insertion_dialog.xml:0
+msgid "Fill in the missing receipt number if it is known."
+msgstr "Isi dengan nomor struk yang hilang bila diketahui."
+
+#. module: dm_transaction_seal
+#. odoo-javascript
+#: code:addons/dm_transaction_seal/static/src/insertion/insertion_dialog.xml:0
+msgid "Fills number gap"
+msgstr "Mengisi celah nomor"
+
+#. module: dm_transaction_seal
+#. odoo-javascript
+#: code:addons/dm_transaction_seal/static/src/insertion/insertion_dialog.xml:0
+msgid "Does not fill a gap"
+msgstr "Tidak mengisi celah"
+
+#. module: dm_transaction_seal
+#. odoo-javascript
+#: code:addons/dm_transaction_seal/static/src/insertion/insertion_dialog.xml:0
+msgid "E.g. receipt 2625-1-1102110 missing, per CCTV 25/11 14:30"
+msgstr "Mis. struk 2625-1-1102110 hilang, sesuai CCTV 25/11 14:30"
+
+#. module: dm_transaction_seal
+#. odoo-javascript
+#: code:addons/dm_transaction_seal/static/src/insertion/insertion_dialog.xml:0
+msgid "Start Inserted Order"
+msgstr "Mulai Pesanan Sisipan"
+
+#. module: dm_transaction_seal
+#. odoo-javascript
+#: code:addons/dm_transaction_seal/static/src/insertion/insertion_dialog.xml:0
+msgid "Cancel"
+msgstr "Batal"
+
+#. module: dm_transaction_seal
+#. odoo-javascript
+#: code:addons/dm_transaction_seal/static/src/insertion/insertion_patch.js:0
+msgid "Inserted order %s"
+msgstr "Pesanan sisipan %s"
+
+#. module: dm_transaction_seal
+#. odoo-javascript
+#: code:addons/dm_transaction_seal/static/src/seal/seal_patch.js:0
+msgid "Transaction Seal is not active yet"
+msgstr "Segel Transaksi belum aktif"
+
+#. module: dm_transaction_seal
+#: model:base.automation,name:dm_transaction_seal.automation_insertion_order
+#: model:ir.actions.server,name:dm_transaction_seal.action_insertion_order
+msgid "DM POS: inserted orders only by the Administrator"
+msgstr "DM POS: pesanan sisipan hanya oleh Administrator"
+
+#. module: dm_transaction_seal
+#: model:base.automation,name:dm_transaction_seal.automation_seal_check_change
+#: model:ir.actions.server,name:dm_transaction_seal.action_seal_check_change
+msgid "DM POS: seal, Needs Review change by Point of Sale / Administrator"
+msgstr "DM POS: segel, perubahan Perlu Dicek oleh Point of Sale / Administrator"
+
+#. module: dm_transaction_seal
+#: model:base.automation,name:dm_transaction_seal.automation_seal_check_status
+#: model:ir.actions.server,name:dm_transaction_seal.action_seal_check_status
+msgid "DM POS: seal, Needs Review status"
+msgstr "DM POS: segel, status Perlu Dicek"
+
+#. module: dm_transaction_seal
+#: model:base.automation,name:dm_transaction_seal.automation_seal_device_company
+#: model:ir.actions.server,name:dm_transaction_seal.action_seal_device_company
+msgid "DM POS: seal, device company"
+msgstr "DM POS: segel, perusahaan perangkat"
+
+#. module: dm_transaction_seal
+#: model:base.automation,name:dm_transaction_seal.automation_seal_gap_change
+#: model:ir.actions.server,name:dm_transaction_seal.action_seal_gap_change
+msgid "DM POS: seal, gap change by Point of Sale / Administrator"
+msgstr "DM POS: segel, perubahan celah oleh Point of Sale / Administrator"
+
+#. module: dm_transaction_seal
+#: model:base.automation,name:dm_transaction_seal.automation_seal_gap_status
+#: model:ir.actions.server,name:dm_transaction_seal.action_seal_gap_status
+msgid "DM POS: seal, gap status"
+msgstr "DM POS: segel, status celah"
+
+#. module: dm_transaction_seal
+#: model:base.automation,name:dm_transaction_seal.automation_seal_heartbeat
+#: model:ir.actions.server,name:dm_transaction_seal.action_seal_heartbeat
+msgid "DM POS: seal, device heartbeat"
+msgstr "DM POS: segel, detak perangkat"
+
+#. module: dm_transaction_seal
+#: model:base.automation,name:dm_transaction_seal.automation_seal_memo_fresh
+#: model:ir.actions.server,name:dm_transaction_seal.action_seal_memo_fresh
+msgid "DM POS: seal, process new record"
+msgstr "DM POS: segel, proses catatan baru"
+
+#. module: dm_transaction_seal
+#: model:base.automation,name:dm_transaction_seal.automation_seal_number_base
+#: model:ir.actions.server,name:dm_transaction_seal.action_seal_number_base
+msgid "DM POS: seal, device baseline number"
+msgstr "DM POS: segel, nomor dasar perangkat"
+
+#. module: dm_transaction_seal
+#: model:base.automation,name:dm_transaction_seal.automation_seal_order_paid
+#: model:ir.actions.server,name:dm_transaction_seal.action_seal_order_paid
+msgid "DM POS: seal, compare when the order is paid"
+msgstr "DM POS: segel, bandingkan saat order dibayar"
+
+#. module: dm_transaction_seal
+#: model:ir.actions.act_window,help:dm_transaction_seal.action_seal_check_list
+msgid "<p>No backup files held by the POS yet.</p>\n            <p>Backup files whose contents changed, have no seal, or do not match the record made at payment are not sent to\n               the server automatically; they appear here to be decided.</p>"
+msgstr "<p>Belum ada file backup yang ditahan POS.</p>\n            <p>File backup yang isinya berubah, tanpa segel, atau tidak cocok dengan catatan saat bayar tidak dikirim ke\n               server secara otomatis; ia muncul di sini untuk diputuskan.</p>"
+
+#. module: dm_transaction_seal
+#: model:ir.actions.act_window,help:dm_transaction_seal.action_seal_difference
+msgid "<p>No orders differ from the record made at payment.</p>"
+msgstr "<p>Tidak ada order yang berbeda dari catatan saat bayar.</p>"
+
+#. module: dm_transaction_seal
+#: model:ir.actions.act_window,help:dm_transaction_seal.action_seal_gap_list
+msgid "<p>No transaction numbers are missing.</p>"
+msgstr "<p>Tidak ada nomor transaksi yang hilang.</p>"
+
+#. module: dm_transaction_seal
+#: model:ir.actions.act_window,help:dm_transaction_seal.action_seal_no_until
+msgid "<p>All recorded transactions have reached the server.</p>\n            <p>Here: transactions recorded at payment whose order is not on the server yet. Normal for a short while\n               (POS offline); if it lasts long, the order may have been deleted from the POS before it was sent.</p>"
+msgstr "<p>Semua transaksi yang tercatat sudah sampai di server.</p>\n            <p>Di sini: transaksi yang tercatat saat dibayar tetapi ordernya belum ada di server. Wajar untuk sebentar\n               (POS offline); bila lama, ordernya mungkin terhapus dari POS sebelum terkirim.</p>"
+
+#. module: dm_transaction_seal
+#: model:ir.actions.act_window,name:dm_transaction_seal.action_seal_check_list
+#: model:ir.ui.menu,name:dm_transaction_seal.menu_seal_check
+#: model_terms:ir.ui.view,arch_db:dm_transaction_seal.view_seal_check_form
+#: model_terms:ir.ui.view,arch_db:dm_transaction_seal.view_seal_check_list
+msgid "Needs Review"
+msgstr "Perlu Dicek"
+
+#. module: dm_transaction_seal
+#: model:ir.actions.act_window,name:dm_transaction_seal.action_seal_device_list
+#: model:ir.ui.menu,name:dm_transaction_seal.menu_seal_device
+msgid "Devices"
+msgstr "Perangkat"
+
+#. module: dm_transaction_seal
+#: model:ir.actions.act_window,name:dm_transaction_seal.action_seal_difference
+#: model:ir.model.fields,field_description:dm_transaction_seal.field_x_dm_seal_memo__x_difference
+#: model:ir.ui.menu,name:dm_transaction_seal.menu_seal_difference
+#: model_terms:ir.ui.view,arch_db:dm_transaction_seal.view_seal_memo_form
+msgid "Differences"
+msgstr "Perbedaan"
+
+#. module: dm_transaction_seal
+#: model:ir.actions.act_window,name:dm_transaction_seal.action_seal_gap_list
+#: model:ir.ui.menu,name:dm_transaction_seal.menu_seal_gap
+#: model_terms:ir.ui.view,arch_db:dm_transaction_seal.view_seal_gap_form
+#: model_terms:ir.ui.view,arch_db:dm_transaction_seal.view_seal_gap_list
+msgid "Number Gaps"
+msgstr "Celah Nomor"
+
+#. module: dm_transaction_seal
+#: model:ir.actions.act_window,name:dm_transaction_seal.action_seal_memo_list
+#: model:ir.ui.menu,name:dm_transaction_seal.menu_seal_memo
+#: model_terms:ir.ui.view,arch_db:dm_transaction_seal.view_seal_memo_form
+#: model_terms:ir.ui.view,arch_db:dm_transaction_seal.view_seal_memo_list
+msgid "Transaction Records"
+msgstr "Catatan Transaksi"
+
+#. module: dm_transaction_seal
+#: model:ir.actions.act_window,name:dm_transaction_seal.action_seal_no_until
+#: model:ir.ui.menu,name:dm_transaction_seal.menu_seal_no_until
+msgid "Orders Not Received"
+msgstr "Order Tidak Sampai"
+
+#. module: dm_transaction_seal
+#: model:ir.actions.server,name:dm_transaction_seal.action_seal_check_file
+#: model_terms:ir.ui.view,arch_db:dm_transaction_seal.view_seal_check_form
+msgid "Create Order from File Version"
+msgstr "Buat Order dari Versi File"
+
+#. module: dm_transaction_seal
+#: model:ir.actions.server,name:dm_transaction_seal.action_seal_check_original
+#: model_terms:ir.ui.view,arch_db:dm_transaction_seal.view_seal_check_form
+msgid "Create Order from Original Version"
+msgstr "Buat Order dari Versi Asli"
+
+#. module: dm_transaction_seal
+#: model:ir.actions.server,name:dm_transaction_seal.action_seal_check_reject
+#: model_terms:ir.ui.view,arch_db:dm_transaction_seal.view_seal_check_form
+msgid "Reject"
+msgstr "Tolak"
+
+#. module: dm_transaction_seal
+#: model:ir.actions.server,name:dm_transaction_seal.action_seal_compare
+msgid "DM POS: seal, compare record with order"
+msgstr "DM POS: segel, bandingkan catatan dengan order"
+
+#. module: dm_transaction_seal
+#: model:ir.actions.server,name:dm_transaction_seal.action_seal_gap_endpoint
+msgid "DM POS: seal, gap at the end of the numbers"
+msgstr "DM POS: segel, celah di ujung nomor"
+
+#. module: dm_transaction_seal
+#: model:ir.actions.server,name:dm_transaction_seal.action_seal_grant_access
+msgid "DM POS: Transaction Seal access rights"
+msgstr "DM POS: hak akses Segel Transaksi"
+
+#. module: dm_transaction_seal
+#: model:ir.actions.server,name:dm_transaction_seal.action_seal_memo_create_order
+#: model_terms:ir.ui.view,arch_db:dm_transaction_seal.view_seal_memo_form
+msgid "Create Order from This Record"
+msgstr "Buat Order dari Catatan Ini"
+
+#. module: dm_transaction_seal
+#: model:ir.actions.server,name:dm_transaction_seal.action_seal_order_from_data
+msgid "DM POS: seal, order from POS data"
+msgstr "DM POS: segel, order dari data POS"
+
+#. module: dm_transaction_seal
+#: model:ir.model,name:dm_transaction_seal.model_x_dm_seal_check
+msgid "Needs Review (Seal)"
+msgstr "Perlu Dicek (Segel)"
+
+#. module: dm_transaction_seal
+#: model:ir.model,name:dm_transaction_seal.model_x_dm_seal_device
+msgid "POS Seal Device"
+msgstr "Perangkat Segel POS"
+
+#. module: dm_transaction_seal
+#: model:ir.model,name:dm_transaction_seal.model_x_dm_seal_gap
+msgid "Seal Number Gap"
+msgstr "Celah Nomor Segel"
+
+#. module: dm_transaction_seal
+#: model:ir.model,name:dm_transaction_seal.model_x_dm_seal_memo
+msgid "Transaction Seal Record"
+msgstr "Catatan Segel Transaksi"
+
+#. module: dm_transaction_seal
+#: model:ir.model.fields,field_description:dm_transaction_seal.field_pos_order_x_dm_insert_at
+msgid "Inserted on"
+msgstr "Disisipkan pada"
+
+#. module: dm_transaction_seal
+#: model:ir.model.fields,field_description:dm_transaction_seal.field_pos_order_x_dm_insert_by
+msgid "Inserted by"
+msgstr "Disisipkan oleh"
+
+#. module: dm_transaction_seal
+#: model:ir.model.fields,field_description:dm_transaction_seal.field_pos_order_x_dm_insert_date
+msgid "Insertion Date"
+msgstr "Tanggal Sisipan"
+
+#. module: dm_transaction_seal
+#: model:ir.model.fields,field_description:dm_transaction_seal.field_pos_order_x_dm_insert_gap_id
+msgid "Fills Gap"
+msgstr "Mengisi Celah"
+
+#. module: dm_transaction_seal
+#: model:ir.model.fields,field_description:dm_transaction_seal.field_pos_order_x_dm_insert_reason
+msgid "Insertion Reason"
+msgstr "Alasan Sisipan"
+
+#. module: dm_transaction_seal
+#: model:ir.model.fields,field_description:dm_transaction_seal.field_pos_order_x_dm_insertion
+msgid "Inserted Order"
+msgstr "Pesanan Sisipan"
+
+#. module: dm_transaction_seal
+#: model:ir.model.fields,field_description:dm_transaction_seal.field_x_dm_seal_check__x_company_id
+#: model:ir.model.fields,field_description:dm_transaction_seal.field_x_dm_seal_device__x_company_id
+#: model:ir.model.fields,field_description:dm_transaction_seal.field_x_dm_seal_gap__x_company_id
+#: model:ir.model.fields,field_description:dm_transaction_seal.field_x_dm_seal_memo__x_company_id
+msgid "Company"
+msgstr "Perusahaan"
+
+#. module: dm_transaction_seal
+#: model:ir.model.fields,field_description:dm_transaction_seal.field_x_dm_seal_check__x_data_file
+msgid "Order Data in File"
+msgstr "Data Order di File"
+
+#. module: dm_transaction_seal
+#: model:ir.model.fields,field_description:dm_transaction_seal.field_x_dm_seal_check__x_decided_at
+msgid "Decided on"
+msgstr "Diputuskan pada"
+
+#. module: dm_transaction_seal
+#: model:ir.model.fields,field_description:dm_transaction_seal.field_x_dm_seal_check__x_decided_by
+msgid "Decided by"
+msgstr "Diputuskan oleh"
+
+#. module: dm_transaction_seal
+#: model:ir.model.fields,field_description:dm_transaction_seal.field_x_dm_seal_check__x_device_id
+msgid "Reported by Device"
+msgstr "Dilaporkan oleh Perangkat"
+
+#. module: dm_transaction_seal
+#: model:ir.model.fields,field_description:dm_transaction_seal.field_x_dm_seal_check__x_memo_id
+msgid "Record at Payment"
+msgstr "Catatan saat Bayar"
+
+#. module: dm_transaction_seal
+#: model:ir.model.fields,field_description:dm_transaction_seal.field_x_dm_seal_check__x_name
+#: model:ir.model.fields,field_description:dm_transaction_seal.field_x_dm_seal_device__x_name
+msgid "Name"
+msgstr "Nama"
+
+#. module: dm_transaction_seal
+#: model:ir.model.fields,field_description:dm_transaction_seal.field_x_dm_seal_check__x_ticket
+#: model:ir.model.fields,field_description:dm_transaction_seal.field_x_dm_seal_memo__x_ticket
+msgid "Receipt Number"
+msgstr "Nomor Struk"
+
+#. module: dm_transaction_seal
+#: model:ir.model.fields,field_description:dm_transaction_seal.field_x_dm_seal_device__x_code_odoo
+#: model:ir.model.fields,field_description:dm_transaction_seal.field_x_dm_seal_memo__x_code_odoo
+msgid "Odoo Device Code"
+msgstr "Kode Perangkat Odoo"
+
+#. module: dm_transaction_seal
+#: model:ir.model.fields,field_description:dm_transaction_seal.field_x_dm_seal_device__x_heartbeat_pc
+msgid "Last Heartbeat (PC Clock)"
+msgstr "Detak Terakhir (Jam PC)"
+
+#. module: dm_transaction_seal
+#: model:ir.model.fields,field_description:dm_transaction_seal.field_x_dm_seal_device__x_last_memo
+msgid "Last Processed by Server"
+msgstr "Terakhir Diproses Server"
+
+#. module: dm_transaction_seal
+#: model:ir.model.fields,field_description:dm_transaction_seal.field_x_dm_seal_device__x_last_online
+msgid "Last Online (Server Clock)"
+msgstr "Terakhir Online (Jam Server)"
+
+#. module: dm_transaction_seal
+#: model:ir.model.fields,field_description:dm_transaction_seal.field_x_dm_seal_device__x_lock
+msgid "Device ID"
+msgstr "ID Perangkat"
+
+#. module: dm_transaction_seal
+#: model:ir.model.fields,field_description:dm_transaction_seal.field_x_dm_seal_device__x_number_base
+msgid "Baseline Number"
+msgstr "Nomor Dasar"
+
+#. module: dm_transaction_seal
+#: model:ir.model.fields,field_description:dm_transaction_seal.field_x_dm_seal_device__x_number_reporting
+msgid "Last Number (POS Report)"
+msgstr "Nomor Terakhir (Laporan POS)"
+
+#. module: dm_transaction_seal
+#: model:ir.model.fields,field_description:dm_transaction_seal.field_x_dm_seal_device__x_pending_sent
+msgid "Unsent Records"
+msgstr "Catatan Belum Terkirim"
+
+#. module: dm_transaction_seal
+#: model:ir.model.fields,field_description:dm_transaction_seal.field_x_dm_seal_gap__x_amount
+msgid "Missing Count"
+msgstr "Jumlah Hilang"
+
+#. module: dm_transaction_seal
+#: model:ir.model.fields,field_description:dm_transaction_seal.field_x_dm_seal_gap__x_decided_at
+msgid "Status Changed on"
+msgstr "Status Diubah pada"
+
+#. module: dm_transaction_seal
+#: model:ir.model.fields,field_description:dm_transaction_seal.field_x_dm_seal_gap__x_decided_by
+msgid "Status Changed by"
+msgstr "Status Diubah oleh"
+
+#. module: dm_transaction_seal
+#: model:ir.model.fields,field_description:dm_transaction_seal.field_x_dm_seal_gap__x_device_id
+#: model:ir.model.fields,field_description:dm_transaction_seal.field_x_dm_seal_memo__x_device_id
+#: model_terms:ir.ui.view,arch_db:dm_transaction_seal.view_seal_device_form
+#: model_terms:ir.ui.view,arch_db:dm_transaction_seal.view_seal_device_list
+#: model_terms:ir.ui.view,arch_db:dm_transaction_seal.view_seal_gap_search
+#: model_terms:ir.ui.view,arch_db:dm_transaction_seal.view_seal_memo_search
+msgid "Device"
+msgstr "Perangkat"
+
+#. module: dm_transaction_seal
+#: model:ir.model.fields,field_description:dm_transaction_seal.field_x_dm_seal_gap__x_memo
+#: model_terms:ir.ui.view,arch_db:dm_transaction_seal.view_seal_gap_form
+msgid "Explanation"
+msgstr "Penjelasan"
+
+#. module: dm_transaction_seal
+#: model:ir.model.fields,field_description:dm_transaction_seal.field_x_dm_seal_gap__x_name
+msgid "Gap"
+msgstr "Celah"
+
+#. module: dm_transaction_seal
+#: model:ir.model.fields,field_description:dm_transaction_seal.field_x_dm_seal_gap__x_order_id
+msgid "Filled with Order"
+msgstr "Diisi dengan Order"
+
+#. module: dm_transaction_seal
+#: model:ir.model.fields,field_description:dm_transaction_seal.field_x_dm_seal_gap__x_since
+msgid "From Number"
+msgstr "Dari Nomor"
+
+#. module: dm_transaction_seal
+#: model:ir.model.fields,field_description:dm_transaction_seal.field_x_dm_seal_gap__x_source
+msgid "Detected from"
+msgstr "Terdeteksi dari"
+
+#. module: dm_transaction_seal
+#: model:ir.model.fields,field_description:dm_transaction_seal.field_x_dm_seal_gap__x_time_since
+msgid "Between (Start)"
+msgstr "Antara (Mulai)"
+
+#. module: dm_transaction_seal
+#: model:ir.model.fields,field_description:dm_transaction_seal.field_x_dm_seal_gap__x_time_until
+msgid "Between (End)"
+msgstr "Antara (Selesai)"
+
+#. module: dm_transaction_seal
+#: model:ir.model.fields,field_description:dm_transaction_seal.field_x_dm_seal_gap__x_until
+msgid "To Number"
+msgstr "Sampai Nomor"
+
+#. module: dm_transaction_seal
+#: model:ir.model.fields,field_description:dm_transaction_seal.field_x_dm_seal_memo__x_data
+msgid "Full Order Data"
+msgstr "Data Order Lengkap"
+
+#. module: dm_transaction_seal
+#: model:ir.model.fields,field_description:dm_transaction_seal.field_x_dm_seal_memo__x_hash
+msgid "Data Fingerprint (SHA-256)"
+msgstr "Sidik Data (SHA-256)"
+
+#. module: dm_transaction_seal
+#: model:ir.model.fields,field_description:dm_transaction_seal.field_x_dm_seal_memo__x_kind
+#: model_terms:ir.ui.view,arch_db:dm_transaction_seal.view_seal_memo_search
+msgid "Kind"
+msgstr "Jenis"
+
+#. module: dm_transaction_seal
+#: model:ir.model.fields,field_description:dm_transaction_seal.field_x_dm_seal_memo__x_lock_public
+msgid "Public Key"
+msgstr "Kunci Publik"
+
+#. module: dm_transaction_seal
+#: model:ir.model.fields,field_description:dm_transaction_seal.field_x_dm_seal_memo__x_mark_hand
+msgid "Signature"
+msgstr "Tanda Tangan"
+
+#. module: dm_transaction_seal
+#: model:ir.model.fields,field_description:dm_transaction_seal.field_x_dm_seal_memo__x_name
+msgid "Record"
+msgstr "Catatan"
+
+#. module: dm_transaction_seal
+#: model:ir.model.fields,field_description:dm_transaction_seal.field_x_dm_seal_memo__x_number
+msgid "Number"
+msgstr "Nomor"
+
+#. module: dm_transaction_seal
+#: model:ir.model.fields,field_description:dm_transaction_seal.field_x_dm_seal_memo__x_order_id
+msgid "Order on Server"
+msgstr "Order di Server"
+
+#. module: dm_transaction_seal
+#: model:ir.model.fields,field_description:dm_transaction_seal.field_x_dm_seal_memo__x_summary
+#: model_terms:ir.ui.view,arch_db:dm_transaction_seal.view_seal_memo_form
+msgid "Summary"
+msgstr "Ringkasan"
+
+#. module: dm_transaction_seal
+#: model:ir.model.fields,field_description:dm_transaction_seal.field_x_dm_seal_memo__x_time_done
+msgid "Finished (PC Clock)"
+msgstr "Selesai (Jam PC)"
+
+#. module: dm_transaction_seal
+#: model:ir.model.fields,field_description:dm_transaction_seal.field_x_dm_seal_memo__x_time_pc
+msgid "Time (PC Clock)"
+msgstr "Waktu (Jam PC)"
+
+#. module: dm_transaction_seal
+#: model:ir.model.fields,help:dm_transaction_seal.field_pos_order_x_dm_insert_at
+msgid "Server time when the inserted order was created."
+msgstr "Waktu server saat order sisipan dibuat."
+
+#. module: dm_transaction_seal
+#: model:ir.model.fields,help:dm_transaction_seal.field_pos_order_x_dm_insert_date
+msgid "Order date and time requested by the Administrator; becomes the order date."
+msgstr "Tanggal dan jam order yang diminta Administrator; menjadi tanggal order."
+
+#. module: dm_transaction_seal
+#: model:ir.model.fields,help:dm_transaction_seal.field_pos_order_x_dm_insertion
+msgid "This order was entered later by an Administrator to replace an order that went missing."
+msgstr "Order ini dimasukkan kemudian oleh Administrator untuk menggantikan order yang hilang."
+
+#. module: dm_transaction_seal
+#: model:ir.model.fields,help:dm_transaction_seal.field_x_dm_seal_device__x_code_odoo
+msgid "Device number in the Odoo receipt number (e.g. 59 in 2659-3-1000152). Can change by itself; information only."
+msgstr "Angka perangkat di nomor struk Odoo (mis. 59 pada 2659-3-1000152). Bisa berubah sendiri; hanya informasi."
+
+#. module: dm_transaction_seal
+#: model:ir.model.fields,help:dm_transaction_seal.field_x_dm_seal_device__x_lock
+msgid "Generated randomly by the browser the first time it records; different for every browser and profile."
+msgstr "Dibuat acak oleh browser saat pertama kali mencatat; berbeda untuk setiap browser dan profil."
+
+#. module: dm_transaction_seal
+#: model:ir.model.fields,help:dm_transaction_seal.field_x_dm_seal_device__x_number_base
+msgid "Numbers up to this one were used before the server lost this device's data (module reinstalled or database replaced); they are not counted as a gap. Filled in by the POS when the device registers again."
+msgstr "Nomor sampai di sini dipakai sebelum server kehilangan data perangkat ini (modul diinstal ulang atau database diganti); tidak dihitung sebagai celah. Diisi POS saat perangkat didaftarkan ulang."
+
+#. module: dm_transaction_seal
+#: model:ir.model.fields,help:dm_transaction_seal.field_x_dm_seal_gap__x_time_since
+msgid "Time of the last existing record before the gap (server clock)."
+msgstr "Waktu catatan terakhir yang ada sebelum celah (jam server)."
+
+#. module: dm_transaction_seal
+#: model:ir.model.fields,help:dm_transaction_seal.field_x_dm_seal_gap__x_time_until
+msgid "Time of the first record after the gap, or when the gap was detected (server clock)."
+msgstr "Waktu catatan pertama sesudah celah, atau saat celah terdeteksi (jam server)."
+
+#. module: dm_transaction_seal
+#: model:ir.model.fields,help:dm_transaction_seal.field_x_dm_seal_memo__x_data
+msgid "Order data exactly as sent by the POS. Cleared by the server when the same order already exists and matches (saves space)."
+msgstr "Data order persis seperti dikirim POS. Dikosongkan server bila order yang sama sudah ada dan cocok (hemat ruang)."
+
+#. module: dm_transaction_seal
+#: model:ir.model.fields,help:dm_transaction_seal.field_x_dm_seal_memo__x_number
+msgid "Sequence number of the transaction on this device (1, 2, 3, ...). A number that never arrives = gap."
+msgstr "Nomor urut transaksi di perangkat ini (1, 2, 3, ...). Nomor yang tidak pernah sampai = celah."
+
+#. module: dm_transaction_seal
+#: model:ir.model.fields.selection,name:dm_transaction_seal.selection_x_dm_seal_check__x_status_exists
+msgid "Order already on the server"
+msgstr "Order sudah ada di server"
+
+#. module: dm_transaction_seal
+#: model:ir.model.fields.selection,name:dm_transaction_seal.selection_x_dm_seal_check__x_status_file
+msgid "Order created from the file version"
+msgstr "Order dibuat dari versi file"
+
+#. module: dm_transaction_seal
+#: model:ir.model.fields.selection,name:dm_transaction_seal.selection_x_dm_seal_check__x_status_fresh
+#: model_terms:ir.ui.view,arch_db:dm_transaction_seal.view_seal_check_search
+msgid "To review"
+msgstr "Perlu dicek"
+
+#. module: dm_transaction_seal
+#: model:ir.model.fields.selection,name:dm_transaction_seal.selection_x_dm_seal_check__x_status_original
+msgid "Order created from the original version"
+msgstr "Order dibuat dari versi asli"
+
+#. module: dm_transaction_seal
+#: model:ir.model.fields.selection,name:dm_transaction_seal.selection_x_dm_seal_check__x_status_reject
+msgid "Rejected"
+msgstr "Ditolak"
+
+#. module: dm_transaction_seal
+#: model:ir.model.fields.selection,name:dm_transaction_seal.selection_x_dm_seal_gap__x_source_endpoint
+msgid "POS report (last number)"
+msgstr "Laporan POS (nomor terakhir)"
+
+#. module: dm_transaction_seal
+#: model:ir.model.fields.selection,name:dm_transaction_seal.selection_x_dm_seal_gap__x_source_journal
+msgid "Journal in the backup folder"
+msgstr "Jurnal di folder backup"
+
+#. module: dm_transaction_seal
+#: model:ir.model.fields.selection,name:dm_transaction_seal.selection_x_dm_seal_gap__x_source_sequence
+msgid "A later number has arrived"
+msgstr "Nomor sesudahnya sudah sampai"
+
+#. module: dm_transaction_seal
+#: model:ir.model.fields.selection,name:dm_transaction_seal.selection_x_dm_seal_gap__x_status_explained
+msgid "Explained"
+msgstr "Dijelaskan"
+
+#. module: dm_transaction_seal
+#: model:ir.model.fields.selection,name:dm_transaction_seal.selection_x_dm_seal_gap__x_status_populated
+msgid "Filled"
+msgstr "Terisi"
+
+#. module: dm_transaction_seal
+#: model:ir.model.fields.selection,name:dm_transaction_seal.selection_x_dm_seal_gap__x_status_unclosed
+#: model_terms:ir.ui.view,arch_db:dm_transaction_seal.view_seal_gap_search
+msgid "Open"
+msgstr "Terbuka"
+
+#. module: dm_transaction_seal
+#: model:ir.model.fields.selection,name:dm_transaction_seal.selection_x_dm_seal_memo__x_kind_browser
+msgid "Opened in a browser that is not allowed"
+msgstr "Dibuka di browser yang tidak diizinkan"
+
+#. module: dm_transaction_seal
+#: model:ir.model.fields.selection,name:dm_transaction_seal.selection_x_dm_seal_memo__x_kind_code_odoo
+msgid "Odoo device code changed"
+msgstr "Kode perangkat Odoo berubah"
+
+#. module: dm_transaction_seal
+#: model:ir.model.fields.selection,name:dm_transaction_seal.selection_x_dm_seal_memo__x_kind_conn
+msgid "Replaces an old device"
+msgstr "Menggantikan perangkat lama"
+
+#. module: dm_transaction_seal
+#: model:ir.model.fields.selection,name:dm_transaction_seal.selection_x_dm_seal_memo__x_kind_insertion
+msgid "Inserted order (Administrator)"
+msgstr "Pesanan sisipan (Administrator)"
+
+#. module: dm_transaction_seal
+#: model:ir.model.fields.selection,name:dm_transaction_seal.selection_x_dm_seal_memo__x_kind_offline
+msgid "Offline period"
+msgstr "Periode offline"
+
+#. module: dm_transaction_seal
+#: model:ir.model.fields.selection,name:dm_transaction_seal.selection_x_dm_seal_memo__x_kind_reset
+msgid "Data reload"
+msgstr "Muat ulang data"
+
+#. module: dm_transaction_seal
+#: model:ir.model.fields.selection,name:dm_transaction_seal.selection_x_dm_seal_memo__x_kind_refund
+msgid "Refund"
+msgstr "Retur"
+
+#. module: dm_transaction_seal
+#: model:ir.model.fields.selection,name:dm_transaction_seal.selection_x_dm_seal_memo__x_kind_sell
+msgid "Sale"
+msgstr "Penjualan"
+
+#. module: dm_transaction_seal
+#: model:ir.model.fields.selection,name:dm_transaction_seal.selection_x_dm_seal_memo__x_kind_start
+msgid "New key"
+msgstr "Kunci baru"
+
+#. module: dm_transaction_seal
+#: model:ir.model.fields.selection,name:dm_transaction_seal.selection_x_dm_seal_memo__x_status_conflict
+msgid "Same number, different contents"
+msgstr "Nomor sama, isi berbeda"
+
+#. module: dm_transaction_seal
+#: model:ir.model.fields.selection,name:dm_transaction_seal.selection_x_dm_seal_memo__x_status_different
+msgid "Differs from the order on the server"
+msgstr "Berbeda dengan order di server"
+
+#. module: dm_transaction_seal
+#: model:ir.model.fields.selection,name:dm_transaction_seal.selection_x_dm_seal_memo__x_status_double
+msgid "Sent twice (identical)"
+msgstr "Terkirim dua kali (sama persis)"
+
+#. module: dm_transaction_seal
+#: model:ir.model.fields.selection,name:dm_transaction_seal.selection_x_dm_seal_memo__x_status_info
+msgid "Information"
+msgstr "Informasi"
+
+#. module: dm_transaction_seal
+#: model:ir.model.fields.selection,name:dm_transaction_seal.selection_x_dm_seal_memo__x_status_match
+msgid "Matches"
+msgstr "Cocok"
+
+#. module: dm_transaction_seal
+#: model:ir.model.fields.selection,name:dm_transaction_seal.selection_x_dm_seal_memo__x_status_waiting
+msgid "Order not on the server yet"
+msgstr "Order belum ada di server"
+
+#. module: dm_transaction_seal
+#: model:ir.ui.menu,name:dm_transaction_seal.menu_seal_root
+msgid "Transaction Seal"
+msgstr "Segel Transaksi"
+
+#. module: dm_transaction_seal
+#: model_terms:ir.ui.view,arch_db:dm_transaction_seal.view_pos_order_form_insertion
+msgid "Insertion"
+msgstr "Sisipan"
+
+#. module: dm_transaction_seal
+#: model_terms:ir.ui.view,arch_db:dm_transaction_seal.view_seal_check_form
+#: model_terms:ir.ui.view,arch_db:dm_transaction_seal.view_seal_check_list
+msgctxt "ir.ui.view,arch_db:dm_transaction_seal.view_seal_check_form"
+msgid "Received"
+msgstr "Masuk"
+
+#. module: dm_transaction_seal
+#: model_terms:ir.ui.view,arch_db:dm_transaction_seal.view_seal_memo_list
+msgctxt "ir.ui.view,arch_db:dm_transaction_seal.view_seal_memo_list"
+msgid "Received"
+msgstr "Diterima"
+
+#. module: dm_transaction_seal
+#: model_terms:ir.ui.view,arch_db:dm_transaction_seal.view_seal_check_form
+msgid "The order is created from the record made at payment, with its original date, in the POS session that is open now. Continue?"
+msgstr "Order dibuat dari catatan saat bayar, dengan tanggal aslinya, di sesi POS yang sedang buka. Lanjutkan?"
+
+#. module: dm_transaction_seal
+#: model_terms:ir.ui.view,arch_db:dm_transaction_seal.view_seal_check_form
+msgid "The order is created from the contents of the BACKUP FILE (which did not pass the check), with the date in the file, in the POS session that is open now. Continue?"
+msgstr "Order dibuat dari isi FILE BACKUP (yang tidak lolos pemeriksaan), dengan tanggal di file, di sesi POS yang sedang buka. Lanjutkan?"
+
+#. module: dm_transaction_seal
+#: model_terms:ir.ui.view,arch_db:dm_transaction_seal.view_seal_check_form
+msgid "No order will be created from this entry. Continue?"
+msgstr "Tidak dibuat order dari entri ini. Lanjutkan?"
+
+#. module: dm_transaction_seal
+#: model_terms:ir.ui.view,arch_db:dm_transaction_seal.view_seal_check_form
+msgid "Reason it was not restored automatically"
+msgstr "Alasan tidak dipulihkan otomatis"
+
+#. module: dm_transaction_seal
+#: model_terms:ir.ui.view,arch_db:dm_transaction_seal.view_seal_check_form
+msgid "Order data in the backup file"
+msgstr "Data order di file backup"
+
+#. module: dm_transaction_seal
+#: model_terms:ir.ui.view,arch_db:dm_transaction_seal.view_seal_check_search
+msgid "Decided"
+msgstr "Sudah diputuskan"
+
+#. module: dm_transaction_seal
+#: model_terms:ir.ui.view,arch_db:dm_transaction_seal.view_seal_device_form
+#: model_terms:ir.ui.view,arch_db:dm_transaction_seal.view_seal_device_list
+msgid "First Seen"
+msgstr "Pertama Terlihat"
+
+#. module: dm_transaction_seal
+#: model_terms:ir.ui.view,arch_db:dm_transaction_seal.view_seal_device_search
+msgid "Idle, with unsent records"
+msgstr "Diam, ada catatan belum terkirim"
+
+#. module: dm_transaction_seal
+#: model_terms:ir.ui.view,arch_db:dm_transaction_seal.view_seal_gap_form
+msgid "Transaction numbers of this device that never reached the server. Filled\n                        automatically when the record arrives late, or by Insert Order (Administrator, in the POS).\n                        If there is a cause (e.g. a test), write the explanation and then choose Explained."
+msgstr "Nomor transaksi perangkat ini yang tidak pernah sampai ke server. Terisi\n                        sendiri bila catatannya datang terlambat, atau oleh Sisipkan Pesanan (Administrator, di POS).\n                        Bila ada sebabnya (mis. uji coba), tulis penjelasan lalu pilih Dijelaskan."
+
+#. module: dm_transaction_seal
+#: model_terms:ir.ui.view,arch_db:dm_transaction_seal.view_seal_gap_search
+msgid "Filled / explained"
+msgstr "Terisi / dijelaskan"
+
+#. module: dm_transaction_seal
+#: model_terms:ir.ui.view,arch_db:dm_transaction_seal.view_seal_memo_form
+msgid "This order never reached the server. Create it now from the record made at payment, with its original date, in the POS session that is open now?"
+msgstr "Order ini tidak pernah sampai ke server. Buat sekarang dari catatan saat bayar, dengan tanggal aslinya, di sesi POS yang sedang buka?"
+
+#. module: dm_transaction_seal
+#: model_terms:ir.ui.view,arch_db:dm_transaction_seal.view_seal_memo_form
+msgid "Received by Server"
+msgstr "Diterima Server"
+
+#. module: dm_transaction_seal
+#: model_terms:ir.ui.view,arch_db:dm_transaction_seal.view_seal_memo_form
+msgid "Technical"
+msgstr "Teknis"
+
+#. module: dm_transaction_seal
+#: model_terms:ir.ui.view,arch_db:dm_transaction_seal.view_seal_memo_search
+msgid "Transactions"
+msgstr "Transaksi"
+
+#. module: dm_transaction_seal
+#: model_terms:ir.ui.view,arch_db:dm_transaction_seal.view_seal_memo_search
+msgid "Events"
+msgstr "Peristiwa"
+
+#. module: dm_transaction_seal
+#: model_terms:ir.ui.view,arch_db:dm_transaction_seal.view_seal_memo_search
+msgid "Order not received yet"
+msgstr "Order belum sampai"
+
+#. module: dm_transaction_seal
+#: model_terms:ir.ui.view,arch_db:dm_transaction_seal.view_seal_memo_search
+msgid "Different / conflict"
+msgstr "Berbeda / konflik"
+
+#. module: dm_transaction_seal
+#. odoo-javascript
+#: code:addons/dm_transaction_seal/static/src/insertion/insertion_dialog.js:0
+msgid "Only an Administrator can insert orders; the employee logged in at the POS must be this user's employee."
+msgstr "Hanya Administrator yang bisa menyisipkan pesanan; karyawan yang masuk di POS harus karyawan user ini."

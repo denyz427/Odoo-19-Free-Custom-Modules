@@ -1,0 +1,89 @@
+<section class="container py-4">
+    <h1>POS Receipt Layout</h1>
+    <p class="lead">A classic Point of Sale receipt layout for Epson receipt printers, with an optional large receipt in invoice format for dot-matrix printers. Fonts, columns and logo are set in Odoo Settings with a preview, instead of editing receipt templates.</p>
+    <div class="alert alert-warning">
+      <strong>Text mode and the large receipt need DmPOS</strong>, a free Windows program by the same author that runs on the
+      cashier PC. DmPOS is not part of this module and is not on the Odoo Apps store: ask for it through the support contact of this app. Without DmPOS the Point of Sale prints the receipt as an image.
+    </div>
+
+    <h2>The problem it solves</h2>
+    <ul>
+        <li>Odoo draws its Point of Sale receipt as a picture, which suits thermal printers. Impact dot-matrix receipt printers such as the Epson TM-U220 print a picture slowly, noisily and with coarse dots, so small text is hard to read.</li>
+        <li>Odoo's receipt settings are a header, a footer and a basic receipt without prices; columns, fonts and spacing are fixed in its template.</li>
+        <li>Text mode through DmPOS prints with the printer's own font: sharp and fast on impact printers.</li>
+    </ul>
+
+    <p style="margin-top: 16px; margin-bottom: 4px"><img src="screenshot_1_receipt_after_sale.png" alt="The receipt shown after a paid cash sale: header &quot;Example Company / 12 Example Street&quot;, the item table with the default column titles ID, Name, Qty, Price @ and Total (they can be changed in the layout settings), a &quot;Disc. 20%&quot; line, &quot;Total items bought 4&quot;, &quot;TOTAL DUE 240&quot;, Cash 250, Change 10, Odoo&#x27;s own &quot;Receipt 261-1-000001&quot;, and the dates (&quot;15 Dec 2026&quot;)." class="img img-fluid" style="border: 1px solid #ced4da"/></p>
+    <p class="text-muted small" style="margin-bottom: 16px">The receipt shown after a paid cash sale: header &quot;Example Company / 12 Example Street&quot;, the item table with the default column titles ID, Name, Qty, Price @ and Total (they can be changed in the layout settings), a &quot;Disc. 20%&quot; line, &quot;Total items bought 4&quot;, &quot;TOTAL DUE 240&quot;, Cash 250, Change 10, Odoo&#x27;s own &quot;Receipt 261-1-000001&quot;, and the dates (&quot;15 Dec 2026&quot;).</p>
+
+    <h2>What it does</h2>
+    <ul>
+        <li>Replaces Odoo's standard receipt with its own layout on every POS of the database.</li>
+        <li>Prints the small receipt with columns for item code, name, quantity, unit price and amount, then subtotal, discount, TOTAL DUE, payments, change, receipt number, the invoice number when the cashier makes an invoice, dates, cashier and footer.</li>
+        <li>Lets you set fonts, weights, alignment, spacing, margins, column titles, logo and payment method names on the receipt, with a live preview.</li>
+        <li>Prints the small receipt in <strong>text mode</strong> (the printer's own font) or in <strong>image mode</strong>. If text mode fails, the receipt is printed as an image.</li>
+        <li>For chosen POS, prints a large receipt in invoice format on a dot-matrix printer (9.5 &times; 5.5 inch continuous form), with customer details, totals, amount in words and up to five signature columns. If it fails, the small receipt is printed instead.</li>
+        <li><strong>Print Basic Receipt</strong> prints the small receipt without prices, always in image mode.</li>
+        <li>If the receipt data cannot be read in full, prints a simplified receipt with the items and totals and a warning line.</li>
+        <li>Leaves out empty fields together with their labels.</li>
+        <li>Rounds amounts to whole rupiah so the printed figures add up.</li>
+    </ul>
+    <p style="margin-top: 16px; margin-bottom: 4px"><img src="screenshot_2_small_receipt_layout.png" alt="The &quot;Small receipt layout - Furniture Shop&quot; dialog, scrolled to &quot;Item table columns&quot;, where the default titles ID, Name, Qty, Price @ and Total can be changed or hidden, followed by &quot;1. Paper and margins&quot; with &quot;Print area width 63mm&quot; and the margins." class="img img-fluid" style="border: 1px solid #ced4da"/></p>
+    <p class="text-muted small" style="margin-bottom: 16px">The &quot;Small receipt layout - Furniture Shop&quot; dialog, scrolled to &quot;Item table columns&quot;, where the default titles ID, Name, Qty, Price @ and Total can be changed or hidden, followed by &quot;1. Paper and margins&quot; with &quot;Print area width 63mm&quot; and the margins.</p>
+    <p style="margin-top: 16px; margin-bottom: 4px"><img src="screenshot_3_receipt_settings.png" alt="Settings &gt; Point of Sale for &quot;Furniture Shop&quot;, section &quot;Bills &amp; Receipts&quot;, with the module&#x27;s &quot;Large receipt (dot matrix)&quot; option and the &quot;Set up the small receipt layout&quot; and &quot;Set up the large receipt layout&quot; buttons beside Odoo&#x27;s Header &amp; Footer, SMS, Self-service invoicing and Basic Receipt options." class="img img-fluid" style="border: 1px solid #ced4da"/></p>
+    <p class="text-muted small" style="margin-bottom: 16px">Settings &gt; Point of Sale for &quot;Furniture Shop&quot;, section &quot;Bills &amp; Receipts&quot;, with the module&#x27;s &quot;Large receipt (dot matrix)&quot; option and the &quot;Set up the small receipt layout&quot; and &quot;Set up the large receipt layout&quot; buttons beside Odoo&#x27;s Header &amp; Footer, SMS, Self-service invoicing and Basic Receipt options.</p>
+
+    <h2>Where you find it</h2>
+    <p><strong>Settings &gt; Point of Sale</strong>, choose the POS at the top, section <strong>Bills &amp; Receipts</strong>:</p>
+    <ul>
+        <li><strong>Large receipt (dot matrix)</strong>: a tick box per POS.</li>
+        <li><strong>Small receipt layout</strong> with the button <strong>Set up the small receipt layout</strong>.</li>
+        <li><strong>Large receipt layout</strong> with the button <strong>Set up the large receipt layout</strong>.</li>
+    </ul>
+    <p>Each button opens a dialog with <strong>Preview</strong>, <strong>Restore defaults</strong>, <strong>Apply</strong> and <strong>Cancel</strong>. <strong>Apply to:</strong> chooses <strong>This POS only</strong> or <strong>All POS</strong>. The store name, address and footer come from the standard <strong>Header</strong> and <strong>Footer</strong> of the POS.</p>
+
+    <h2>How to set it up</h2>
+    <ol>
+        <li>Import the module.</li>
+        <li>For text mode or the large receipt: install DmPOS on the cashier PC and enter its address in the <strong>ePos Printer</strong> address of the POS (field <code>epson_printer_ip</code>).</li>
+        <li>Open <strong>Settings &gt; Point of Sale</strong>, choose the POS and fill in <strong>Header</strong> and <strong>Footer</strong>.</li>
+        <li>Click <strong>Set up the small receipt layout</strong>, adjust the entries, check the <strong>Preview</strong>, then click <strong>Apply</strong>.</li>
+        <li>For a large receipt, tick <strong>Large receipt (dot matrix)</strong>, save, and set it up with <strong>Set up the large receipt layout</strong>.</li>
+        <li>Open the POS again from the Point of Sale menu (<strong>Continue Selling</strong>). Reloading the cashier page is not enough.</li>
+    </ol>
+
+    <h2>What it needs</h2>
+    <table class="table table-sm table-bordered">
+        <tbody>
+            <tr><th>Odoo version</th><td>19.0</td></tr>
+            <tr><th>Edition</th><td>Community and Enterprise</td></tr>
+            <tr><th>Odoo apps it depends on</th><td>Point of Sale</td></tr>
+            <tr><th>Other modules of this author</th><td>Works with POS Search & Backup (<code>dm_pos_ext</code>): prints stacked discounts such as &quot;Disc. 10%+2%&quot;. Works with POS Transaction Seal (<code>dm_transaction_seal</code>): prints the chosen date of an inserted order as the print date.</td></tr>
+            <tr><th>Anything outside Odoo</th><td>For text mode and the large receipt: DmPOS, a free Windows program by the same author, on the PC that prints. Image mode prints through Odoo's own printer route.</td></tr>
+            <tr><th>Odoo Online</th><td>Yes: an importable data module (no Python files)</td></tr>
+        </tbody>
+    </table>
+
+    <h2>What it adds and what an uninstall removes</h2>
+    <ul>
+        <li>Three fields on the POS: the <strong>Large receipt (dot matrix)</strong> option and two text fields holding the small and large layout settings. Only values that differ from the defaults are stored.</li>
+        <li>One matching field on the Settings page and one change to the Settings screen.</li>
+        <li>Duplicating a POS copies its receipt settings.</li>
+        <li>An uninstall removes the three fields and the layout settings stored in them.</li>
+    </ul>
+
+    <h2>Good to know</h2>
+    <ul>
+        <li>Without DmPOS and the printer address, the receipt is the image receipt.</li>
+        <li>The invoice number and, on the large receipt for sales on Customer Account, the due date and terms are read from the server with a short time limit. On a slow connection the receipt prints without them.</li>
+        <li>DmPOS refuses to print a receipt identical to one just printed. The cashier sees <strong>Receipt not reprinted</strong>, and that receipt does not count as printed.</li>
+        <li>Amounts use the Indonesian number format (<code>1.490.000</code>, no decimals). The receipt does not suit a currency with cents.</li>
+        <li>The default column titles are <code>ID</code>, <code>Name</code>, <code>Qty</code>, <code>Price @</code> and <code>Total</code>, and the dates use English month names. For a cashier whose language is Indonesian they are <code>KD_BRG</code>, <code>NM_BRG</code>, <code>KTS</code>, <code>HARGA @</code>, <code>JUMLAH</code> and Indonesian month names. Titles can be changed in the layout. The amount in words on the large receipt is in Indonesian. In text mode DmPOS prints two fixed lines in English for every language: &quot;Disc. 10%&quot; and &quot;Total items bought&quot;.</li>
+        <li><strong>Apply to: All POS</strong> overwrites the layout of every POS, archived ones included, and becomes the default for new POS.</li>
+        <li>After an uninstall the POS prints Odoo's standard receipt again.</li>
+        <li>The layout dialogs write to the POS only when <strong>Apply</strong> is clicked; the Save button of the Settings page does not change them.</li>
+    </ul>
+
+    <h2>Languages</h2>
+    <p>English. Screens are also shown in Bahasa Indonesia for users with that language.</p>
+</section>

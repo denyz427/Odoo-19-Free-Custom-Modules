@@ -1,0 +1,29 @@
+<?xml version="1.0" encoding="UTF-8"?>
+<templates id="template" xml:space="preserve">
+
+    <!-- Dot matrix printout preview (backend/preview_dot.js). -->
+    <t t-name="dm_receipt.PreviewDot">
+        <div class="o_dm_dot">
+            <div class="d-flex flex-wrap align-items-center gap-2 small mb-2">
+                <span>Size</span>
+                <div class="btn-group btn-group-sm" role="group" aria-label="Enlarge preview">
+                    <t t-foreach="choiceZoom" t-as="z" t-key="z">
+                        <button type="button" t-att-class="'btn ' + (state.zoom === z ? 'btn-secondary' : 'btn-outline-secondary')"
+                                t-on-click="() => this.setZoom(z)"><t t-out="z * 100"/>%</button>
+                    </t>
+                </div>
+                <span t-if="state.info" class="text-muted o_dm_dot_info" t-out="state.info"/>
+            </div>
+            <div t-if="state.fail" class="alert alert-warning py-1 px-2 small mb-2" t-out="state.fail"/>
+            <div class="o_dm_paper o_dm_dot_container">
+                <canvas t-ref="canvas" class="o_dm_dot_canvas" role="img"
+                        t-att-aria-label="ariaLabelCanvas"/>
+            </div>
+            <!-- Image mode: the real HTML receipt drawn off screen, then turned into dots. -->
+            <div t-if="props.kind === 'image'" t-ref="source" class="o_dm_dot_source" aria-hidden="true">
+                <t t-slot="default"/>
+            </div>
+        </div>
+    </t>
+
+</templates>

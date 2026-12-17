@@ -1,0 +1,136 @@
+<odoo>
+    <!-- Client actions for the dot-matrix and PDF print buttons; the gear menu also uses action_dm_printout / action_dm_preview.
+         The DmPOS address comes from data/address_dmpos.xml, not from params. -->
+    <record id="action_dm_printout" model="ir.actions.client">
+        <field name="name">Print Dot Matrix</field>
+        <field name="tag">dm_dotmatrix</field>
+        <field name="params" eval="{'mode': 'print'}"/>
+    </record>
+    <record id="action_dm_printout_without_pay" model="ir.actions.client">
+        <field name="name">Print Invoice without Payments</field>
+        <field name="tag">dm_dotmatrix</field>
+        <field name="params" eval="{'mode': 'print', 'without_pay': True}"/>
+    </record>
+    <record id="action_dm_preview" model="ir.actions.client">
+        <field name="name">Dot Matrix Preview</field>
+        <field name="tag">dm_dotmatrix</field>
+        <field name="params" eval="{'mode': 'preview'}"/>
+    </record>
+    <!-- Quotation / Sales Order without Price, Disc%, Amount and totals (views/dotmatrix_quotation.xml) -->
+    <record id="action_dm_printout_without_price" model="ir.actions.client">
+        <field name="name">Print without Prices</field>
+        <field name="tag">dm_dotmatrix</field>
+        <field name="params" eval="{'mode': 'print', 'without_price': True}"/>
+    </record>
+    <!-- Used only from the gear menu of quotations / Sales Orders (dm_report_*_without_price) -->
+    <record id="action_dm_preview_without_price" model="ir.actions.client">
+        <field name="name">Preview without Prices</field>
+        <field name="tag">dm_dotmatrix</field>
+        <field name="params" eval="{'mode': 'preview', 'without_price': True}"/>
+    </record>
+    <!-- PDF button of purchase documents (static/src/printout_pdf.js); the button context gives dm_report and dm_name (file name) -->
+    <record id="action_pdf_printout" model="ir.actions.client">
+        <field name="name">Print PDF</field>
+        <field name="tag">dm_printout_pdf</field>
+        <field name="params" eval="{}"/>
+    </record>
+    <!-- Credit notes: preview of the version without payments, same as its print button -->
+    <record id="action_dm_preview_without_pay" model="ir.actions.client">
+        <field name="name">Dot Matrix Preview without Payments</field>
+        <field name="tag">dm_dotmatrix</field>
+        <field name="params" eval="{'mode': 'preview', 'without_pay': True}"/>
+    </record>
+
+    <record id="view_move_form_dotmatrix" model="ir.ui.view">
+        <field name="name">account.move.form.dm.dotmatrix</field>
+        <field name="model">account.move</field>
+        <field name="inherit_id" ref="account.view_move_form"/>
+        <field name="arch" type="xml">
+            <xpath expr="//header" position="inside">
+                <!-- Credit notes print WITH payments only from the gear menu (dm_report_invoice) -->
+                <button name="%(dm_invoice_do_format.action_dm_printout)d" type="action" string="Print Invoice"
+                        icon="fa-print" invisible="state != 'posted' or move_type != 'out_invoice'"/>
+                <!-- Shown for credit notes, and for invoices that were reversed (have a reversing credit note) -->
+                <field name="reversal_move_ids" invisible="1"/>
+                <button name="%(dm_invoice_do_format.action_dm_printout_without_pay)d" type="action"
+                        string="Print Invoice without Payments" icon="fa-print"
+                        invisible="state != 'posted' or not (move_type == 'out_refund' or (move_type == 'out_invoice' and reversal_move_ids))"/>
+                <!-- Preview = what the main button prints: invoices with payments, credit notes without -->
+                <button name="%(dm_invoice_do_format.action_dm_preview)d" type="action" string="Dot Matrix Preview"
+                        icon="fa-eye" invisible="state != 'posted' or move_type != 'out_invoice'"/>
+                <button name="%(dm_invoice_do_format.action_dm_preview_without_pay)d" type="action" string="Dot Matrix Preview"
+                        icon="fa-eye" invisible="state != 'posted' or move_type != 'out_refund'"/>
+                <!-- Vendor bills: PDF here, dot matrix in the gear menu (views/dotmatrix_purchase.xml) -->
+                <button name="%(dm_invoice_do_format.action_pdf_printout)d" type="action" string="Print Bill"
+                        icon="fa-print" invisible="state != 'posted' or move_type != 'in_invoice'"
+                        context="{'dm_report': 'dm_invoice_do_format.report_bill', 'dm_name': name}"/>
+                <button name="%(dm_invoice_do_format.action_pdf_printout)d" type="action" string="Print Bill without Payments"
+                        icon="fa-print" invisible="state != 'posted' or not (move_type == 'in_refund' or (move_type == 'in_invoice' and reversal_move_ids))"
+                        context="{'dm_report': 'dm_invoice_do_format.report_bill_without_pay', 'dm_name': name}"/>
+            </xpath>
+        </field>
+    </record>
+
+    <record id="view_picking_form_dotmatrix" model="ir.ui.view">
+        <field name="name">stock.picking.form.dm.dotmatrix</field>
+        <field name="model">stock.picking</field>
+        <field name="inherit_id" ref="stock.view_picking_form"/>
+        <field name="arch" type="xml">
+            <xpath expr="//header" position="inside">
+                <!-- Printable after validation; before it (never when cancelled) only with x_dm_do_printout_draft.
+                     In Draft the Delivered column shows the current quantity (usually 0). Preview follows the print buttons. -->
+                <field name="x_dm_do_printout_draft" invisible="1"/>
+                <button name="%(dm_invoice_do_format.action_dm_printout)d" type="action" string="Print Delivery Order"
+                        icon="fa-print"
+                        invisible="picking_type_code not in ('outgoing', 'internal') or (state != 'done' and (not x_dm_do_printout_draft or state == 'cancel'))"/>
+                <button name="%(dm_invoice_do_format.action_dm_printout)d" type="action" string="Print Goods Receipt"
+                        icon="fa-print"
+                        invisible="picking_type_code != 'incoming' or (state != 'done' and (not x_dm_do_printout_draft or state == 'cancel'))"/>
+                <button name="%(dm_invoice_do_format.action_dm_printout)d" type="action" string="Print Dropship"
+                        icon="fa-print"
+                        invisible="picking_type_code != 'dropship' or (state != 'done' and (not x_dm_do_printout_draft or state == 'cancel'))"/>
+                <button name="%(dm_invoice_do_format.action_dm_preview)d" type="action" string="Dot Matrix Preview"
+                        icon="fa-eye"
+                        invisible="picking_type_code not in ('outgoing', 'internal', 'incoming', 'dropship') or (state != 'done' and (not x_dm_do_printout_draft or state == 'cancel'))"/>
+            </xpath>
+        </field>
+    </record>
+
+    <!-- Quotation / Sales Order dot matrix (views/dotmatrix_quotation.xml); "Print SO" is short so the buttons fit together -->
+    <record id="view_order_form_dotmatrix" model="ir.ui.view">
+        <field name="name">sale.order.form.dm.dotmatrix</field>
+        <field name="model">sale.order</field>
+        <field name="inherit_id" ref="sale.view_order_form"/>
+        <field name="arch" type="xml">
+            <xpath expr="//header" position="inside">
+                <button name="%(dm_invoice_do_format.action_dm_printout)d" type="action" string="Print Quotation"
+                        icon="fa-print" invisible="state not in ('draft', 'sent')"/>
+                <button name="%(dm_invoice_do_format.action_dm_printout_without_price)d" type="action"
+                        string="Print Quotation without Prices" icon="fa-print" invisible="state not in ('draft', 'sent')"/>
+                <button name="%(dm_invoice_do_format.action_dm_printout)d" type="action" string="Print SO"
+                        icon="fa-print" invisible="state != 'sale'"/>
+                <button name="%(dm_invoice_do_format.action_dm_printout_without_price)d" type="action" string="Print SO without Prices"
+                        icon="fa-print" invisible="state != 'sale'"/>
+                <button name="%(dm_invoice_do_format.action_dm_preview)d" type="action" string="Dot Matrix Preview"
+                        icon="fa-eye" invisible="state == 'cancel'"/>
+            </xpath>
+        </field>
+    </record>
+
+    <!-- Purchase Order / RFQ PDF beside Odoo's own Print button; dot matrix is in the gear menu (views/dotmatrix_purchase.xml) -->
+    <record id="purchase_order_form_dm_printout" model="ir.ui.view">
+        <field name="name">purchase.order.form.dm.printout</field>
+        <field name="model">purchase.order</field>
+        <field name="inherit_id" ref="purchase.purchase_order_form"/>
+        <field name="arch" type="xml">
+            <xpath expr="//header" position="inside">
+                <button name="%(dm_invoice_do_format.action_pdf_printout)d" type="action" string="Print RFQ"
+                        icon="fa-print" invisible="state not in ('draft', 'sent', 'to approve')"
+                        context="{'dm_report': 'dm_invoice_do_format.report_rfq', 'dm_name': name}"/>
+                <button name="%(dm_invoice_do_format.action_pdf_printout)d" type="action" string="Print PO"
+                        icon="fa-print" invisible="state != 'purchase'"
+                        context="{'dm_report': 'dm_invoice_do_format.report_po', 'dm_name': name}"/>
+            </xpath>
+        </field>
+    </record>
+</odoo>

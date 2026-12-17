@@ -1,0 +1,20 @@
+<odoo>
+    <!-- Two Delivery Order settings in Odoo's Sales > Shipping block; fields in data/configuration_do.xml -->
+    <record id="res_config_settings_view_form_dm_do" model="ir.ui.view">
+        <field name="name">res.config.settings.view.form.dm.do</field>
+        <field name="model">res.config.settings</field>
+        <field name="inherit_id" ref="sale.res_config_settings_view_form"/>
+        <field name="arch" type="xml">
+            <xpath expr="//block[@name='sale_shipping_setting_container']" position="inside">
+                <setting id="dm_do_printout_draft" company_dependent="1"
+                         help="Delivery Orders (Print Delivery Order dot matrix and the Delivery Slip PDF), Internal Transfer delivery slips and Goods Receipts (dot matrix) may be printed before validation. Unticked: only after validation.">
+                    <field name="x_dm_do_printout_draft"/>
+                </setting>
+                <setting id="dm_do_column" string="Delivery Order Columns" company_dependent="1"
+                         help="Quantity columns on the Delivery Order (PDF and dot matrix) when &quot;Partially delivered?&quot; is not ticked. When ticked: always Ordered, Delivered and Remaining.">
+                    <field name="x_dm_do_column" widget="radio" class="o_light_label"/>
+                </setting>
+            </xpath>
+        </field>
+    </record>
+</odoo>

@@ -1,0 +1,297 @@
+<odoo>
+<!-- Dot-matrix vendor bill / credit note and PO / RFQ, same paper and markup as views/dotmatrix_invoice.xml.
+     Printed from the gear menu; the "Preview" reports only give the same content another name, so action.js can
+     tell printing from previewing. Units are printed in full (DUS-2 stays DUS-2); RFQ has no prices. -->
+    <record id="dm_report_bill" model="ir.actions.report">
+        <field name="name">Print Bill (Dot Matrix)</field>
+        <field name="model">account.move</field>
+        <field name="report_type">qweb-text</field>
+        <field name="report_name">dm_invoice_do_format.dm_bill</field>
+        <field name="report_file">dm_invoice_do_format.dm_bill</field>
+        <field name="binding_model_id" ref="account.model_account_move"/>
+        <field name="binding_type">report</field>
+        <field name="binding_view_types">form</field>
+        <field name="domain" eval="[('move_type', 'in', ('in_invoice', 'in_refund')), ('state', '=', 'posted')]"/>
+    </record>
+    <record id="dm_report_bill_without_pay" model="ir.actions.report">
+        <field name="name">Print Bill without Payments (Dot Matrix)</field>
+        <field name="model">account.move</field>
+        <field name="report_type">qweb-text</field>
+        <field name="report_name">dm_invoice_do_format.dm_bill_without_pay</field>
+        <field name="report_file">dm_invoice_do_format.dm_bill_without_pay</field>
+        <field name="binding_model_id" ref="account.model_account_move"/>
+        <field name="binding_type">report</field>
+        <field name="binding_view_types">form</field>
+        <!-- vendor credit notes and reversed bills, like customer invoices -->
+        <field name="domain" eval="[('state', '=', 'posted'), '|', ('move_type', '=', 'in_refund'),
+                                    '&amp;', ('move_type', '=', 'in_invoice'), ('reversal_move_ids', '!=', False)]"/>
+    </record>
+    <!-- Preview = what the main report prints: bills with payments, credit notes without -->
+    <record id="dm_report_bill_preview" model="ir.actions.report">
+        <field name="name">Dot Matrix Preview</field>
+        <field name="model">account.move</field>
+        <field name="report_type">qweb-text</field>
+        <field name="report_name">dm_invoice_do_format.dm_bill_preview</field>
+        <field name="report_file">dm_invoice_do_format.dm_bill_preview</field>
+        <field name="binding_model_id" ref="account.model_account_move"/>
+        <field name="binding_type">report</field>
+        <field name="binding_view_types">form</field>
+        <field name="domain" eval="[('move_type', '=', 'in_invoice'), ('state', '=', 'posted')]"/>
+    </record>
+    <record id="dm_report_bill_preview_without_pay" model="ir.actions.report">
+        <field name="name">Dot Matrix Preview</field>
+        <field name="model">account.move</field>
+        <field name="report_type">qweb-text</field>
+        <field name="report_name">dm_invoice_do_format.dm_bill_preview_without_pay</field>
+        <field name="report_file">dm_invoice_do_format.dm_bill_preview_without_pay</field>
+        <field name="binding_model_id" ref="account.model_account_move"/>
+        <field name="binding_type">report</field>
+        <field name="binding_view_types">form</field>
+        <field name="domain" eval="[('move_type', '=', 'in_refund'), ('state', '=', 'posted')]"/>
+    </record>
+    <record id="dm_report_purchase_rfq" model="ir.actions.report">
+        <field name="name">Print RFQ (Dot Matrix)</field>
+        <field name="model">purchase.order</field>
+        <field name="report_type">qweb-text</field>
+        <field name="report_name">dm_invoice_do_format.dm_purchase_rfq</field>
+        <field name="report_file">dm_invoice_do_format.dm_purchase_rfq</field>
+        <field name="binding_model_id" ref="purchase.model_purchase_order"/>
+        <field name="binding_type">report</field>
+        <field name="binding_view_types">form</field>
+        <field name="domain" eval="[('state', 'in', ('draft', 'sent', 'to approve'))]"/>
+    </record>
+    <record id="dm_report_purchase_po" model="ir.actions.report">
+        <field name="name">Print PO (Dot Matrix)</field>
+        <field name="model">purchase.order</field>
+        <field name="report_type">qweb-text</field>
+        <field name="report_name">dm_invoice_do_format.dm_purchase_po</field>
+        <field name="report_file">dm_invoice_do_format.dm_purchase_po</field>
+        <field name="binding_model_id" ref="purchase.model_purchase_order"/>
+        <field name="binding_type">report</field>
+        <field name="binding_view_types">form</field>
+        <field name="domain" eval="[('state', '=', 'purchase')]"/>
+    </record>
+    <record id="dm_report_purchase_preview" model="ir.actions.report">
+        <field name="name">Dot Matrix Preview</field>
+        <field name="model">purchase.order</field>
+        <field name="report_type">qweb-text</field>
+        <field name="report_name">dm_invoice_do_format.dm_purchase_preview</field>
+        <field name="report_file">dm_invoice_do_format.dm_purchase_preview</field>
+        <field name="binding_model_id" ref="purchase.model_purchase_order"/>
+        <field name="binding_type">report</field>
+        <field name="binding_view_types">form</field>
+        <field name="domain" eval="[('state', '!=', 'cancel')]"/>
+    </record>
+
+    <template id="dm_bill">
+        <t t-set="using_pay" t-value="True"/>
+        <t t-call="dm_invoice_do_format.dm_bill_document"/>
+    </template>
+    <template id="dm_bill_without_pay">
+        <t t-set="using_pay" t-value="False"/>
+        <t t-call="dm_invoice_do_format.dm_bill_document"/>
+    </template>
+    <template id="dm_bill_preview">
+        <t t-call="dm_invoice_do_format.dm_bill"/>
+    </template>
+    <template id="dm_bill_preview_without_pay">
+        <t t-call="dm_invoice_do_format.dm_bill_without_pay"/>
+    </template>
+    <!-- PO / RFQ: content by state (RFQ without prices), so all three names call the same content -->
+    <template id="dm_purchase_rfq">
+        <t t-call="dm_invoice_do_format.dm_purchase_document"/>
+    </template>
+    <template id="dm_purchase_po">
+        <t t-call="dm_invoice_do_format.dm_purchase_document"/>
+    </template>
+    <template id="dm_purchase_preview">
+        <t t-call="dm_invoice_do_format.dm_purchase_document"/>
+    </template>
+
+    <template id="dm_bill_document">
+        <t t-foreach="docs" t-as="o">
+            <t t-set="c" t-value="o.company_id"/>
+            <t t-set="v" t-value="o.partner_id.commercial_partner_id"/>
+            <t t-set="a" t-value="o.partner_id if (o.partner_id.street or o.partner_id.city) else v"/>
+            <t t-set="po" t-value="o.sudo().invoice_line_ids.purchase_line_id.order_id"/>
+            <!-- letterhead of the PO's warehouse (data/letterhead_warehouse.xml); none: company name -->
+            <t t-set="g" t-value="po.picking_type_id.warehouse_id if len(po.picking_type_id.warehouse_id) == 1 else False"/>
+            <t t-set="receipt_credit" t-value="o.move_type == 'in_refund'"/>
+            <t t-set="j" t-value="'rbill' if receipt_credit else 'bill'"/>
+            <t t-set="letterhead_line" t-value="[x.strip() for x in ((g and g.sudo()['x_dm_letterhead_%s' % j]) or '').splitlines() if x.strip()][:3]"/>
+            <!-- Bold settings of the warehouse (data/bold_warehouse.xml), as in the PDF (dm_layout); no warehouse: first line bold -->
+            <t t-set="letterhead_bold_first" t-value="g.sudo()['x_dm_letterhead_%s_bold_first' % j] if (g and j) else True"/>
+            <t t-set="letterhead_bold_other" t-value="bool(g and j and g.sudo()['x_dm_letterhead_%s_bold_other' % j])"/>
+            <t t-set="lines" t-value="o.invoice_line_ids.filtered(lambda l: l.display_type == 'product').sorted(lambda l: (l.sequence, l.id))"/>
+            <!-- reversal reason parsed from ref, as in dm_invoice_document -->
+            <t t-set="origin" t-value="o.reversed_entry_id.name or ''"/>
+            <t t-set="reason" t-value="(o.ref or '').split(origin + ', ', 1)[1].strip() if receipt_credit and origin and (origin + ', ') in (o.ref or '') else ''"/>
+            <document t-att-number="o.name" cpi="10" lpi="6" height="5.5" width="8.0"
+                     margin-top="0" margin-bottom="3" margin-left-mm="0" quality="draft" decimal="2">
+                <letterhead>
+                    <block right="40" left-widen="1">
+                        <t t-call="dm_invoice_do_format.dm_logo"/>
+                        <middle bold="1" t-if="receipt_credit">RETURN</middle>
+                        <t t-if="letterhead_line">
+                            <left t-att-bold="'1' if letterhead_bold_first else None" t-out="letterhead_line[0]"/>
+                            <left t-foreach="letterhead_line[1:]" t-as="line" t-att-bold="'1' if letterhead_bold_other else None" t-out="line"/>
+                        </t>
+                        <left t-else="" t-att-bold="'1' if letterhead_bold_first else None" t-out="c.name"/>
+                        <left label="Vendor" bold="1" t-out="v.name"/>
+                        <left label="" t-out="', '.join([x for x in [(a.street or '').strip(), (a.street2 or '').strip(), a.city] if x])"/>
+                        <left label="Tax ID" t-out="v.vat or ''"/>
+                        <right bold="1" align="right" t-out="'VENDOR CREDIT NOTE' if receipt_credit else 'VENDOR BILL'"/>
+                        <right bold="1" align="right" t-out="'No. ' + (o.name or '')"/>
+                        <right label="Date" t-out="o.invoice_date and o.invoice_date.strftime('%d/%m/%Y') or ''"/>
+                        <right label="Payment Due" t-if="not receipt_credit" t-out="o.invoice_date_due and o.invoice_date_due.strftime('%d/%m/%Y') or ''"/>
+                        <right label="No. PO" t-out="', '.join(po.mapped('name'))"/>
+                        <right label="Reference" t-out="(origin if receipt_credit and origin else o.ref) or ''"/>
+                    </block>
+                </letterhead>
+                <!-- discount column as in customer invoices (views/dotmatrix_invoice.xml) -->
+                <t t-set="column_discount" t-value="o.x_dm_column_discount"/>
+                <table space-line="1">
+                    <column title="No" width="auto" align="right"/>
+                    <column title="Code" width="14" flex="1"/>
+                    <column title="Item Desc" width="rest"/>
+                    <column title="Acct" width="10"/>
+                    <column title="Qty" width="auto" align="right" format="qty"/>
+                    <column title="UoM" width="auto"/>
+                    <column title="Price" width="auto" align="right" format="money"/>
+                    <column t-if="column_discount == 'percent'" title="Disc%" width="auto" align="right"/>
+                    <column t-elif="column_discount == 'rp'" title="Disc Rp" width="auto" align="right" format="money"/>
+                    <column title="Amount" width="auto" align="right" format="money" space-left="3"/>
+                    <t t-foreach="lines" t-as="l">
+                        <t t-set="code" t-value="l.product_id.default_code or ''"/>
+                        <line>
+                            <cell t-out="l_index + 1"/>
+                            <cell t-out="code"/>
+                            <cell t-out="(l.name or l.product_id.name or '').replace('[%s] ' % code, '', 1) if code else (l.name or l.product_id.name or '')"/>
+                            <!-- 19.0: display_name hides the code for users without Accounting read access -->
+                            <cell t-out="' '.join([x for x in [l.account_id.code, l.account_id.name] if x])"/>
+                            <cell t-out="l.quantity"/>
+                            <cell t-out="l.product_uom_id.name or ''"/>
+                            <cell t-out="l.price_unit"/>
+                            <cell t-if="column_discount == 'percent'" t-out="('x_discount_label' in l and l.x_discount_label) or ('%.2f' % l.discount).rstrip('0').rstrip('.').replace('.', ',')"/>
+                            <cell t-elif="column_discount == 'rp'" t-out="l.x_discount_rp_printout"/>
+                            <!-- after all discounts, tax included, as in the customer invoice -->
+                            <cell t-out="l.price_total"/>
+                        </line>
+                    </t>
+                </table>
+                <closing>
+                    <t t-set="total_discount" t-value="o.currency_id.round(sum([l.quantity * l.price_unit * l.discount / 100.0 for l in lines]))"/>
+                    <stroke/>
+                    <text t-if="reason" t-out="'Reason: ' + reason"/>
+                    <text format="inWords" prefix="In words: " suffix="" t-out="o.amount_total"/>
+                    <t t-set="bank" t-value="o.partner_bank_id"/>
+                    <text t-if="bank" t-out="'Bank: ' + ', '.join([x for x in [bank.bank_id.name, bank.acc_number, bank.acc_holder_name and ('name ' + bank.acc_holder_name)] if x])"/>
+                    <signature t-att-height="1 if reason else 2">
+                        <t t-call="dm_invoice_do_format.dm_sign_prepared_by"/>
+                        <column>Paid By</column>
+                        <right label="Disc. Amount" format="money" t-out="total_discount"/>
+                        <right label="TOTAL" format="money" bold="1" t-out="o.amount_total"/>
+                        <t t-if="using_pay and o.payment_state != 'invoicing_legacy'">
+                            <t t-set="payment" t-value="o.sudo().invoice_payments_widget and o.sudo().invoice_payments_widget['content'] or []"/>
+                            <t t-foreach="payment" t-as="pb">
+                                <right t-if="pb['is_exchange'] == 0" format="money"
+                                       t-att-label="('Reversed on ' if pb['is_refund'] else 'Paid on ') + (pb['date'].strftime('%d/%m/%Y') if pb['date'] else '')"
+                                       t-out="pb['amount']"/>
+                            </t>
+                            <right t-if="len(payment) &gt; 0" label="Amount Due" format="money" bold="1" t-out="o.amount_residual"/>
+                        </t>
+                    </signature>
+                </closing>
+                <t t-call="dm_invoice_do_format.dm_footer"/>
+            </document>
+        </t>
+    </template>
+
+    <template id="dm_purchase_document">
+        <t t-foreach="docs" t-as="o">
+            <t t-set="c" t-value="o.company_id"/>
+            <t t-set="v" t-value="o.partner_id.commercial_partner_id"/>
+            <t t-set="a" t-value="o.partner_id if (o.partner_id.street or o.partner_id.city) else v"/>
+            <t t-set="g" t-value="o.sudo().picking_type_id.warehouse_id"/>
+            <t t-set="j" t-value="'po'"/>
+            <t t-set="letterhead_line" t-value="[x.strip() for x in ((g and g['x_dm_letterhead_%s' % j]) or '').splitlines() if x.strip()][:3]"/>
+            <!-- Bold settings of the warehouse (data/bold_warehouse.xml), as in the PDF (dm_layout); no warehouse: first line bold -->
+            <t t-set="letterhead_bold_first" t-value="g.sudo()['x_dm_letterhead_%s_bold_first' % j] if (g and j) else True"/>
+            <t t-set="letterhead_bold_other" t-value="bool(g and j and g.sudo()['x_dm_letterhead_%s_bold_other' % j])"/>
+            <t t-set="price" t-value="o.state == 'purchase'"/>
+            <t t-set="lines" t-value="o.order_line.filtered(lambda l: not l.display_type and l.product_qty).sorted(lambda l: (l.sequence, l.id))"/>
+            <!-- discount column as in customer invoices (views/dotmatrix_invoice.xml) -->
+            <t t-set="column_discount" t-value="o.x_dm_column_discount"/>
+            <document t-att-number="o.name" cpi="10" lpi="6" height="5.5" width="8.0"
+                     margin-top="0" margin-bottom="3" margin-left-mm="0" quality="draft" decimal="2">
+                <letterhead>
+                    <block right="40" left-widen="1">
+                        <t t-call="dm_invoice_do_format.dm_logo"/>
+                        <t t-if="letterhead_line">
+                            <left t-att-bold="'1' if letterhead_bold_first else None" t-out="letterhead_line[0]"/>
+                            <left t-foreach="letterhead_line[1:]" t-as="line" t-att-bold="'1' if letterhead_bold_other else None" t-out="line"/>
+                        </t>
+                        <left t-else="" t-att-bold="'1' if letterhead_bold_first else None" t-out="c.name"/>
+                        <left label="Vendor" bold="1" t-out="v.name"/>
+                        <left label="" t-out="', '.join([x for x in [(a.street or '').strip(), (a.street2 or '').strip(), a.city] if x])"/>
+                        <left label="Tax ID" t-out="v.vat or ''"/>
+                        <right bold="1" align="right" t-out="'PURCHASE ORDER' if price else 'REQUEST FOR QUOTE'"/>
+                        <right bold="1" align="right" t-out="'No. ' + (o.name or '')"/>
+                        <!-- datetimes are stored in UTC; context_timestamp converts to the user's time zone -->
+                        <right t-if="price" label="Date" t-out="(o.date_approve or o.date_order) and context_timestamp(o.date_approve or o.date_order).strftime('%d/%m/%Y') or ''"/>
+                        <right t-else="" label="Order Deadline" t-out="o.date_order and context_timestamp(o.date_order).strftime('%d/%m/%Y') or ''"/>
+                        <right label="Expected Date" t-out="o.date_planned and context_timestamp(o.date_planned).strftime('%d/%m/%Y') or ''"/>
+                        <right label="Terms" t-out="o.payment_term_id.name or ''"/>
+                        <right label="Buyer" t-out="o.user_id.name or ''"/>
+                        <right label="Vendor Ref." t-out="o.partner_ref or ''"/>
+                    </block>
+                </letterhead>
+                <table space-line="1">
+                    <column title="No" width="auto" align="right"/>
+                    <column title="Code" width="14" flex="1"/>
+                    <column title="Description" width="rest"/>
+                    <column title="Qty" width="auto" align="right" format="qty"/>
+                    <column title="UoM" width="auto"/>
+                    <t t-if="price">
+                        <column title="Price" width="auto" align="right" format="money"/>
+                        <column t-if="column_discount == 'percent'" title="Disc%" width="auto" align="right"/>
+                        <column t-elif="column_discount == 'rp'" title="Disc Rp" width="auto" align="right" format="money"/>
+                        <column title="Amount" width="auto" align="right" format="money" space-left="3"/>
+                    </t>
+                    <t t-foreach="lines" t-as="l">
+                        <t t-set="code" t-value="l.product_id.default_code or ''"/>
+                        <line>
+                            <cell t-out="l_index + 1"/>
+                            <cell t-out="code"/>
+                            <cell t-out="(l.name or l.product_id.name or '').replace('[%s] ' % code, '', 1) if code else (l.name or l.product_id.name or '')"/>
+                            <cell t-out="l.product_qty"/>
+                            <cell t-out="l.product_uom_id.name or ''"/>
+                            <t t-if="price">
+                                <cell t-out="l.price_unit"/>
+                                <cell t-if="column_discount == 'percent'" t-out="('x_discount_label' in l and l.x_discount_label) or ('%.2f' % l.discount).rstrip('0').rstrip('.').replace('.', ',')"/>
+                                <cell t-elif="column_discount == 'rp'" t-out="l.x_discount_rp_printout"/>
+                                <!-- after all discounts, tax included, as in the customer invoice -->
+                                <cell t-out="l.price_total"/>
+                            </t>
+                        </line>
+                    </t>
+                </table>
+                <closing>
+                    <stroke/>
+                    <t t-if="price">
+                        <text format="inWords" prefix="In words: " suffix="" t-out="o.amount_total"/>
+                    </t>
+                    <signature height="2">
+                        <t t-call="dm_invoice_do_format.dm_sign_prepared_by"/>
+                        <column>Paid By</column>
+                        <t t-if="price">
+                            <right label="Disc. Amount" format="money" t-out="o.currency_id.round(sum([l.product_qty * l.price_unit * l.discount / 100.0 for l in lines]))"/>
+                            <right label="TOTAL" format="money" bold="1" t-out="o.amount_total"/>
+                        </t>
+                    </signature>
+                </closing>
+                <t t-call="dm_invoice_do_format.dm_footer"/>
+            </document>
+        </t>
+    </template>
+</odoo>

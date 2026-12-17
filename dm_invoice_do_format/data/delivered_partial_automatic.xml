@@ -1,0 +1,29 @@
+<odoo>
+    <!-- Ticks "Partially delivered?" when validating an outgoing delivery creates a backorder; field in
+         data/delivered_partial_fields.xml. Triggered by date_done: Odoo 19 stock.picking._action_done writes it after the
+         backorder is created, so backorder_ids is already filled. -->
+    <record id="automation_delivered_partial" model="base.automation">
+        <field name="name">DM: tick "Partially delivered?" when validation creates a backorder</field>
+        <field name="model_id" ref="stock.model_stock_picking"/>
+        <field name="trigger">on_create_or_write</field>
+        <field name="trigger_field_ids" eval="[(6, 0, [ref('stock.field_stock_picking__date_done')])]"/>
+        <field name="filter_pre_domain">[('date_done', '=', False)]</field>
+        <field name="filter_domain">[('date_done', '!=', False), ('picking_type_code', '=', 'outgoing'), ('x_delivered_partial', '=', False)]</field>
+    </record>
+
+    <record id="action_delivered_partial_automatic" model="ir.actions.server">
+        <field name="name">DM: tick "Partially delivered?" when validation creates a backorder</field>
+        <field name="model_id" ref="stock.model_stock_picking"/>
+        <field name="usage">base_automation</field>
+        <field name="base_automation_id" ref="automation_delivered_partial"/>
+        <field name="state">code</field>
+        <field name="code"><![CDATA[
+# Extra Rules toggle x_dm_rule_tick_partial (dm_restriction_rules); missing = on
+found = 'x_dm_rule_tick_partial' in env['res.company']._fields
+partial = records.filtered(lambda p: p.backorder_ids and (not found or p.company_id.x_dm_rule_tick_partial))
+if partial:
+    partial.write({'x_delivered_partial': True})
+]]></field>
+    </record>
+
+</odoo>

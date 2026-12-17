@@ -1,0 +1,16 @@
+<odoo>
+    <!-- "DmPOS Address" setting below the per-warehouse letterhead setting; its field is in data/address_dmpos.xml -->
+    <record id="res_config_settings_view_form_dm_address_dmpos" model="ir.ui.view">
+        <field name="name">res.config.settings.view.form.dm.dmpos.address</field>
+        <field name="model">res.config.settings</field>
+        <field name="inherit_id" ref="res_config_settings_view_form_dm_letterhead_warehouse"/>
+        <field name="arch" type="xml">
+            <xpath expr="//setting[@id='dm_letterhead_warehouse']" position="after">
+                <setting id="dm_dmpos_address" string="DmPOS Address" company_dependent="1"
+                         help="DmPOS address for the dot-matrix print buttons (Print Invoice, Print Delivery Order and the like) and for printing purchase document PDFs on the laser printer. Default https://127.0.0.1 (DmPOS on the user's PC). Change it if DmPOS uses another port, e.g. https://127.0.0.1:8443 (DmPOS: Odoo &amp; Security tab, Port). POS receipts use the ePos Printer field in the POS configuration.">
+                    <field name="x_dm_dmpos_address" placeholder="https://127.0.0.1"/>
+                </setting>
+            </xpath>
+        </field>
+    </record>
+</odoo>
