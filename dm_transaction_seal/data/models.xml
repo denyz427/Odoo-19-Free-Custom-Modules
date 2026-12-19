@@ -246,6 +246,17 @@
         <field name="field_description">Total</field>
         <field name="ttype">float</field>
     </record>
+    <!-- Currency of the POS: the views show Total with it (views/seal_views.xml) -->
+    <record id="field_x_dm_seal_memo__x_currency_id" model="ir.model.fields">
+        <field name="model_id" ref="model_x_dm_seal_memo"/>
+        <field name="name">x_currency_id</field>
+        <field name="field_description">Currency</field>
+        <field name="ttype">many2one</field>
+        <field name="relation">res.currency</field>
+        <field name="related">x_config_id.currency_id</field>
+        <field name="readonly" eval="True"/>
+        <field name="store" eval="False"/>
+    </record>
     <record id="field_x_dm_seal_memo__x_summary" model="ir.model.fields">
         <field name="model_id" ref="model_x_dm_seal_memo"/>
         <field name="name">x_summary</field>

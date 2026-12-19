@@ -126,8 +126,14 @@
             <!-- reversal reason parsed from ref, as in dm_invoice_document -->
             <t t-set="origin" t-value="o.reversed_entry_id.name or ''"/>
             <t t-set="reason" t-value="(o.ref or '').split(origin + ', ', 1)[1].strip() if receipt_credit and origin and (origin + ', ') in (o.ref or '') else ''"/>
+            <!-- language and currency as in views/dotmatrix_invoice.xml -->
+            <t t-set="idn" t-value="(o.env.context.get('lang') or '').startswith('id')"/>
+            <t t-set="lang_rec" t-value="o.env['res.lang'].search([('code', '=', o.env.context.get('lang') or user.lang)], limit=1)"/>
+            <t t-set="date_fmt" t-value="lang_rec.date_format or '%m/%d/%Y'"/>
             <document t-att-number="o.name" cpi="10" lpi="6" height="5.5" width="8.0"
-                     margin-top="0" margin-bottom="3" margin-left-mm="0" quality="draft" decimal="2">
+                     margin-top="0" margin-bottom="3" margin-left-mm="0" quality="draft" t-att-currency="o.currency_id.name" t-att-decimal="str(o.currency_id.decimal_places)"
+                     t-att-decimal-point="lang_rec.decimal_point or '.'" t-att-thousands-sep="(lang_rec.thousands_sep or '') if lang_rec else ','"
+                     t-att-grouping="lang_rec.grouping or '[3,0]'">
                 <letterhead>
                     <block right="40" left-widen="1">
                         <t t-call="dm_invoice_do_format.dm_logo"/>
@@ -142,8 +148,8 @@
                         <left label="Tax ID" t-out="v.vat or ''"/>
                         <right bold="1" align="right" t-out="'VENDOR CREDIT NOTE' if receipt_credit else 'VENDOR BILL'"/>
                         <right bold="1" align="right" t-out="'No. ' + (o.name or '')"/>
-                        <right label="Date" t-out="o.invoice_date and o.invoice_date.strftime('%d/%m/%Y') or ''"/>
-                        <right label="Payment Due" t-if="not receipt_credit" t-out="o.invoice_date_due and o.invoice_date_due.strftime('%d/%m/%Y') or ''"/>
+                        <right label="Date" t-out="o.invoice_date and o.invoice_date.strftime(date_fmt) or ''"/>
+                        <right label="Payment Due" t-if="not receipt_credit" t-out="o.invoice_date_due and o.invoice_date_due.strftime(date_fmt) or ''"/>
                         <right label="No. PO" t-out="', '.join(po.mapped('name'))"/>
                         <right label="Reference" t-out="(origin if receipt_credit and origin else o.ref) or ''"/>
                     </block>
@@ -159,7 +165,7 @@
                     <column title="UoM" width="auto"/>
                     <column title="Price" width="auto" align="right" format="money"/>
                     <column t-if="column_discount == 'percent'" title="Disc%" width="auto" align="right"/>
-                    <column t-elif="column_discount == 'rp'" title="Disc Rp" width="auto" align="right" format="money"/>
+                    <column t-elif="column_discount == 'rp'" t-att-title="'Disc ' + (o.currency_id.symbol if o.currency_id.symbol.isascii() else o.currency_id.name)" width="auto" align="right" format="money"/>
                     <column title="Amount" width="auto" align="right" format="money" space-left="3"/>
                     <t t-foreach="lines" t-as="l">
                         <t t-set="code" t-value="l.product_id.default_code or ''"/>
@@ -172,7 +178,7 @@
                             <cell t-out="l.quantity"/>
                             <cell t-out="l.product_uom_id.name or ''"/>
                             <cell t-out="l.price_unit"/>
-                            <cell t-if="column_discount == 'percent'" t-out="('x_discount_label' in l and l.x_discount_label) or ('%.2f' % l.discount).rstrip('0').rstrip('.').replace('.', ',')"/>
+                            <cell t-if="column_discount == 'percent'" t-out="('x_discount_label' in l and l.x_discount_label) or ('%.2f' % l.discount).rstrip('0').rstrip('.').replace('.', lang_rec.decimal_point or '.')"/>
                             <cell t-elif="column_discount == 'rp'" t-out="l.x_discount_rp_printout"/>
                             <!-- after all discounts, tax included, as in the customer invoice -->
                             <cell t-out="l.price_total"/>
@@ -183,7 +189,7 @@
                     <t t-set="total_discount" t-value="o.currency_id.round(sum([l.quantity * l.price_unit * l.discount / 100.0 for l in lines]))"/>
                     <stroke/>
                     <text t-if="reason" t-out="'Reason: ' + reason"/>
-                    <text format="inWords" prefix="In words: " suffix="" t-out="o.amount_total"/>
+                    <text format="inWords" prefix="In words: " suffix="" t-att-words-lang="'id' if idn else 'en'" t-att-unit="o.currency_id.currency_unit_label or ''" t-att-subunit="o.currency_id.currency_subunit_label or ''" t-att-decimals="str(o.currency_id.decimal_places)" t-out="o.amount_total"/>
                     <t t-set="bank" t-value="o.partner_bank_id"/>
                     <text t-if="bank" t-out="'Bank: ' + ', '.join([x for x in [bank.bank_id.name, bank.acc_number, bank.acc_holder_name and ('name ' + bank.acc_holder_name)] if x])"/>
                     <signature t-att-height="1 if reason else 2">
@@ -195,7 +201,7 @@
                             <t t-set="payment" t-value="o.sudo().invoice_payments_widget and o.sudo().invoice_payments_widget['content'] or []"/>
                             <t t-foreach="payment" t-as="pb">
                                 <right t-if="pb['is_exchange'] == 0" format="money"
-                                       t-att-label="('Reversed on ' if pb['is_refund'] else 'Paid on ') + (pb['date'].strftime('%d/%m/%Y') if pb['date'] else '')"
+                                       t-att-label="('Reversed on ' if pb['is_refund'] else 'Paid on ') + (pb['date'].strftime(date_fmt) if pb['date'] else '')"
                                        t-out="pb['amount']"/>
                             </t>
                             <right t-if="len(payment) &gt; 0" label="Amount Due" format="money" bold="1" t-out="o.amount_residual"/>
@@ -222,8 +228,14 @@
             <t t-set="lines" t-value="o.order_line.filtered(lambda l: not l.display_type and l.product_qty).sorted(lambda l: (l.sequence, l.id))"/>
             <!-- discount column as in customer invoices (views/dotmatrix_invoice.xml) -->
             <t t-set="column_discount" t-value="o.x_dm_column_discount"/>
+            <!-- language and currency as in views/dotmatrix_invoice.xml -->
+            <t t-set="idn" t-value="(o.env.context.get('lang') or '').startswith('id')"/>
+            <t t-set="lang_rec" t-value="o.env['res.lang'].search([('code', '=', o.env.context.get('lang') or user.lang)], limit=1)"/>
+            <t t-set="date_fmt" t-value="lang_rec.date_format or '%m/%d/%Y'"/>
             <document t-att-number="o.name" cpi="10" lpi="6" height="5.5" width="8.0"
-                     margin-top="0" margin-bottom="3" margin-left-mm="0" quality="draft" decimal="2">
+                     margin-top="0" margin-bottom="3" margin-left-mm="0" quality="draft" t-att-currency="o.currency_id.name" t-att-decimal="str(o.currency_id.decimal_places)"
+                     t-att-decimal-point="lang_rec.decimal_point or '.'" t-att-thousands-sep="(lang_rec.thousands_sep or '') if lang_rec else ','"
+                     t-att-grouping="lang_rec.grouping or '[3,0]'">
                 <letterhead>
                     <block right="40" left-widen="1">
                         <t t-call="dm_invoice_do_format.dm_logo"/>
@@ -238,9 +250,9 @@
                         <right bold="1" align="right" t-out="'PURCHASE ORDER' if price else 'REQUEST FOR QUOTE'"/>
                         <right bold="1" align="right" t-out="'No. ' + (o.name or '')"/>
                         <!-- datetimes are stored in UTC; context_timestamp converts to the user's time zone -->
-                        <right t-if="price" label="Date" t-out="(o.date_approve or o.date_order) and context_timestamp(o.date_approve or o.date_order).strftime('%d/%m/%Y') or ''"/>
-                        <right t-else="" label="Order Deadline" t-out="o.date_order and context_timestamp(o.date_order).strftime('%d/%m/%Y') or ''"/>
-                        <right label="Expected Date" t-out="o.date_planned and context_timestamp(o.date_planned).strftime('%d/%m/%Y') or ''"/>
+                        <right t-if="price" label="Date" t-out="(o.date_approve or o.date_order) and context_timestamp(o.date_approve or o.date_order).strftime(date_fmt) or ''"/>
+                        <right t-else="" label="Order Deadline" t-out="o.date_order and context_timestamp(o.date_order).strftime(date_fmt) or ''"/>
+                        <right label="Expected Date" t-out="o.date_planned and context_timestamp(o.date_planned).strftime(date_fmt) or ''"/>
                         <right label="Terms" t-out="o.payment_term_id.name or ''"/>
                         <right label="Buyer" t-out="o.user_id.name or ''"/>
                         <right label="Vendor Ref." t-out="o.partner_ref or ''"/>
@@ -255,7 +267,7 @@
                     <t t-if="price">
                         <column title="Price" width="auto" align="right" format="money"/>
                         <column t-if="column_discount == 'percent'" title="Disc%" width="auto" align="right"/>
-                        <column t-elif="column_discount == 'rp'" title="Disc Rp" width="auto" align="right" format="money"/>
+                        <column t-elif="column_discount == 'rp'" t-att-title="'Disc ' + (o.currency_id.symbol if o.currency_id.symbol.isascii() else o.currency_id.name)" width="auto" align="right" format="money"/>
                         <column title="Amount" width="auto" align="right" format="money" space-left="3"/>
                     </t>
                     <t t-foreach="lines" t-as="l">
@@ -268,7 +280,7 @@
                             <cell t-out="l.product_uom_id.name or ''"/>
                             <t t-if="price">
                                 <cell t-out="l.price_unit"/>
-                                <cell t-if="column_discount == 'percent'" t-out="('x_discount_label' in l and l.x_discount_label) or ('%.2f' % l.discount).rstrip('0').rstrip('.').replace('.', ',')"/>
+                                <cell t-if="column_discount == 'percent'" t-out="('x_discount_label' in l and l.x_discount_label) or ('%.2f' % l.discount).rstrip('0').rstrip('.').replace('.', lang_rec.decimal_point or '.')"/>
                                 <cell t-elif="column_discount == 'rp'" t-out="l.x_discount_rp_printout"/>
                                 <!-- after all discounts, tax included, as in the customer invoice -->
                                 <cell t-out="l.price_total"/>
@@ -279,7 +291,7 @@
                 <closing>
                     <stroke/>
                     <t t-if="price">
-                        <text format="inWords" prefix="In words: " suffix="" t-out="o.amount_total"/>
+                        <text format="inWords" prefix="In words: " suffix="" t-att-words-lang="'id' if idn else 'en'" t-att-unit="o.currency_id.currency_unit_label or ''" t-att-subunit="o.currency_id.currency_subunit_label or ''" t-att-decimals="str(o.currency_id.decimal_places)" t-out="o.amount_total"/>
                     </t>
                     <signature height="2">
                         <t t-call="dm_invoice_do_format.dm_sign_prepared_by"/>

@@ -1,6 +1,6 @@
 <odoo>
     <!-- "Partially delivered?" on deliveries: ticked prints Ordered, Delivered and Remaining; ticked automatically in
-         data/delivered_partial_automatic.xml. No default, so adding the column does not rewrite old transfers. -->
+         data/delivered_partial_automatic.xml. No default, so adding the column does not rewrite existing transfers. -->
     <record id="field_stock_picking_x_delivered_partial" model="ir.model.fields">
         <field name="name">x_delivered_partial</field>
         <field name="field_description">Partially delivered?</field>
@@ -11,7 +11,7 @@
         <field name="copied" eval="False"/>
     </record>
 
-    <!-- Locks "Partially delivered?" in the form while dm_restriction_rules (1.6.2+) sets x_dm_custom_locked; False when that
+    <!-- Locks "Partially delivered?" in the form while dm_restriction_rules sets x_dm_custom_locked; False when that
          module is missing. Display only: the automatic tick still runs. Same pattern in data/sales_employee_fields.xml. -->
     <record id="field_stock_picking_x_dm_partial_locked" model="ir.model.fields">
         <field name="name">x_dm_partial_locked</field>

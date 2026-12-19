@@ -5,7 +5,7 @@
     <record id="field_stock_warehouse_x_dm_footer_so" model="ir.model.fields">
         <field name="name">x_dm_footer_so</field>
         <field name="field_description">Footer Sales Order / Quotation</field>
-        <field name="help">Sales Order / Quotation text of this warehouse (PDF and dot matrix), on the last page. Dot matrix: directly above the document number and page line; the signatures move up by its number of lines. PDF: directly below the signatures. Empty = no footer (layout the same as without this feature).</field>
+        <field name="help">Sales Order / Quotation text of this warehouse (PDF and dot matrix), on the last page, directly below the signatures. Dot matrix: between the signatures and the document number and page line; the signatures move up by its number of lines. Empty = no footer (layout the same as without this feature).</field>
         <field name="model_id" ref="stock.model_stock_warehouse"/>
         <field name="ttype">text</field>
         <field name="store" eval="True"/>
@@ -14,7 +14,7 @@
     <record id="field_stock_warehouse_x_dm_footer_do" model="ir.model.fields">
         <field name="name">x_dm_footer_do</field>
         <field name="field_description">Footer Delivery Order</field>
-        <field name="help">Delivery Order text of this warehouse (dot matrix; PDF: all transfers of this warehouse, same as its PDF letterhead), on the last page. Dot matrix: directly above the document number and page line; the signatures move up by its number of lines. PDF: directly below the signatures. Empty = no footer (layout the same as without this feature).</field>
+        <field name="help">Delivery Order text of this warehouse (dot matrix; PDF: all transfers of this warehouse, same as its PDF letterhead), on the last page, directly below the signatures. Dot matrix: between the signatures and the document number and page line; the signatures move up by its number of lines. Empty = no footer (layout the same as without this feature).</field>
         <field name="model_id" ref="stock.model_stock_warehouse"/>
         <field name="ttype">text</field>
         <field name="store" eval="True"/>
@@ -23,7 +23,7 @@
     <record id="field_stock_warehouse_x_dm_footer_inv" model="ir.model.fields">
         <field name="name">x_dm_footer_inv</field>
         <field name="field_description">Invoice Footer</field>
-        <field name="help">Invoice text of this warehouse (PDF and dot matrix), on the last page. Dot matrix: directly above the document number and page line; the signatures move up by its number of lines. PDF: directly below the signatures. Empty = no footer (layout the same as without this feature).</field>
+        <field name="help">Invoice text of this warehouse (PDF and dot matrix), on the last page, directly below the signatures. Dot matrix: between the signatures and the document number and page line; the signatures move up by its number of lines. Empty = no footer (layout the same as without this feature).</field>
         <field name="model_id" ref="stock.model_stock_warehouse"/>
         <field name="ttype">text</field>
         <field name="store" eval="True"/>
@@ -32,7 +32,7 @@
     <record id="field_stock_warehouse_x_dm_footer_rinv" model="ir.model.fields">
         <field name="name">x_dm_footer_rinv</field>
         <field name="field_description">Credit Note Footer</field>
-        <field name="help">Credit Note text of this warehouse (PDF and dot matrix), on the last page. Dot matrix: directly above the document number and page line; the signatures move up by its number of lines. PDF: directly below the signatures. Empty = no footer (layout the same as without this feature).</field>
+        <field name="help">Credit Note text of this warehouse (PDF and dot matrix), on the last page, directly below the signatures. Dot matrix: between the signatures and the document number and page line; the signatures move up by its number of lines. Empty = no footer (layout the same as without this feature).</field>
         <field name="model_id" ref="stock.model_stock_warehouse"/>
         <field name="ttype">text</field>
         <field name="store" eval="True"/>
@@ -41,7 +41,7 @@
     <record id="field_stock_warehouse_x_dm_footer_int" model="ir.model.fields">
         <field name="name">x_dm_footer_int</field>
         <field name="field_description">Internal Transfer / Receipt Footer</field>
-        <field name="help">Delivery slip text for Internal Transfers and Goods Receipts of this warehouse (dot matrix; the PDF uses the Delivery Order footer), on the last page. Dot matrix: directly above the document number and page line; the signatures move up by its number of lines. PDF: directly below the signatures. Empty = no footer (layout the same as without this feature).</field>
+        <field name="help">Delivery slip text for Internal Transfers and Goods Receipts of this warehouse (dot matrix; the PDF uses the Delivery Order footer), on the last page, directly below the signatures. Dot matrix: between the signatures and the document number and page line; the signatures move up by its number of lines. Empty = no footer (layout the same as without this feature).</field>
         <field name="model_id" ref="stock.model_stock_warehouse"/>
         <field name="ttype">text</field>
         <field name="store" eval="True"/>
@@ -50,7 +50,7 @@
     <record id="field_stock_warehouse_x_dm_footer_po" model="ir.model.fields">
         <field name="name">x_dm_footer_po</field>
         <field name="field_description">Footer Purchase Order / RFQ</field>
-        <field name="help">Purchase Order / RFQ text of this warehouse (PDF and dot matrix), on the last page. Dot matrix: directly above the document number and page line; the signatures move up by its number of lines. PDF: directly below the signatures. Empty = no footer (layout the same as without this feature).</field>
+        <field name="help">Purchase Order / RFQ text of this warehouse (PDF and dot matrix), on the last page, directly below the signatures. Dot matrix: between the signatures and the document number and page line; the signatures move up by its number of lines. Empty = no footer (layout the same as without this feature).</field>
         <field name="model_id" ref="stock.model_stock_warehouse"/>
         <field name="ttype">text</field>
         <field name="store" eval="True"/>
@@ -59,7 +59,7 @@
     <record id="field_stock_warehouse_x_dm_footer_bill" model="ir.model.fields">
         <field name="name">x_dm_footer_bill</field>
         <field name="field_description">Vendor Bill Footer</field>
-        <field name="help">Vendor Bill text of this warehouse (PDF and dot matrix), on the last page. Dot matrix: directly above the document number and page line; the signatures move up by its number of lines. PDF: directly below the signatures. Empty = no footer (layout the same as without this feature).</field>
+        <field name="help">Vendor Bill text of this warehouse (PDF and dot matrix), on the last page, directly below the signatures. Dot matrix: between the signatures and the document number and page line; the signatures move up by its number of lines. Empty = no footer (layout the same as without this feature).</field>
         <field name="model_id" ref="stock.model_stock_warehouse"/>
         <field name="ttype">text</field>
         <field name="store" eval="True"/>
@@ -68,7 +68,7 @@
     <record id="field_stock_warehouse_x_dm_footer_rbill" model="ir.model.fields">
         <field name="name">x_dm_footer_rbill</field>
         <field name="field_description">Vendor Credit Note Footer</field>
-        <field name="help">Vendor Credit Note text of this warehouse (PDF and dot matrix), on the last page. Dot matrix: directly above the document number and page line; the signatures move up by its number of lines. PDF: directly below the signatures. Empty = no footer (layout the same as without this feature).</field>
+        <field name="help">Vendor Credit Note text of this warehouse (PDF and dot matrix), on the last page, directly below the signatures. Dot matrix: between the signatures and the document number and page line; the signatures move up by its number of lines. Empty = no footer (layout the same as without this feature).</field>
         <field name="model_id" ref="stock.model_stock_warehouse"/>
         <field name="ttype">text</field>
         <field name="store" eval="True"/>
@@ -84,10 +84,13 @@
 TEXT = "Goods cannot be returned (non-returnable) after 14 (fourteen) calendar days from the date the goods were received."
 MODULE = 'dm_invoice_do_format'
 IMD = env['ir.model.data'].sudo()
-# Once only (marker below): a re-import / upgrade does not overwrite a footer or default value already changed by the user.
+# Once only (marker below): a re-import does not overwrite a footer or default value already changed by the user.
+# A local retail custom: only companies in Indonesia get this text; elsewhere the footer stays empty (return rules
+# differ per country).
 if not IMD.search_count([('module', '=', MODULE), ('name', '=', 'footer_inv_default_done')]):
-    env['ir.default'].sudo().set('stock.warehouse', 'x_dm_footer_inv', TEXT)
-    empty = env['stock.warehouse'].sudo().with_context(active_test=False).search([('x_dm_footer_inv', '=', False)])
+    for company in env['res.company'].sudo().search([('partner_id.country_id.code', '=', 'ID')]):
+        env['ir.default'].sudo().set('stock.warehouse', 'x_dm_footer_inv', TEXT, company_id=company.id)
+    empty = env['stock.warehouse'].sudo().with_context(active_test=False).search([('x_dm_footer_inv', '=', False), ('company_id.partner_id.country_id.code', '=', 'ID')])
     if empty:
         empty.write({'x_dm_footer_inv': TEXT})
     IMD.create({'module': MODULE, 'name': 'footer_inv_default_done', 'model': 'ir.actions.server',

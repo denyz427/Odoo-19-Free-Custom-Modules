@@ -4,7 +4,7 @@
 |---|---|
 | Technical name | `dm_packaging_search_more` |
 | Title shown in Apps | Packaging Search More |
-| Version | 1.1.2 |
+| Version | 1.1.3 |
 | Depends on | `uom`, `web` |
 | Type | JavaScript only (asset bundle `web.assets_backend`, file `static/src/packaging_search_more.js`) |
 | Author / License | denyz427 / Odoo Proprietary License v1.0 (OPL-1), file `LICENSE` |

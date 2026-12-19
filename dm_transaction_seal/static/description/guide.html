@@ -24,9 +24,14 @@ different, Odoo shows it under <strong>Point of Sale &gt; Transaction Seal</stro
 <hr />
 <h2 id="1-before-you-start">1. Before you start</h2>
 <ul>
-<li>Import <strong>dm_pos_ext</strong> first, then <strong>dm_transaction_seal</strong>. Use dm_pos_ext <strong>1.11.1 or later</strong>.</li>
-<li>With an older dm_pos_ext, one part does nothing: recording the seals of backup files before they are deleted
-  (section 6). Everything else works.</li>
+<li><strong>dm_transaction_seal</strong> is free and needs no other app: only Point of Sale and Automation Rules. If you also use
+  <strong>POS Smart Search &amp; Backup</strong> (dm_pos_ext), the order of import does not matter.</li>
+<li>With POS Smart Search &amp; Backup installed as well, the seal also goes into that app's backup file of each sale,
+  each device's last number is kept in the backup folder, backup files that were changed, have no seal or do not
+  match wait under <strong>Needs Review</strong>, and opening the POS in a browser that is not allowed is logged.</li>
+<li>Without POS Smart Search &amp; Backup, records that are not sent yet exist only in the browser. If all of the
+  browser's data for the site is deleted before they are sent, those sales cannot be restored and are not listed as
+  a number gap; only the old device going quiet and a new device for the same POS show it.</li>
 <li>Import while the store is quiet, then reopen the POS from the Point of Sale dashboard (Open / Continue Selling).</li>
 <li>The Transaction Seal menu is visible to <strong>Role = Administrator</strong> and <strong>Point of Sale / Administrator</strong>.
   Because the menu lives inside the Point of Sale app, an Administrator also needs Point of Sale access.</li>
@@ -46,13 +51,14 @@ different, Odoo shows it under <strong>Point of Sale &gt; Transaction Seal</stro
    - order not there yet → <strong>Order not on the server yet</strong> (waiting);
    - contents differ → <strong>Differs from the order on the server</strong>, with what changed
      (old → new).</li>
-<li>If the backup folder is active (from dm_pos_ext), the same seal is also stored in the <strong>backup file</strong>.</li>
+<li>With POS Smart Search &amp; Backup installed and its backup folder active, the same seal is also stored in the
+   <strong>backup file</strong>.</li>
 </ol>
 <p>This applies to <strong>sales, refunds and inserted orders</strong>.</p>
 <p><strong>Offline?</strong> No problem. Records wait in the browser and are sent automatically when the internet is back.</p>
 <hr />
 <h2 id="3-what-a-device-is">3. What a "device" is</h2>
-<p>One <strong>device</strong> = one browser (browser profile) on one POS. Example: Edge on Cashier PC 1 for the POS "Toko".
+<p>One <strong>device</strong> = one browser (browser profile) on one POS. Example: Edge on Cashier PC 1 for the POS "Main Shop".
 - Every device has <strong>its own secret key</strong> for signing. This key cannot be read or copied, not even by the POS
   code itself.
 - Every device has <strong>its own sequence</strong>: 1, 2, 3, ... with no gaps. This number is <strong>not the receipt number</strong>.
@@ -67,7 +73,8 @@ are still unsent.</p>
 <h2 id="4-the-menus-and-what-they-mean">4. The menus and what they mean</h2>
 <h3 id="needs-review">Needs Review</h3>
 <p>Backup files that were <strong>not restored automatically</strong> because they could not be proven genuine. Each entry shows
-the reason, the data in the file, and the record made at payment (the original version) if there is one. Options:
+the reason, the data in the file, and the record made at payment (the original version) if there is one. This list
+is used only when POS Smart Search &amp; Backup is installed: that app makes the backup files. Options:
 - <strong>Create Order from Original Version</strong>: the order is created from the record made at
   payment. <em>(Administrator only)</em>
 - <strong>Create Order from File Version</strong>: the order is created from the file contents.
@@ -85,10 +92,10 @@ the reason, the data in the file, and the record made at payment (the original v
 <h3 id="number-gaps">Number Gaps</h3>
 <p><strong>Sequence numbers that never reached</strong> the server. This means a sale was probably deleted before it was sent.
 Shown per device, with the number range and time range. Sources:
-- <strong>A later number already arrived</strong>: for example #5 and #7 arrived, #6 did not.
+- <strong>A later number has arrived</strong>: for example #5 and #7 arrived, #6 did not.
 - <strong>POS report (last number)</strong>: the POS reports it reached #9 with nothing pending, but the server only has up to #6.
 - <strong>Journal in the backup folder</strong>: a browser whose data was cleared left a note of its last number in the backup
-  folder.</p>
+  folder (only with POS Smart Search &amp; Backup).</p>
 <p>Gap status:
 - <strong>Open</strong>: needs follow-up.
 - <strong>Filled</strong>: the number finally arrived, or a <strong>paid</strong> inserted order took one number of the gap (see section 7).
@@ -102,9 +109,11 @@ cashier and time. An Administrator can press <strong>Create Order from This Reco
 create the order on its original date (needs an open POS session).</p>
 <h3 id="differences">Differences</h3>
 <p>Orders that <strong>differ</strong> from what was paid, for example the total, product lines or payments. Shown as
-"x in the record, y on the server". Cash rounding and change lines are not counted as differences. Also records with <strong>"Same number, different contents"</strong>, which is a sign that something is wrong.</p>
+"x in the record, y on the server". Totals and payment amounts are written in the currency of the POS, with that
+currency's decimals and symbol. Cash rounding and change lines are not counted as differences. Also records with <strong>"Same number, different contents"</strong>, which is a sign that something is wrong.</p>
 <h3 id="transaction-records">Transaction Records</h3>
-<p>All records: sales, refunds, inserted orders and events (see section 5).</p>
+<p>All records: sales, refunds, inserted orders and events (see section 5). The Total is shown in the currency of the
+record's POS, with that currency's decimals and symbol.</p>
 <h3 id="devices">Devices</h3>
 <p>All browsers per POS: browser name, Odoo device code, last number, unsent records, <strong>last online</strong>, and when it was
 first seen. The filter <strong>Idle, with unsent records</strong> shows devices that have unsent records and were not online for
@@ -129,7 +138,7 @@ more than a day. The column <strong>Baseline Number</strong> can be shown (see s
 </tr>
 <tr>
 <td>Replaces an old device</td>
-<td>A new browser found the old browser's journal in the backup folder and reported its last number. If the old device was still online after the new one appeared, it is not treated as replaced and the entry says "Not processed"</td>
+<td>Only with POS Smart Search &amp; Backup. A new browser found the old browser's journal in the backup folder and reported its last number. If the old device was still online after the new one appeared, it is not treated as replaced and the entry says "Not processed"</td>
 </tr>
 <tr>
 <td>Data reload</td>
@@ -145,12 +154,13 @@ more than a day. The column <strong>Baseline Number</strong> can be shown (see s
 </tr>
 <tr>
 <td>Opened in a browser that is not allowed</td>
-<td>The browser does not match the "POS Browser" setting for the cashier who is logged in. It is checked at the start and after each cashier login, and recorded with the cashier's name (at most once a day per POS and right)</td>
+<td>Only with POS Smart Search &amp; Backup, whose browser lock sets the rule. The browser does not match the "POS Browser per Right" setting for the cashier who is logged in. It is checked at the start and after each cashier login, and recorded with the cashier's name (at most once a day per POS and right)</td>
 </tr>
 </tbody>
 </table>
 <hr />
 <h2 id="6-backup-files">6. Backup files</h2>
+<p>This section applies only when POS Smart Search &amp; Backup is installed; that app makes the backup files.</p>
 <ul>
 <li>Every backup file contains a <strong>seal</strong>. When the POS restores a file (because its order is not on the server),
   the file is only resent if:</li>
@@ -172,7 +182,7 @@ more than a day. The column <strong>Baseline Number</strong> can be shown (see s
 <li>Files rejected by the Administrator are <strong>deleted</strong> from the folder on the next restore.</li>
 <li>Before a backup file is deleted because its sale is complete on the server, a seal of another device in it is
   checked. If that device's record never reached the server, the seal is recorded as that record, so the number is
-  not counted as missing. This needs dm_pos_ext 1.11.1 or later (see section 1).</li>
+  not counted as missing.</li>
 <li>The backup folder holds one <code>_seal_....json</code> file per device: a <strong>journal</strong> with the last number. Do not delete it.</li>
 </ul>
 <hr />
@@ -243,9 +253,13 @@ The company of a device follows its POS and cannot be changed.</p>
 <li>Changes to an order <strong>on the server</strong> after its record was already matched (not checked again).</li>
 <li>Someone who can open <strong>DevTools / the console</strong> on the POS page can forge data. That is why DevTools and browser
   extensions must stay blocked on cashier PCs.</li>
-<li>If <strong>the browser data and the whole backup folder</strong> are deleted while offline: only <em>that</em> it happened, when, and
-  on which device is known, not how many sales were lost. Compare with CCTV, cash and stock.</li>
-<li>Firefox and Safari cannot use the backup folder (seal records still work).</li>
+<li>If <strong>the browser data</strong> is deleted while records are unsent (with POS Smart Search &amp; Backup: the browser data
+  <strong>and the whole backup folder</strong>): only <em>that</em> it happened, when, and on which device is known, not how many sales
+  were lost. Compare with CCTV, cash and stock.</li>
+<li>The seal reports a lost sale; it does not prevent the loss. Refusing Reload Data while paid sales are unsent and
+  keeping them when Odoo resets the POS data are features of POS Smart Search &amp; Backup.</li>
+<li>The backup folder of POS Smart Search &amp; Backup needs Google Chrome or Microsoft Edge (or another Chromium-based
+  browser such as Opera) on a computer. Firefox, Safari, phones and tablets cannot use it (seal records still work).</li>
 </ul>
 <hr />
 <h2 id="10-important-uninstall">10. Important: uninstall</h2>
@@ -256,7 +270,7 @@ marks on orders.</strong> The orders themselves stay.</p>
 <ul>
 <li><strong>Daily</strong>: open <strong>Number Gaps</strong> (status Open) and <strong>Orders Not Received</strong>. A record that has been "not on server
   yet" for a few minutes is normal; wait up to 10 minutes.</li>
-<li><strong>Daily</strong>: open <strong>Needs Review</strong> and decide on new entries.</li>
+<li><strong>Daily</strong>, with POS Smart Search &amp; Backup: open <strong>Needs Review</strong> and decide on new entries.</li>
 <li><strong>Weekly</strong>: check <strong>Devices</strong>: any unknown new device? Any device that has not been online for a long time even
   though its POS is in use? Use the filter <strong>Idle, with unsent records</strong>: such a device may hold sales that never
   reached the server.</li>

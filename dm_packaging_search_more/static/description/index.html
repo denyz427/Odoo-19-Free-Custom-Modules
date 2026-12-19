@@ -1,8 +1,10 @@
 <section class="container py-4">
   <h1>Packaging Search More</h1>
-  <p class="lead">Pick a unit or packaging (for example "Box of 12") from the <strong>Search More...</strong> dialog instead
-    of a long drop-down list, on the lines of sales orders, purchase orders, invoices and other documents. For users
-    whose products have many packagings.</p>
+  <p class="lead">Packaging Search More is an Odoo 19 app that opens the <strong>Search More...</strong> dialog when you
+    click the Unit field of a document line and the product has more than 5 product packagings, so that you pick the
+    right packaging (for example "Box of 12") from a searchable list instead of a long drop-down list.</p>
+  <p>It works on the lines of sales orders, purchase orders, invoices, transfers and every other screen that uses Odoo's
+    product Unit picker. It is made for companies whose products are sold or bought in many packagings.</p>
   <h2>The problem it solves</h2>
   <ul>
     <li>Products sold or bought in many packagings (Box of 6, Box of 12, Carton and so on) give a long Unit drop-down on every document line, where the right packaging is easy to miss.</li>
@@ -54,7 +56,7 @@
     <li>The limit of 5 packagings is a constant in the module's JavaScript file. To change it, edit the file and import
       the module again.</li>
     <li>Packaging counts are kept in the browser for 60 seconds. After you add or remove packagings, an open page can
-      use the old count for up to 60 seconds; reloading the page uses the new count at once.</li>
+      still use the count from before the change for up to 60 seconds; reloading the page uses the new count at once.</li>
     <li>On a line that is not in edit mode yet, the first click opens the line as in standard Odoo; the second click
       opens the dialog or the list.</li>
     <li>Not changed: the <strong>Packagings</strong> field on the product form, the unit buttons of the sales Product
@@ -66,5 +68,22 @@
   </ul>
 
   <h2>Languages</h2>
-  <p>English.</p>
+  <p>The module shows no text of its own: the dialog and the drop-down list are Odoo's own and appear in the user's
+    language.</p>
+
+  <h2>Questions and answers</h2>
+  <dl>
+    <dt>Does it work on Odoo Online?</dt>
+    <dd>Yes. It is an importable data module without Python files, so it installs on Odoo Online, Odoo.sh and
+      on-premise, in Community and Enterprise.</dd>
+    <dt>Does it need another app or program?</dt>
+    <dd>No. It needs only Odoo's own Units of Measure and Web modules, and nothing outside Odoo.</dd>
+    <dt>Which countries and languages does it support?</dt>
+    <dd>All of them: it adds no text and handles no money, so it works in any country, language and currency.</dd>
+    <dt>What does it not do?</dt>
+    <dd>It does not add, convert or check packagings and it does not change quantities or prices. Typing in the Unit
+      field and the arrow keys keep Odoo's normal drop-down list.</dd>
+    <dt>What happens to my data when I uninstall it?</dt>
+    <dd>Nothing: the module stores no data. After an uninstall the Unit field works as in standard Odoo.</dd>
+  </dl>
 </section>

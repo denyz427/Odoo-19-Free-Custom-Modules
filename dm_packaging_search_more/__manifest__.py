@@ -1,9 +1,9 @@
 {
     'name': 'Packaging Search More',
-    'version': '1.1.2',
+    'version': '1.1.3',
     'category': 'Sales',
     'images': ['static/description/cover.png'],
-    'summary': 'For products with more than 5 packagings, the Unit field opens the Search More dialog directly',
+    'summary': 'Product packaging: when a product has more than 5 packagings, a click on the Unit field opens the Search More dialog instead of a long drop-down list',
     'description': """
 When the Unit field on a document line is CLICKED (Sales Order, Purchase Order, Invoice/Bill, Delivery/Receipt,
 stock move, scrap, return, replenish, vendor price, BoM, Manufacturing, Repair, Expense, Purchase

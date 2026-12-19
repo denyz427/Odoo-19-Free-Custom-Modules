@@ -2,12 +2,13 @@
 // Dot matrix renderer: XML markup to pages of fixed-width text for DmPOS. Rule: no text is ever cut off
 // silently; text wraps, long words split, and what cannot fit stops with a clear message.
 // Copy of dm_invoice_do_format static/src/dotmatrix/render.js (markup: its views/dotmatrix_invoice.xml):
-// change both. Only additions here: <foot> (compose()), <middle> in <block> (block()), <table rest-align="1">.
+// change both. Only additions here: <foot> (compose()), <middle> in <block> (block()), <table rest-align="1">,
+// the number format attributes of <document> (thousands()).
 
 import { _t } from "@web/core/l10n/translation";
 
 export const VERSION_PAYLOAD = 2;
-// Logo payload, only for a DmPOS that says it can print logos; old DmPOS refuses it before printing,
+// Logo payload, only for a DmPOS that says it can print logos; a DmPOS that does not know it refuses it before printing,
 // so large.js resends version 2 without the logo.
 export const VERSION_PAYLOAD_LOGO = 3;
 const CPI = { 10: 10.0, 12: 12.0, 17: 17.14 };
@@ -44,11 +45,46 @@ function numeric(text, context) {
     return n;
 }
 
+// dm_receipt addition: <document thousands-sep decimal-point grouping> (the user's language; when absent
+// 1,234.50). Set by compose() for the document it lays out.
+const NUMBER_PRESET = { thousands: ",", point: ".", grouping: [3, 0] };
+let numberDoc = NUMBER_PRESET;
+
+function numberSettings(el) {
+    let grouping = NUMBER_PRESET.grouping;
+    try {
+        const g = JSON.parse(attr(el, "grouping", "null"));
+        if (Array.isArray(g) && g.length && g.every((n) => Number.isInteger(n) && n >= -1 && n <= 9)) grouping = g;
+    } catch {
+        // preset grouping
+    }
+    return {
+        thousands: attr(el, "thousands-sep", NUMBER_PRESET.thousands),
+        point: attr(el, "decimal-point", NUMBER_PRESET.point),
+        grouping,
+    };
+}
+
+/** Digit groups from the right, as Odoo's intersperse(): 0 repeats the previous size, -1 stops. */
+function grouped(digit, grouping, separator) {
+    const part = [];
+    let end = digit.length;
+    for (let i = 0; i < grouping.length && end > 0; i++) {
+        let size = grouping[i];
+        if (size === -1 || (size === 0 && i === 0)) break;
+        if (size === 0) size = grouping[--i];
+        part.unshift(digit.slice(Math.max(0, end - size), end));
+        end -= size;
+    }
+    if (end > 0) part.unshift(digit.slice(0, end));
+    return part.join(separator);
+}
+
 export function thousands(n, decimal) {
     const neg = n < 0 && Number(Math.abs(n).toFixed(decimal)) !== 0;
     const [round, fraction] = Math.abs(n).toFixed(decimal).split(".");
-    const dot = round.replace(/\B(?=(\d{3})+(?!\d))/g, ".");
-    return (neg ? "-" : "") + dot + (fraction ? "," + fraction : "");
+    const dot = grouped(round, numberDoc.grouping, numberDoc.thousands);
+    return (neg ? "-" : "") + dot + (fraction ? numberDoc.point + fraction : "");
 }
 
 export function quantity(n) {
@@ -76,14 +112,6 @@ export function inWords(n) {
         }
     }
     return String(n);
-}
-
-export function spelledRupiah(value) {
-    const centTotal = Math.round(Math.abs(value) * 100);
-    const rupiah = Math.floor(centTotal / 100);
-    const cent = centTotal % 100;
-    const text = `${inWords(rupiah)} rupiah` + (cent ? ` ${inWords(cent)} sen` : "");
-    return (value < 0 && centTotal ? "minus " : "") + text;
 }
 
 // Layout primitives
@@ -212,31 +240,23 @@ function valueItem(el, decimal) {
     const f = attr(el, "format");
     const raw = el.textContent;
     let v = clean(raw);
-    if (f === "money" || f === "qty" || f === "inWords") {
+    if (f === "money" || f === "qty") {
         const n = numeric(raw, `<${el.tagName} format="${f}">`);
         if (n === null) v = "";
         else if (f === "money") v = thousands(n, decimal);
-        else if (f === "qty") v = quantity(n);
-        else v = spelledRupiah(n);
+        else v = quantity(n);
     } else if (f && f !== "html") {
-        fail(_t('format "%s" unknown (use money, qty, inWords, or html)', f));
+        fail(_t('format "%s" unknown (use money, qty, or html)', f));
     }
     if (v) v = clean(attr(el, "prefix") + v + attr(el, "suffix"));
     return v;
 }
 
-function decimalMoney(items, docDecimal) {
-    const value = items.filter((el) => attr(el, "format") === "money")
-        .map((el) => numeric(el.textContent, "money")).filter((n) => n !== null);
-    return value.every((n) => Math.abs(n - Math.round(n)) < 1e-9) ? 0 : docDecimal;
-}
-
 /** One side of a block: aligned labels, values with a hanging indent. width may be (i) => width of line i. */
 function side(items, width, docDecimal) {
     const widthDi = typeof width === "function" ? width : () => width;
-    const d = decimalMoney(items, docDecimal);
     // label only on the first line of a multi-line html item
-    const content = items.flatMap((el) => lineItem(el, d).map((v, i) => ({ el, v, continued: i > 0 })));
+    const content = items.flatMap((el) => lineItem(el, docDecimal).map((v, i) => ({ el, v, continued: i > 0 })));
     const labeled = content.filter((x) => x.el.hasAttribute("label"));
     // label texts stay fixed in the markup (large/data.js) and are translated here, where their width is measured
     const L = Math.max(0, ...labeled.map((x) => clean(_t(attr(x.el, "label"))).length));
@@ -471,14 +491,13 @@ function table(el, W, docDecimal) {
         if (s.length !== column.length) fail(_t("line %s has %s cells, there are %s columns", i + 1, s.length, column.length));
         return s;
     });
-    // 0 decimals when all values of the column are whole
+    // money with the document decimals (those of the currency)
     const text = column.map((k, j) => {
         const col = cell.map((s) => s[j]);
         if (k.format === "money" || k.format === "qty") {
             const value = col.map((c, i) => numeric(c.textContent, _t("line %s column %s", i + 1, k.title)));
-            const d = value.every((n) => n === null || Math.abs(n - Math.round(n)) < 1e-9) ? 0 : docDecimal;
             return value.map((n) => (n === null || (k.zeroEmpty && n === 0) ? ""
-                : k.format === "money" ? thousands(n, d) : quantity(n)));
+                : k.format === "money" ? thousands(n, docDecimal) : quantity(n)));
         }
         if (k.format !== "text") fail(_t('column format "%s" unknown', k.format));
         return col.map((c) => clean(c.textContent));
@@ -552,6 +571,7 @@ export function compose(xmlText, parse, option = {}) {
     const st = settings(root);
     const W = st.column;
     const docDecimal = Number(attr(root, "decimal", "2"));
+    numberDoc = numberSettings(root);
     const number = clean(attr(root, "number"));
 
     const letterheadEl = child(root, "letterhead")[0];

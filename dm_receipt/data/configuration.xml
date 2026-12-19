@@ -70,7 +70,7 @@
                     <widget name="dm_receipt_button" kind="small"/>
                 </setting>
                 <setting id="dm_receipt_big_appearance" string="Large receipt layout"
-                         help="Logo, customer details, table columns, tax base &amp; VAT, amount in words, and signature columns of the large receipt (dot matrix), with a preview.">
+                         help="Logo, customer details, table columns, tax base &amp; tax, amount in words, and signature columns of the large receipt (dot matrix), with a preview.">
                     <widget name="dm_receipt_button" kind="large"/>
                 </setting>
             </xpath>

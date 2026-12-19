@@ -12,7 +12,7 @@
         <field name="report_file">dm_invoice_do_format.report_bill</field>
         <field name="print_report_name">'%s - %s' % ('Vendor Credit Note' if object.move_type == 'in_refund' else 'Vendor Bill', object.name)</field>
         <field name="paperformat_id" ref="paperformat_dm_a4_upright"/>
-        <!-- not in the gear menu; False also clears an older binding on update -->
+        <!-- not in the gear menu -->
         <field name="binding_model_id" eval="False"/>
         <field name="binding_type">action</field>
         <field name="domain" eval="False"/>
@@ -26,7 +26,7 @@
         <field name="report_file">dm_invoice_do_format.report_bill_without_pay</field>
         <field name="print_report_name">'%s - %s' % ('Vendor Credit Note' if object.move_type == 'in_refund' else 'Vendor Bill', object.name)</field>
         <field name="paperformat_id" ref="paperformat_dm_a4_upright"/>
-        <!-- not in the gear menu; False also clears an older binding on update -->
+        <!-- not in the gear menu -->
         <field name="binding_model_id" eval="False"/>
         <field name="binding_type">action</field>
         <field name="domain" eval="False"/>
@@ -92,7 +92,7 @@
                band -> table header: 4px below info (info cell margin) and vendor (padding) + header top padding 4px */
             .article table.dm-band { width: 100%; border-collapse: separate; border-spacing: 0; border: 0 none; margin: 0; }
             .article table.dm-band td { border: 0 none; padding: 0; vertical-align: top; background: transparent; }
-            /* vendor right-aligned (since 3.73), aligned with the title and number above it */
+            /* vendor right-aligned, aligned with the title and number above it */
             .article td.dm-band-vendor { width: 70mm; padding: 0 0 4px 6mm !important; text-align: right; }
             .article .dm-info-cell { display: inline-block; vertical-align: top; margin: 0 8mm 4px 0; }
             .article .dm-info-cell strong { display: block; }
@@ -104,7 +104,7 @@
             .article table.dm-table-buy td.dm-account { width: 22%; }
             .article table.dm-table-buy tr.dm-section td { font-weight: bold; }
             .article table.dm-table-buy tr.dm-note td { font-style: italic; }
-            /* text 3 mm from the totals box border: labels left, numbers right (since 3.53) */
+            /* text 3 mm from the totals box border: labels left, numbers right */
             .article table.dm-total td { padding: 1px 3mm 1px 4mm !important; white-space: nowrap; border: 0 none; }
             .article table.dm-total td:first-child { padding: 1px 0 1px 3mm !important; }
             .article table.dm-total tr.dm-bold td { font-weight: bold; }
@@ -163,6 +163,9 @@
     <template id="dm_pdf_bill_document">
         <t t-call="web.external_layout">
             <t t-set="o" t-value="o.with_context(lang=lang)"/>
+            <!-- dates and the decimal point in the document language (the vendor's; none: the printing user's) -->
+            <t t-set="dm_lang" t-value="o.env['res.lang'].search([('code', '=', o.env.context.get('lang') or user.lang)], limit=1)"/>
+            <t t-set="dm_date_fmt" t-value="dm_lang.date_format or '%m/%d/%Y'"/>
             <t t-call="dm_invoice_do_format.dm_compact_style"/>
             <t t-call="dm_invoice_do_format.dm_purchase_style"/>
             <div class="page">
@@ -184,8 +187,8 @@
                 <t t-set="dm_vendor" t-value="o.partner_id.commercial_partner_id"/>
                 <t t-set="dm_vendor_address" t-value="o.partner_id if (o.partner_id.street or o.partner_id.city) else dm_vendor"/>
                 <t t-set="dm_info" t-value="[x for x in [
-                    ('Date', o.invoice_date and o.invoice_date.strftime('%d/%m/%Y') or ''),
-                    ('Due Date', o.invoice_date_due.strftime('%d/%m/%Y') if o.invoice_date_due and not receipt_credit else ''),
+                    ('Date', o.invoice_date and o.invoice_date.strftime(dm_date_fmt) or ''),
+                    ('Due Date', o.invoice_date_due.strftime(dm_date_fmt) if o.invoice_date_due and not receipt_credit else ''),
                     ('Vendor Code', dm_vendor.ref or ''),
                     ('Reference', (origin if receipt_credit and origin else o.ref) or ''),
                     ('No. PO', ', '.join(dm_po.mapped('name')))] if x[1]]"/>
@@ -202,7 +205,7 @@
                             <th class="text-start">Account</th>
                             <th class="text-end">Quantity</th>
                             <th class="text-end">Unit Price</th>
-                            <th t-if="column_discount" class="text-end"><t t-if="column_discount != 'rp'">Disc.%</t><t t-else="">Disc Rp</t></th>
+                            <th t-if="column_discount" class="text-end"><t t-if="column_discount != 'rp'">Disc.%</t><t t-else="">Disc <t t-out="o.currency_id.symbol"/></t></th>
                             <th class="text-end">Amount</th>
                         </tr>
                     </thead>
@@ -222,7 +225,7 @@
                                 <td class="dm-num"><span t-field="l.quantity"/> <span t-out="l.product_uom_id.name"/></td>
                                 <td class="dm-num"><span t-out="l.price_unit" t-options="{'widget': 'float', 'precision': o.currency_id.decimal_places}"/></td>
                                 <td t-if="column_discount" class="dm-num">
-                                    <span t-if="column_discount != 'rp'" t-out="('x_discount_label' in l and l.x_discount_label) or ('%.2f' % l.discount).rstrip('0').rstrip('.').replace('.', ',')"/>
+                                    <span t-if="column_discount != 'rp'" t-out="('x_discount_label' in l and l.x_discount_label) or ('%.2f' % l.discount).rstrip('0').rstrip('.').replace('.', dm_lang.decimal_point or '.')"/>
                                     <span t-else="" t-out="l.x_discount_rp_printout" t-options="{'widget': 'float', 'precision': o.currency_id.decimal_places}"/>
                                 </td>
                                 <td class="dm-num"><span t-out="base" t-options="{'widget': 'monetary', 'display_currency': o.currency_id}"/></td>
@@ -238,7 +241,7 @@
                 <t t-if="using_pay and o.payment_state != 'invoicing_legacy'">
                     <t t-set="payment" t-value="[pb for pb in (o.sudo().invoice_payments_widget and o.sudo().invoice_payments_widget['content'] or []) if pb['is_exchange'] == 0]"/>
                     <t t-foreach="payment" t-as="pb">
-                        <t t-set="dm_total" t-value="dm_total + [(('Reversed on ' if pb['is_refund'] else 'Paid on ') + (pb['date'].strftime('%d/%m/%Y') if pb['date'] else ''), pb['amount'], '')]"/>
+                        <t t-set="dm_total" t-value="dm_total + [(('Reversed on ' if pb['is_refund'] else 'Paid on ') + (pb['date'].strftime(dm_date_fmt) if pb['date'] else ''), pb['amount'], '')]"/>
                     </t>
                     <t t-if="payment" t-set="dm_total" t-value="dm_total + [('Amount Due', o.amount_residual, 'dm-bold')]"/>
                 </t>
@@ -257,6 +260,9 @@
     <template id="dm_pdf_purchase_document">
         <t t-call="web.external_layout">
             <t t-set="o" t-value="o.with_context(lang=o.partner_id.lang)"/>
+            <!-- as in dm_pdf_bill_document -->
+            <t t-set="dm_lang" t-value="o.env['res.lang'].search([('code', '=', o.env.context.get('lang') or user.lang)], limit=1)"/>
+            <t t-set="dm_date_fmt" t-value="dm_lang.date_format or '%m/%d/%Y'"/>
             <t t-call="dm_invoice_do_format.dm_compact_style"/>
             <t t-call="dm_invoice_do_format.dm_purchase_style"/>
             <div class="page">
@@ -272,9 +278,9 @@
                 <t t-set="dm_vendor_address" t-value="o.partner_id if (o.partner_id.street or o.partner_id.city) else dm_vendor"/>
                 <!-- date_order / date_approve / date_planned are stored in UTC: context_timestamp converts to the user's time zone -->
                 <t t-set="dm_info" t-value="[x for x in [
-                    ('Order Deadline', context_timestamp(o.date_order).strftime('%d/%m/%Y')) if rfq and o.date_order else
-                        ('Date', context_timestamp(o.date_approve or o.date_order).strftime('%d/%m/%Y') if (o.date_approve or o.date_order) else ''),
-                    ('Expected Arrival', context_timestamp(o.date_planned).strftime('%d/%m/%Y') if o.date_planned else ''),
+                    ('Order Deadline', context_timestamp(o.date_order).strftime(dm_date_fmt)) if rfq and o.date_order else
+                        ('Date', context_timestamp(o.date_approve or o.date_order).strftime(dm_date_fmt) if (o.date_approve or o.date_order) else ''),
+                    ('Expected Arrival', context_timestamp(o.date_planned).strftime(dm_date_fmt) if o.date_planned else ''),
                     ('Payment Terms', o.payment_term_id.name or ''),
                     ('Buyer', o.user_id.name or ''),
                     ('Vendor Reference', o.partner_ref or '')] if x[1]]"/>
@@ -291,7 +297,7 @@
                             <th class="text-end">Quantity</th>
                             <t t-if="using_price">
                                 <th class="text-end">Unit Price</th>
-                                <th t-if="column_discount" class="text-end"><t t-if="column_discount != 'rp'">Disc.%</t><t t-else="">Disc Rp</t></th>
+                                <th t-if="column_discount" class="text-end"><t t-if="column_discount != 'rp'">Disc.%</t><t t-else="">Disc <t t-out="o.currency_id.symbol"/></t></th>
                                 <th class="text-end">Amount</th>
                             </t>
                         </tr>
@@ -311,7 +317,7 @@
                                     <t t-set="base" t-value="l.price_total if price_including else l.price_subtotal"/>
                                     <td class="dm-num"><span t-out="l.price_unit" t-options="{'widget': 'float', 'precision': o.currency_id.decimal_places}"/></td>
                                     <td t-if="column_discount" class="dm-num">
-                                        <span t-if="column_discount != 'rp'" t-out="('x_discount_label' in l and l.x_discount_label) or ('%.2f' % l.discount).rstrip('0').rstrip('.').replace('.', ',')"/>
+                                        <span t-if="column_discount != 'rp'" t-out="('x_discount_label' in l and l.x_discount_label) or ('%.2f' % l.discount).rstrip('0').rstrip('.').replace('.', dm_lang.decimal_point or '.')"/>
                                         <span t-else="" t-out="l.x_discount_rp_printout" t-options="{'widget': 'float', 'precision': o.currency_id.decimal_places}"/>
                                     </td>
                                     <td class="dm-num"><span t-out="base" t-options="{'widget': 'monetary', 'display_currency': o.currency_id}"/></td>

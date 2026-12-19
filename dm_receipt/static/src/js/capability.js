@@ -1,6 +1,7 @@
 // Asks DmPOS on the cashier PC what it can print (logo, laser); same code in dm_invoice_do_format dmpos.js: change both.
-// DmPOS 1.9+ answers {"ask": "capabilities"} without printing; old or switched-off DmPOS gives null (no logo).
-// Never add "dmpos_text" to the ePOS question: old DmPOS prints that as a blank text receipt.
+// DmPOS answers {"ask": "capabilities"} without printing; a DmPOS that does not know the question, or one switched
+// off, gives null (no logo).
+// Never add "dmpos_text" to the ePOS question: a DmPOS that does not know it prints that as a blank text receipt.
 export const LIMIT_ASK_MS = 1500;
 const SAVE_CAPABLE_MS = 5 * 60 * 1000;
 const SAVE_NO_MS = 30 * 1000;

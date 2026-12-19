@@ -62,8 +62,15 @@
             <t t-set="quotation" t-value="o.state in ('draft', 'sent')"/>
             <!-- product lines only (no sections, notes or down payments) -->
             <t t-set="lines" t-value="o.order_line.filtered(lambda l: not l.display_type and not l.is_downpayment).sorted(lambda l: (l.sequence, l.id))"/>
+            <!-- language and currency as in views/dotmatrix_invoice.xml -->
+            <t t-set="idn" t-value="(o.env.context.get('lang') or '').startswith('id')"/>
+            <t t-set="lang_rec" t-value="o.env['res.lang'].search([('code', '=', o.env.context.get('lang') or user.lang)], limit=1)"/>
+            <t t-set="date_fmt" t-value="lang_rec.date_format or '%m/%d/%Y'"/>
+            <t t-set="tel" t-value="'Telp: ' if idn else 'Tel: '"/>
             <document t-att-number="o.name" cpi="12" lpi="6" height="5.5" width="8.0"
-                     margin-top="0" margin-bottom="3" margin-left-mm="0" quality="draft" decimal="2">
+                     margin-top="0" margin-bottom="3" margin-left-mm="0" quality="draft" t-att-currency="o.currency_id.name" t-att-decimal="str(o.currency_id.decimal_places)"
+                     t-att-decimal-point="lang_rec.decimal_point or '.'" t-att-thousands-sep="(lang_rec.thousands_sep or '') if lang_rec else ','"
+                     t-att-grouping="lang_rec.grouping or '[3,0]'">
                 <letterhead>
                     <block right="40" left-widen="1">
                         <t t-call="dm_invoice_do_format.dm_logo"/>
@@ -73,20 +80,20 @@
                         </t>
                         <t t-else="">
                             <left t-att-bold="'1' if letterhead_bold_first else None" t-out="c.name"/>
-                            <left t-if="c.street" t-att-bold="'1' if letterhead_bold_other else None" t-out="', '.join([x for x in [c.street, c.phone and ('Telp: ' + c.phone)] if x])"/>
+                            <left t-if="c.street" t-att-bold="'1' if letterhead_bold_other else None" t-out="', '.join([x for x in [c.street, c.phone and (tel + c.phone)] if x])"/>
                             <t t-elif="not c.is_company_details_empty">
                                 <left format="html" max-line="1" t-att-drop="c.name" t-att-bold="'1' if letterhead_bold_other else None" t-out="str(c.company_details)"/>
-                                <left t-att-bold="'1' if letterhead_bold_other else None" t-out="c.phone and ('Telp: ' + c.phone) or ''"/>
+                                <left t-att-bold="'1' if letterhead_bold_other else None" t-out="c.phone and (tel + c.phone) or ''"/>
                             </t>
-                            <left t-else="" t-att-bold="'1' if letterhead_bold_other else None" t-out="c.phone and ('Telp: ' + c.phone) or ''"/>
+                            <left t-else="" t-att-bold="'1' if letterhead_bold_other else None" t-out="c.phone and (tel + c.phone) or ''"/>
                         </t>
                         <left label="Client" bold="1" t-out="p.name"/>
                         <left label="" t-out="(p.street or '').strip() or ', '.join([x for x in [p.city, p.state_id.name, p.country_id.name] if x])"/>
                         <left label="Tax ID" t-out="p.vat or ''"/>
                         <right bold="1" align="right" t-out="('QUOTATION' if quotation else 'SALES ORDER') + ' No. ' + (o.name or '')"/>
                         <!-- date_order is stored in UTC; context_timestamp converts it to the user's time zone -->
-                        <right label="Date" t-out="o.date_order and context_timestamp(o.date_order).strftime('%d/%m/%Y') or ''"/>
-                        <right label="Valid Until" t-if="quotation" t-out="o.validity_date and o.validity_date.strftime('%d/%m/%Y') or ''"/>
+                        <right label="Date" t-out="o.date_order and context_timestamp(o.date_order).strftime(date_fmt) or ''"/>
+                        <right label="Valid Until" t-if="quotation" t-out="o.validity_date and o.validity_date.strftime(date_fmt) or ''"/>
                         <right label="Terms" t-out="o.payment_term_id.name or ''"/>
                         <!-- sudo: the employee may belong to a company the user cannot access; only the name is read -->
                         <right label="Sales" t-out="o.x_sales_employee_id.sudo().name or o.user_id.name or ''"/>
@@ -105,7 +112,7 @@
                     <t t-if="using_price">
                         <column title="Price" width="auto" align="right" format="money"/>
                         <column t-if="column_discount == 'percent'" title="Disc%" width="auto" align="right"/>
-                        <column t-elif="column_discount == 'rp'" title="Disc Rp" width="auto" align="right" format="money"/>
+                        <column t-elif="column_discount == 'rp'" t-att-title="'Disc ' + (o.currency_id.symbol if o.currency_id.symbol.isascii() else o.currency_id.name)" width="auto" align="right" format="money"/>
                         <column title="Amount" width="auto" align="right" format="money" space-left="3"/>
                     </t>
                     <t t-foreach="lines" t-as="l">
@@ -120,7 +127,7 @@
                             <cell t-else="" t-out="l.product_uom_id.name or ''"/>
                             <t t-if="using_price">
                                 <cell t-out="l.price_unit"/>
-                                <cell t-if="column_discount == 'percent'" t-out="('x_discount_label' in l and l.x_discount_label) or ('%.2f' % l.discount).rstrip('0').rstrip('.').replace('.', ',')"/>
+                                <cell t-if="column_discount == 'percent'" t-out="('x_discount_label' in l and l.x_discount_label) or ('%.2f' % l.discount).rstrip('0').rstrip('.').replace('.', lang_rec.decimal_point or '.')"/>
                                 <cell t-elif="column_discount == 'rp'" t-out="l.x_discount_rp_printout"/>
                                 <!-- tax included, same as the invoice -->
                                 <cell t-out="l.price_total"/>
@@ -132,7 +139,7 @@
                     <!-- Disc. Amount as in the invoice: sum of qty x Price x Disc% -->
                     <t t-if="using_price" t-set="total_discount" t-value="o.currency_id.round(sum([l.product_uom_qty * l.price_unit * l.discount / 100.0 for l in lines]))"/>
                     <stroke/>
-                    <text t-if="using_price" format="inWords" prefix="In words: " suffix="" t-out="o.amount_total"/>
+                    <text t-if="using_price" format="inWords" prefix="In words: " suffix="" t-att-words-lang="'id' if idn else 'en'" t-att-unit="o.currency_id.currency_unit_label or ''" t-att-subunit="o.currency_id.currency_subunit_label or ''" t-att-decimals="str(o.currency_id.decimal_places)" t-out="o.amount_total"/>
                     <!-- labels as in the quotation PDF signatures (views/report_style.xml) -->
                     <signature height="2">
                         <t t-call="dm_invoice_do_format.dm_sign_prepared_by"/>

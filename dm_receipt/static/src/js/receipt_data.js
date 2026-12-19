@@ -1,15 +1,16 @@
-// Receipt data from a POS order. No Odoo imports but _t, so the cashier screen and the Settings preview share
-// exactly the same figures.
+// Receipt data from a POS order. No Odoo imports but _t and the number formats, so the cashier screen and the
+// Settings preview share exactly the same figures.
 import { _t } from "@web/core/l10n/translation";
 import { INDONESIAN, styleText, loadSmall, METHOD_STEADY } from "@dm_receipt/settings/schema";
+import {
+    decimalCurrency, toMinor, formatMoney, precisionQuantity, formatQuantity, formatQuantityTotal, formatPercent,
+    pointDecimal,
+} from "@dm_receipt/js/money";
 
 // "19 Sep 2026": Indonesian month names for Indonesian users, English for everyone else
 const MONTH = INDONESIAN
     ? ["Jan", "Feb", "Mar", "Apr", "Mei", "Jun", "Jul", "Agu", "Sep", "Okt", "Nov", "Des"]
     : ["Jan", "Feb", "Mar", "Apr", "May", "Jun", "Jul", "Aug", "Sep", "Oct", "Nov", "Dec"];
-
-// 1490000 -> "1.490.000"
-const nf = new Intl.NumberFormat("id-ID", { maximumFractionDigits: 0 });
 
 // Shortens per-POS method names ("Cash Store 1" -> "Cash"), case-insensitive. replace: exact name -> receipt name.
 // prefix (plus METHOD_STEADY): a prefix followed by space, "-", "(", "/", "." or ":"; the longest prefix wins.
@@ -108,8 +109,6 @@ export function composeNumber(order, mode = "both") {
 }
 
 const two = (n) => String(n).padStart(2, "0");
-const nfPercent = new Intl.NumberFormat("id-ID", { maximumFractionDigits: 2 });
-const round = (x) => Math.round(Number(x) || 0);
 const qty = (arr) => arr.reduce((a, b) => a + b, 0);
 
 // Tax groups ("VAT 11%") give only the label, and the split when there is more than one group.
@@ -122,7 +121,7 @@ function groupTax(order) {
         const out = [];
         for (const sub of t.subtotals || []) {
             for (const g of sub.tax_groups || []) {
-                out.push({ name: g.group_name || _t("VAT"), value: Number(g.tax_amount_currency) || 0 });
+                out.push({ name: g.group_name || _t("Tax"), value: Number(g.tax_amount_currency) || 0 });
             }
         }
         return out;
@@ -172,12 +171,18 @@ export function labelDiscount(l) {
     for (const p of st) rest *= 1 - p / 100;
     const disc = Number(typeof l.getDiscount === "function" ? l.getDiscount() : l.discount) || 0;
     if (Math.abs((1 - rest) * 100 - disc) > 1e-4) return "";
-    return st.map((p) => String(Math.round(p * 100) / 100).replace(".", ",")).join("+");
+    return st.map((p) => pointDecimal(Math.round(p * 100) / 100)).join("+");
 }
 
 /** @param component {order} or {props: {order}}, optional paymentLines */
 export function buildReceipt(component, s = loadSmall("")) {
     const order = component.order || component.props.order;
+    // Figures are in minor units of the currency (cents; whole units for a currency without decimals).
+    const dp = decimalCurrency(order);
+    const k = 10 ** dp;
+    const round = (x) => toMinor(x, dp);
+    const money = (v) => formatMoney(v, dp);
+    const precision = precisionQuantity(order);
 
     // POS Header: first line is the title, the rest the address.
     const textHeader = (order.config?.receipt_header || "").trim();
@@ -197,7 +202,7 @@ export function buildReceipt(component, s = loadSmall("")) {
     const ratio = totalIncl ? totalExcl / totalIncl : 1;
     const excl = lines.map((l, i) =>
         typeof l.price_subtotal === "number" ? l.price_subtotal : incl[i] * ratio);
-    const existsTax = Math.abs(totalIncl - totalExcl) >= 0.5;
+    const existsTax = Math.abs(totalIncl - totalExcl) >= 0.5 / k;
 
     // Prices incl. or excl. tax: the POS setting, else inferred from the unit prices.
     const settings = order.config?.iface_tax_included;
@@ -208,8 +213,8 @@ export function buildReceipt(component, s = loadSmall("")) {
             const q = Number(l.qty) || 0;
             const d = (Number(l.discount) || 0) / 100;
             if (!q || d >= 1) return;
+            if (Math.abs(incl[i] - excl[i]) < 0.5 / k) return;                 // line without tax
             const uI = incl[i] / q / (1 - d), uE = excl[i] / q / (1 - d);
-            if (Math.abs(uI - uE) < 0.005) return;          // line without tax
             const p = Number(l.price_unit) || 0;
             if (Math.abs(p - uI) <= Math.abs(p - uE)) voiceIncl++; else voiceExcl++;
         });
@@ -248,19 +253,19 @@ export function buildReceipt(component, s = loadSmall("")) {
         return {
             code: l.product_id?.default_code || (m ? m[1] : ""),
             name: m ? m[2] : full,
-            qty: q,
-            price: nf.format(round(q ? gross / q : 0)),
-            amount: nf.format(J),
-            discount: cut > 0 ? nf.format(-cut) : "",
+            qty: formatQuantity(q, precision),
+            price: money(round(q ? gross / q : 0)),
+            amount: money(J),
+            discount: cut > 0 ? money(-cut) : "",
             // "Disc. 3%+5%": each stage gets a % sign
             discountPercent: cut > 0
                 ? (labelDiscount(l) ? labelDiscount(l).split("+").map((p) => p + "%").join("+")
-                    : nfPercent.format(d * 100) + "%")
+                    : formatPercent(d * 100))
                 : "",
         };
     });
 
-    // Figures are whole rupiah; the rounding difference goes into the tax or discount line so the tally adds up.
+    // Figures are whole minor units; the rounding difference goes into the tax or discount line so the tally adds up.
     const T0 = round(totalIncl);
     let sub = subtotal, disk = discount;
     const group = groupTax(order);
@@ -268,7 +273,7 @@ export function buildReceipt(component, s = loadSmall("")) {
 
     if (existsTax && !including) {
         let rest = T0 - (sub - disk);                          // = VAT shown
-        const line_tax = (group.length > 1 ? group : [{ name: group[0]?.name || _t("VAT"), value: rest }])
+        const line_tax = (group.length > 1 ? group : [{ name: group[0]?.name || _t("Tax"), value: rest }])
             .map((g) => ({ label: g.name, v: round(g.value) }));
         if (group.length <= 1) {
             line_tax[0].v = rest;
@@ -278,15 +283,15 @@ export function buildReceipt(component, s = loadSmall("")) {
             line_tax.forEach((r, k) => { if (Math.abs(r.v) > Math.abs(line_tax[iMax].v)) iMax = k; });
             line_tax[iMax].v += delta;
         }
-        line_tax.forEach((r) => taxAdd.push({ label: r.label, amount: nf.format(r.v) }));
+        line_tax.forEach((r) => taxAdd.push({ label: r.label, amount: money(r.v) }));
     } else {
         const delta = (sub - disk) - T0;
         if (delta !== 0) {
             if (disk > 0) disk += delta; else sub -= delta;
         }
         if (existsTax && revealTax) {
-            (group.length ? group : [{ name: _t("VAT"), value: totalIncl - totalExcl }])
-                .forEach((g) => taxIncluding.push({ label: _t("Incl. ") + g.name, amount: nf.format(round(g.value)) }));
+            (group.length ? group : [{ name: _t("Tax"), value: totalIncl - totalExcl }])
+                .forEach((g) => taxIncluding.push({ label: _t("Incl. ") + g.name, amount: money(round(g.value)) }));
         }
     }
 
@@ -307,17 +312,17 @@ export function buildReceipt(component, s = loadSmall("")) {
 
     const detail = {
         labelSubtotal: existsTax && !including
-            ? _t("Subtotal before disc. & VAT") : _t("Subtotal before disc."),
-        subtotal: nf.format(sub),
-        subtotalNeed: nf.format(sub) !== nf.format(TOTAL),
-        discount: disk ? nf.format(-disk) : "",
+            ? _t("Subtotal before disc. & tax") : _t("Subtotal before disc."),
+        subtotal: money(sub),
+        subtotalNeed: money(sub) !== money(TOTAL),
+        discount: disk ? money(-disk) : "",
         taxAdd: taxAdd,
-        rounding: ROUNDING ? (ROUNDING > 0 ? "+" : "") + nf.format(ROUNDING) : "",
-        total: nf.format(TOTAL),
+        rounding: ROUNDING ? (ROUNDING > 0 ? "+" : "") + money(ROUNDING) : "",
+        total: money(TOTAL),
         taxIncluding: taxIncluding,
-        pay: pay.map((b) => ({ label: b.label, amount: nf.format(b.v) })),
-        received: nf.format(received),
-        cashback: pay.length && back > 0 ? nf.format(back) : "",
+        pay: pay.map((b) => ({ label: b.label, amount: money(b.v) })),
+        received: money(received),
+        cashback: pay.length && back > 0 ? money(back) : "",
     };
 
     const date = formatTime(toDate(order.date_order));
@@ -331,7 +336,7 @@ export function buildReceipt(component, s = loadSmall("")) {
         || (order.getCashierName && order.getCashierName())
         || "";
 
-    // Tax base and VAT for the large receipt: tax base + VAT = total before cash rounding.
+    // Tax base and tax for the large receipt: tax base + tax = total before cash rounding.
     const taxbase = round(totalExcl);
 
     return {
@@ -340,15 +345,16 @@ export function buildReceipt(component, s = loadSmall("")) {
         warning: Array.isArray(order.lines) ? "" :
             _t("Item details unreadable. Module dm_receipt needs checking."),
         line: line,
-        totalGoods: nf.format(totalGoods),
+        totalGoods: formatQuantityTotal(totalGoods, precision),
         detail: detail,
         number: composeNumber(order, s.v.number),
         date: date,
         timePrintout: timePrintout,
         cashier: cashier,
-        totalNumeric: TOTAL,                 // TOTAL DUE, for the large receipt
-        taxbaseNumeric: taxbase,
-        vatNumeric: T0 - taxbase,
+        // in currency units, for the large receipt
+        totalNumeric: TOTAL / k,             // TOTAL DUE
+        taxbaseNumeric: taxbase / k,
+        vatNumeric: (T0 - taxbase) / k,
     };
 }
 
@@ -368,6 +374,8 @@ export function receiptEmergency(component, s = loadSmall("")) {
     const letterhead = String(safe(() => order.config.receipt_header || "", "")).trim();
     const lineLetterhead = letterhead ? letterhead.split("\n") : [];
     const lines = safe(() => Array.from(order.lines), []);
+    const dp = safe(() => decimalCurrency(order), 2);
+    const money = (v) => safe(() => formatMoney(toMinor(v, dp), dp), String(v));
     let total = 0;
     const line = lines.map((l) => {
         const amount = Number(safe(() => l.price_subtotal_incl, 0)) || 0;
@@ -375,9 +383,9 @@ export function receiptEmergency(component, s = loadSmall("")) {
         return {
             code: "",
             name: String(safe(() => l.full_product_name || l.product_id.display_name, "?")),
-            qty: safe(() => l.qty, ""),
+            qty: safe(() => formatQuantity(Number(l.qty) || 0, precisionQuantity(order)), ""),
             price: "",
-            amount: nf.format(round(amount)),
+            amount: money(amount),
             discount: "",
             discountPercent: "",
         };
@@ -389,9 +397,9 @@ export function receiptEmergency(component, s = loadSmall("")) {
         line: line,
         totalGoods: "",
         detail: {
-            labelSubtotal: "Total", subtotal: nf.format(round(total)), subtotalNeed: false,
+            labelSubtotal: _t("Total"), subtotal: money(total), subtotalNeed: false,
             discount: "",
-            taxAdd: [], rounding: "", total: nf.format(round(total)),
+            taxAdd: [], rounding: "", total: money(total),
             taxIncluding: [], pay: [], received: "", cashback: "",
         },
         number: safe(() => composeNumber(order, s.v.number), []),

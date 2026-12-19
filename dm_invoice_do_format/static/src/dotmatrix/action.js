@@ -236,7 +236,7 @@ export async function actionDotMatrix(env, action) {
     try {
         resp = await send(address, logo ? toPayload(logo.result, logo.image) : toPayload(result));
         if (logo && resp.status === 400) {
-            // DmPOS rejects data with a logo (an older version now installed): print without a logo
+            // DmPOS rejects data with a logo (the DmPOS now running cannot print logos): print without a logo
             forgetCapability(address, LANE);
             resp = await send(address, toPayload(result));
         }

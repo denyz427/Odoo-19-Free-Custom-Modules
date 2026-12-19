@@ -1,5 +1,5 @@
 // Messages for receipts the DmPOS duplicate guard skipped: text.js and large.js get {"double": true},
-// double_image.js gets code DMPOS_RECEIPT_DOUBLE_<n>. DmPOS before 1.10 skips small receipts silently.
+// double_image.js gets code DMPOS_RECEIPT_DOUBLE_<n>. A DmPOS that sends neither skips small receipts silently.
 // Imports nothing from Odoo but _t, so text.js and large.js can use it safely.
 import { _t } from "@web/core/l10n/translation";
 

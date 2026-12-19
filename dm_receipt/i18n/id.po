@@ -107,7 +107,7 @@ msgstr "Tampilan nota besar"
 #: code:addons/dm_receipt/static/src/backend/dialog.js:0
 #: code:addons/dm_receipt/static/src/large/data.js:0
 #: code:addons/dm_receipt/static/src/settings/schema.js:0
-msgid "List Price (+VAT)"
+msgid "List Price (+Tax)"
 msgstr "Harga Awal (+PPN)"
 
 #. module: dm_receipt
@@ -288,14 +288,14 @@ msgstr "No. Faktur saja"
 #. odoo-javascript
 #: code:addons/dm_receipt/static/src/backend/dialog.js:0
 #: code:addons/dm_receipt/static/src/settings/schema.js:0
-msgid "Show tax details (VAT)"
+msgid "Show tax details"
 msgstr "Tampilkan rincian pajak (PPN)"
 
 #. module: dm_receipt
 #. odoo-javascript
 #: code:addons/dm_receipt/static/src/backend/dialog.js:0
 #: code:addons/dm_receipt/static/src/settings/schema.js:0
-msgid "Unchecked: all figures already include tax and the VAT line is not printed."
+msgid "Unchecked: all figures already include tax and the tax line is not printed."
 msgstr "Tidak dicentang: semua angka sudah termasuk pajak dan baris PPN tidak dicetak."
 
 #. module: dm_receipt
@@ -308,7 +308,7 @@ msgstr "Nama metode pembayaran di nota"
 #. module: dm_receipt
 #. odoo-javascript
 #: code:addons/dm_receipt/static/src/backend/dialog.js:0
-msgid "One per line. A method whose name STARTS WITH this name is printed with that name only (\"Cash Store 1\" -> \"Cash\"; upper / lower case is ignored). Cash, Transfer, QRIS, Debit Card, Debit and Customer Account always apply even when not written here. Write \"Name in Odoo = Name on receipt\" for other names, e.g. \"Bank = Transfer\"."
+msgid "One per line. A method whose name STARTS WITH this name is printed with that name only (\"Cash Store 1\" -> \"Cash\"; upper / lower case is ignored). Cash, Transfer, Card, Credit Card, Debit Card, Debit and Customer Account always apply even when not written here. Write \"Name in Odoo = Name on receipt\" for other names, e.g. \"Bank = Transfer\"."
 msgstr "Satu per baris. Metode yang namanya DIAWALI nama ini dicetak dengan nama itu saja (\"Kas Toko\" -> \"Kas\"; huruf besar / kecil tidak dibedakan). Tunai, Transfer, QRIS, Kartu Debit, Debit dan Akun Pelanggan selalu berlaku walau tidak ditulis di sini. Tulis \"Nama di Odoo = Nama di nota\" untuk nama lain, mis. \"Tunai = Kas\"."
 
 #. module: dm_receipt
@@ -321,8 +321,8 @@ msgstr "Logo (tengah atas)"
 #. module: dm_receipt
 #. odoo-javascript
 #: code:addons/dm_receipt/static/src/backend/dialog.js:0
-msgid "Company logo = the logo in Settings > Companies, the same as Odoo's default receipt. Text mode: the logo is only printed when DmPOS on the cashier PC can print it (DmPOS 1.9 or later, ESC/POS printer); otherwise the receipt is printed without a logo."
-msgstr "Logo perusahaan = logo di Pengaturan > Perusahaan, sama dengan nota bawaan Odoo. Mode teks: logo hanya dicetak bila DmPOS di PC kasir bisa mencetaknya (DmPOS 1.9 ke atas, printer ESC/POS); selain itu nota dicetak tanpa logo."
+msgid "Company logo = the logo in Settings > Companies, the same as Odoo's default receipt. Text mode: the logo is only printed when DmPOS on the cashier PC can print it (ESC/POS printer); otherwise the receipt is printed without a logo."
+msgstr "Logo perusahaan = logo di Pengaturan > Perusahaan, sama dengan nota bawaan Odoo. Mode teks: logo hanya dicetak bila DmPOS di PC kasir bisa mencetaknya (printer ESC/POS); selain itu nota dicetak tanpa logo."
 
 #. module: dm_receipt
 #. odoo-javascript
@@ -934,8 +934,8 @@ msgstr "Logo (kiri atas, di samping nama toko)"
 #. module: dm_receipt
 #. odoo-javascript
 #: code:addons/dm_receipt/static/src/backend/dialog.js:0
-msgid "Its size is automatic: as large as possible without adding to the letterhead height (if it does not fit, it is not printed). The logo is only printed when DmPOS on the cashier PC can print it (DmPOS 1.9 or later, wide printer ESC/P or through a driver); otherwise the receipt is printed without a logo."
-msgstr "Ukurannya otomatis: sebesar mungkin tanpa menambah tinggi kop (bila tidak muat, tidak dicetak). Logo hanya dicetak bila DmPOS di PC kasir bisa mencetaknya (DmPOS 1.9 ke atas, printer besar ESC/P atau lewat driver); selain itu nota dicetak tanpa logo."
+msgid "Its size is automatic: as large as possible without adding to the letterhead height (if it does not fit, it is not printed). The logo is only printed when DmPOS on the cashier PC can print it (wide printer ESC/P or through a driver); otherwise the receipt is printed without a logo."
+msgstr "Ukurannya otomatis: sebesar mungkin tanpa menambah tinggi kop (bila tidak muat, tidak dicetak). Logo hanya dicetak bila DmPOS di PC kasir bisa mencetaknya (printer besar ESC/P atau lewat driver); selain itu nota dicetak tanpa logo."
 
 #. module: dm_receipt
 #. odoo-javascript
@@ -1036,14 +1036,14 @@ msgstr "TOTAL selalu dicetak. Bawaan: TOTAL DISKON dan TOTAL (kolom Jumlah sudah
 #. odoo-javascript
 #: code:addons/dm_receipt/static/src/backend/dialog.js:0
 #: code:addons/dm_receipt/static/src/settings/schema.js:0
-msgid "Tax base (total before VAT)"
+msgid "Tax base (total before tax)"
 msgstr "DPP (dasar pengenaan pajak, total sebelum PPN)"
 
 #. module: dm_receipt
 #. odoo-javascript
 #: code:addons/dm_receipt/static/src/backend/dialog.js:0
 #: code:addons/dm_receipt/static/src/settings/schema.js:0
-msgid "VAT (tax calculated by Odoo)"
+msgid "Tax (calculated by Odoo)"
 msgstr "PPN (pajak yang dihitung Odoo)"
 
 #. module: dm_receipt
@@ -1493,8 +1493,8 @@ msgstr "(bukan mode cetak terpilih)"
 #. module: dm_receipt
 #. odoo-javascript
 #: code:addons/dm_receipt/static/src/backend/dialog.xml:0
-msgid "Text mode: the logo is only printed when DmPOS on the cashier PC can print it (DmPOS 1.9 or later,\n                ESC/POS printer). Otherwise the text receipt is printed without a logo."
-msgstr "Mode teks: logo dicetak hanya bila DmPOS di PC kasir bisa mencetaknya (DmPOS 1.9 ke atas,\n                printer ESC/POS). Selain itu nota teks dicetak tanpa logo."
+msgid "Text mode: the logo is only printed when DmPOS on the cashier PC can print it\n                (ESC/POS printer). Otherwise the text receipt is printed without a logo."
+msgstr "Mode teks: logo dicetak hanya bila DmPOS di PC kasir bisa mencetaknya\n                (printer ESC/POS). Selain itu nota teks dicetak tanpa logo."
 
 #. module: dm_receipt
 #. odoo-javascript
@@ -1517,14 +1517,14 @@ msgstr "bawaan"
 #. module: dm_receipt
 #. odoo-javascript
 #: code:addons/dm_receipt/static/src/backend/dialog.xml:0
-msgid "Printout of the TM-U220 printer; 100% = actual size (approximately, depends on the screen and the\n                    browser zoom). The position of every character, line breaks, alignment, bold and\n                    large size are computed exactly as DmPOS prints, when Characters per line and Font\n                    above match the DmPOS Printer tab (TM-U220: 40 and 33, built-in Font; with Font\n                    A/B, the large size uses Characters per line). The character shapes are only imitations:\n                    the printer uses the font inside the printer. The line spacing of double-height characters and the empty\n                    space above/below the receipt (distance to the cutter) are only estimates."
-msgstr "Hasil cetak printer TM-U220; 100% = ukuran asli (kira-kira, bergantung layar dan\n                    zoom browser). Letak setiap huruf, pemenggalan baris, perataan, huruf tebal, dan\n                    ukuran besar dihitung persis seperti DmPOS mencetak, bila Huruf per baris dan Font\n                    di atas sama dengan tab Printer DmPOS (TM-U220: 40 dan 33, Font bawaan; dengan Font\n                    A/B, ukuran besar memakai Huruf per baris). Bentuk hurufnya hanya tiruan:\n                    printer memakai font di dalam printer. Jarak baris huruf height-double dan ruang\n                    kosong di atas/bawah nota (jarak ke pisau potong) hanya perkiraan."
+msgid "Printout of the TM-U220 printer; 100% = actual size (approximately, depends on the screen and the\n                    browser zoom). The position of every character, line breaks, alignment, bold and\n                    large size are computed exactly as DmPOS prints, when Characters per line and Font\n                    above match the DmPOS Small Receipts tab (TM-U220: 40 and 33, built-in Font; with Font\n                    A/B, the large size uses Characters per line). The character shapes are only imitations:\n                    the printer uses the font inside the printer. The line spacing of double-height characters and the empty\n                    space above/below the receipt (distance to the cutter) are only estimates."
+msgstr "Hasil cetak printer TM-U220; 100% = ukuran asli (kira-kira, bergantung layar dan\n                    zoom browser). Letak setiap huruf, pemenggalan baris, perataan, huruf tebal, dan\n                    ukuran besar dihitung persis seperti DmPOS mencetak, bila Huruf per baris dan Font\n                    di atas sama dengan tab Small Receipts DmPOS (TM-U220: 40 dan 33, Font bawaan; dengan Font\n                    A/B, ukuran besar memakai Huruf per baris). Bentuk hurufnya hanya tiruan:\n                    printer memakai font di dalam printer. Jarak baris huruf height-double dan ruang\n                    kosong di atas/bawah nota (jarak ke pisau potong) hanya perkiraan."
 
 #. module: dm_receipt
 #. odoo-javascript
 #: code:addons/dm_receipt/static/src/backend/dialog.xml:0
-msgid "Characters per line and Font match the DmPOS Printer tab (TM-U220: 40 and 33, built-in\n                    Font). The real character shapes = the font inside the printer."
-msgstr "Huruf per baris dan Font sama dengan tab Printer DmPOS (TM-U220: 40 dan 33, Font\n                    bawaan). Bentuk huruf asli = font di dalam printer."
+msgid "Characters per line and Font match the DmPOS Small Receipts tab (TM-U220: 40 and 33, built-in\n                    Font). The real character shapes = the font inside the printer."
+msgstr "Huruf per baris dan Font sama dengan tab Small Receipts DmPOS (TM-U220: 40 dan 33, Font\n                    bawaan). Bentuk huruf asli = font di dalam printer."
 
 #. module: dm_receipt
 #. odoo-javascript
@@ -1559,13 +1559,13 @@ msgstr "Tinggi kotak (mm)"
 #. module: dm_receipt
 #. odoo-javascript
 #: code:addons/dm_receipt/static/src/backend/dialog.xml:0
-msgid "Imitation of the image mode path: the receipt (Design view) is drawn by the browser like Odoo's cashier\n                screen (1 pixel = 1 screen pixel, text slightly shrunk like Odoo), turned by Odoo\n                into black and white (dithering), then DmPOS stretches it to the print width, corrects\n                its height with the calibration, and applies the black threshold. Match the figures above with\n                DmPOS on the cashier PC: the black threshold and the calibration box width/height are in the Printer tab\n                (0 = not calibrated yet); a print width of 400 dots = TM-U220B. The real result can differ slightly\n                when the browser or the Arial font on the cashier PC differs from this computer."
-msgstr "Tiruan jalur mode gambar: nota (tampilan Desain) digambar browser seperti layar kasir\n                Odoo (1 piksel = 1 piksel layar, huruf sedikit diperkecil seperti Odoo), diubah Odoo\n                menjadi hitam-putih (dithering), lalu DmPOS melebarkannya ke lebar cetak, mengoreksi\n                tingginya dengan kalibrasi, dan memakai ambang hitam. Samakan angka di atas dengan\n                DmPOS di PC kasir: ambang hitam dan lebar/tinggi kotak kalibrasi ada di tab Printer\n                (0 = belum dikalibrasi); lebar cetak 400 titik = TM-U220B. Hasil asli bisa sedikit\n                berbeda bila browser atau huruf Arial di PC kasir berbeda dengan komputer ini."
+msgid "Imitation of the image mode path: the receipt (Design view) is drawn by the browser like Odoo's cashier\n                screen (1 pixel = 1 screen pixel, text slightly shrunk like Odoo), turned by Odoo\n                into black and white (dithering), then DmPOS stretches it to the print width, corrects\n                its height with the calibration, and applies the black threshold. Match the figures above with\n                DmPOS on the cashier PC: the black threshold and the calibration box width/height are on the Small Receipts tab\n                (0 = not calibrated yet); a print width of 400 dots = TM-U220B. The real result can differ slightly\n                when the browser or the Arial font on the cashier PC differs from this computer."
+msgstr "Tiruan jalur mode gambar: nota (tampilan Desain) digambar browser seperti layar kasir\n                Odoo (1 piksel = 1 piksel layar, huruf sedikit diperkecil seperti Odoo), diubah Odoo\n                menjadi hitam-putih (dithering), lalu DmPOS melebarkannya ke lebar cetak, mengoreksi\n                tingginya dengan kalibrasi, dan memakai ambang hitam. Samakan angka di atas dengan\n                DmPOS di PC kasir: ambang hitam dan lebar/tinggi kotak kalibrasi ada di tab Small Receipts\n                (0 = belum dikalibrasi); lebar cetak 400 titik = TM-U220B. Hasil asli bisa sedikit\n                berbeda bila browser atau huruf Arial di PC kasir berbeda dengan komputer ini."
 
 #. module: dm_receipt
 #. odoo-javascript
 #: code:addons/dm_receipt/static/src/backend/dialog.xml:0
-msgid "1 mm on screen = 1 mm printed (when DmPOS is calibrated). Example: a transaction\n                with discount, VAT, and an invoice."
+msgid "1 mm on screen = 1 mm printed (when DmPOS is calibrated). Example: a transaction\n                with discount, tax, and an invoice."
 msgstr "1 mm di layar = 1 mm cetak (bila DmPOS sudah dikalibrasi). Contoh: transaksi\n                dengan diskon, PPN, dan faktur."
 
 #. module: dm_receipt
@@ -1583,8 +1583,8 @@ msgstr "Logo tidak muat di samping header tanpa menambah tinggi kop, jadi nota d
 #. module: dm_receipt
 #. odoo-javascript
 #: code:addons/dm_receipt/static/src/backend/dialog.xml:0
-msgid "The logo is only printed when DmPOS on the cashier PC can print it (DmPOS 1.9 or later, wide printer\n            ESC/P or through a driver). Otherwise the receipt is printed without a logo, with the same letterhead."
-msgstr "Logo dicetak hanya bila DmPOS di PC kasir bisa mencetaknya (DmPOS 1.9 ke atas, printer besar\n            ESC/P atau lewat driver). Selain itu nota dicetak tanpa logo, dengan kop yang sama."
+msgid "The logo is only printed when DmPOS on the cashier PC can print it (wide printer\n            ESC/P or through a driver). Otherwise the receipt is printed without a logo, with the same letterhead."
+msgstr "Logo dicetak hanya bila DmPOS di PC kasir bisa mencetaknya (printer besar\n            ESC/P atau lewat driver). Selain itu nota dicetak tanpa logo, dengan kop yang sama."
 
 #. module: dm_receipt
 #. odoo-javascript
@@ -1601,7 +1601,7 @@ msgstr "Jumlah barang di transaksi contoh. Tambah untuk melihat nota yang lebih 
 #. module: dm_receipt
 #. odoo-javascript
 #: code:addons/dm_receipt/static/src/backend/dialog.xml:0
-msgid "Printout of the LX-310 printer; 100% = actual size (approximately, depends on the screen and the browser\n                zoom): continuous form 9.5 x 5.5 inch, 12 characters per inch, 6 lines per inch. Columns, lines,\n                sheet breaks and bold are exactly as DmPOS sends them to the printer; the character\n                shapes only imitate the printer's draft font. The position on the paper is only an estimate: the print area of\n                8 inches in the middle of the sheet and the first line 8.5 mm below the perforation (depends on how the\n                paper sits in the tractor and the paper's start position in the printer). Example: full customer,\n                discount, VAT, and an invoice; increase"
+msgid "Printout of the LX-310 printer; 100% = actual size (approximately, depends on the screen and the browser\n                zoom): continuous form 9.5 x 5.5 inch, 12 characters per inch, 6 lines per inch. Columns, lines,\n                sheet breaks and bold are exactly as DmPOS sends them to the printer; the character\n                shapes only imitate the printer's draft font. The position on the paper is only an estimate: the print area of\n                8 inches in the middle of the sheet and the first line 8.5 mm below the perforation (depends on how the\n                paper sits in the tractor and the paper's start position in the printer). Example: full customer,\n                discount, tax, and an invoice; increase"
 msgstr "Hasil cetak printer LX-310; 100% = ukuran asli (kira-kira, bergantung layar dan zoom\n                browser): continuous form 9,5 x 5,5 inci, 12 huruf per inci, 6 baris per inci. Kolom, baris,\n                pindah lembar, dan huruf tebal persis seperti yang dikirim DmPOS ke printer; bentuk\n                hurufnya hanya tiruan huruf draft printer. Letak di kertas hanya perkiraan: area cetak\n                8 inci di tengah lembar dan baris pertama 8,5 mm di bawah perforasi (bergantung letak\n                kertas di traktor dan posisi awal kertas di printer). Contoh: pelanggan lengkap,\n                diskon, PPN, dan faktur; tambah"
 
 #. module: dm_receipt
@@ -1619,7 +1619,7 @@ msgstr "Halaman"
 #. module: dm_receipt
 #. odoo-javascript
 #: code:addons/dm_receipt/static/src/backend/dialog.xml:0
-msgid "Continuous form 9.5 x 5.5 inch, 12 characters per inch. Example: full customer, discount,\n                VAT, and an invoice. Empty customer data is not printed."
+msgid "Continuous form 9.5 x 5.5 inch, 12 characters per inch. Example: full customer, discount,\n                tax, and an invoice. Empty customer data is not printed."
 msgstr "Continuous form 9,5 x 5,5 inci, 12 huruf per inci. Contoh: pelanggan lengkap, diskon,\n                PPN, dan faktur. Data pelanggan yang kosong tidak dicetak."
 
 #. module: dm_receipt
@@ -1847,7 +1847,7 @@ msgstr "Pembayaran"
 #. module: dm_receipt
 #. odoo-javascript
 #: code:addons/dm_receipt/static/src/js/receipt_data.js:0
-msgid "Subtotal before disc. & VAT"
+msgid "Subtotal before disc. & tax"
 msgstr "Subtotal sebelum diskon & PPN"
 
 #. module: dm_receipt
@@ -1867,6 +1867,12 @@ msgstr "Rincian barang tidak terbaca. Modul dm_receipt perlu diperiksa."
 #: code:addons/dm_receipt/static/src/js/receipt_data.js:0
 msgid "Simplified receipt: some data could not be read. Module dm_receipt needs checking."
 msgstr "Nota disederhanakan: sebagian data tidak terbaca. Modul dm_receipt perlu diperiksa."
+
+#. module: dm_receipt
+#. odoo-javascript
+#: code:addons/dm_receipt/static/src/js/receipt_data.js:0
+msgid "Total"
+msgstr "Total"
 
 #. module: dm_receipt
 #. odoo-javascript
@@ -2120,8 +2126,8 @@ msgstr "hanya %s huruf per baris: kurangi margin kiri atau pakai cpi lebih besar
 #. module: dm_receipt
 #. odoo-javascript
 #: code:addons/dm_receipt/static/src/large/render.js:0
-msgid "format \"%s\" unknown (use money, qty, inWords, or html)"
-msgstr "format \"%s\" tidak dikenal (pakai uang, qty, terbilang, atau html)"
+msgid "format \"%s\" unknown (use money, qty, or html)"
+msgstr "format \"%s\" tidak dikenal (pakai uang, qty, atau html)"
 
 #. module: dm_receipt
 #. odoo-javascript
@@ -2480,7 +2486,7 @@ msgstr "Satu per baris. Metode yang namanya DIAWALI nama ini dicetak dengan nama
 #. module: dm_receipt
 #. odoo-javascript
 #: code:addons/dm_receipt/static/src/settings/schema.js:0
-msgid "(\"Cash Store 1\" -> \"Cash\"; upper / lower case is ignored). Cash, Transfer, QRIS, "
+msgid "(\"Cash Store 1\" -> \"Cash\"; upper / lower case is ignored). Cash, Transfer, Card, Credit Card, "
 msgstr "(\"Kas Toko\" -> \"Kas\"; huruf besar / kecil tidak dibedakan). Tunai, Transfer, QRIS, "
 
 #. module: dm_receipt
@@ -2504,8 +2510,8 @@ msgstr "Logo perusahaan = logo di Pengaturan > Perusahaan, sama dengan nota bawa
 #. module: dm_receipt
 #. odoo-javascript
 #: code:addons/dm_receipt/static/src/settings/schema.js:0
-msgid "Text mode: the logo is only printed when DmPOS on the cashier PC can print it (DmPOS 1.9 or later, "
-msgstr "Mode teks: logo hanya dicetak bila DmPOS di PC kasir bisa mencetaknya (DmPOS 1.9 ke atas, "
+msgid "Text mode: the logo is only printed when DmPOS on the cashier PC can print it ("
+msgstr "Mode teks: logo hanya dicetak bila DmPOS di PC kasir bisa mencetaknya ("
 
 #. module: dm_receipt
 #. odoo-javascript
@@ -2576,8 +2582,8 @@ msgstr "Ukurannya otomatis: sebesar mungkin tanpa menambah tinggi kop (bila tida
 #. module: dm_receipt
 #. odoo-javascript
 #: code:addons/dm_receipt/static/src/settings/schema.js:0
-msgid "The logo is only printed when DmPOS on the cashier PC can print it (DmPOS 1.9 or later, wide printer "
-msgstr "Logo hanya dicetak bila DmPOS di PC kasir bisa mencetaknya (DmPOS 1.9 ke atas, printer besar "
+msgid "The logo is only printed when DmPOS on the cashier PC can print it (wide printer "
+msgstr "Logo hanya dicetak bila DmPOS di PC kasir bisa mencetaknya (printer besar "
 
 #. module: dm_receipt
 #. odoo-javascript
@@ -2707,13 +2713,14 @@ msgstr "Logo, kolom tabel, ukuran huruf, ketebalan, perataan, dan jarak setiap b
 
 #. module: dm_receipt
 #: model_terms:ir.ui.view,arch_db:dm_receipt.res_config_settings_view_form_dm_receipt
-msgid "Logo, customer details, table columns, tax base & VAT, amount in words, and signature columns of the large receipt (dot matrix), with a preview."
+msgid "Logo, customer details, table columns, tax base & tax, amount in words, and signature columns of the large receipt (dot matrix), with a preview."
 msgstr "Logo, identitas pelanggan, kolom tabel, DPP & PPN, terbilang, dan kolom tanda tangan nota besar (dot matrix), dengan pratinjau."
 
 #. module: dm_receipt
 #. odoo-javascript
 #: code:addons/dm_receipt/static/src/js/receipt_data.js:0
-msgid "VAT"
+#: code:addons/dm_receipt/static/src/large/data.js:0
+msgid "Tax"
 msgstr "PPN"
 
 #. module: dm_receipt

@@ -1,9 +1,10 @@
 """Draws the store pictures of every module: static/description/icon.png (256 x 256) and cover.png (1120 x 560).
 
 The icon is a white picture on a rounded tile in the colour of the module's area (from the manifest category). The
-cover is the picture of the store's app list: a short headline and two to four points (COVER_TEXT, written from the
-module's description: facts only, no prices or promotion), the icon and the Odoo edition. The text is large enough
-to read at the store's card size (380 x 190). Change COVER_TEXT when what a module does changes, then redraw.
+cover is the picture of the store's app list: a short headline, two points and, where a buyer must know it, a
+requirement tag (COVER_TEXT, written from the module's description: facts only, no prices or promotion), and the
+icon. The store draws it at 298 x 149 (246 x 123 in a narrow window), so no text here is smaller than 34 px. Change
+COVER_TEXT when what a module does changes, then redraw.
 
 Usage (from the repository folder; needs the Python package playwright and Microsoft Edge):
     python docs/tools/store_images.py covers [module folder ...]   covers only
@@ -68,7 +69,7 @@ ICONS = {
 <rect x="92" y="124" width="52" height="7" rx="3.5" fill="{hexc(TEAL)}" opacity=".35"/><rect x="146" y="124" width="18" height="7" rx="3.5" fill="{hexc(TEAL)}" opacity=".35"/>
 <rect x="92" y="146" width="72" height="3" rx="1.5" fill="{hexc(TEAL)}" opacity=".5"/>
 <rect x="92" y="158" width="34" height="10" rx="5" fill="{hexc(TEAL)}"/><rect x="138" y="158" width="26" height="10" rx="5" fill="{hexc(TEAL)}"/>"""),
-    # Invoice Dot Matrix & PDF: continuous-form paper coming out of a dot-matrix printer
+    # Dot Matrix Invoice Print: continuous-form paper coming out of a dot-matrix printer
     "dm_invoice_do_format": (ORANGE, f"""
 <rect x="74" y="36" width="108" height="130" rx="4" fill="{W}"/>
 {''.join(f'<circle cx="{x}" cy="{y}" r="4" fill="{A(ORANGE)}" opacity=".5"/>' for x in (85, 171) for y in range(50, 150, 20))}
@@ -94,51 +95,50 @@ ICONS = {
 
 # Cover text: module -> (headline, points). Keep the headline under about 40 characters and each point short.
 COVER_TEXT = {
-    "dm_invoice_do_format": ("Dot-matrix invoices and delivery slips",
-                             ["9.5 \u00d7 5.5 inch paper", "Text mode through DmPOS", "Letterhead per warehouse"]),
+    "dm_invoice_do_format": ("Sharp invoices on dot matrix printers",
+                             ["9.5 \u00d7 5.5 inch forms", "Letterhead per warehouse"], ""),
     "dm_packaging_search_more": ("Pick packagings from a search window",
-                                 ["For products with 6 or more", "On every document line"]),
-    "dm_receipt": ("Sharp POS receipts on dot-matrix printers",
-                   ["Text mode with DmPOS", "Layout with live preview", "Large invoice receipt"]),
-    "dm_transaction_seal": ("Catch missing or changed POS sales",
-                            ["Every sale sealed", "Number gaps listed", "Never blocks a sale"]),
+                                 ["For products with 6 or more", "On every document line"], ""),
+    "dm_receipt": ("Sharp POS receipts on dot matrix printers",
+                   ["Layout with live preview", "Large invoice receipt"], ""),
+    "dm_transaction_seal": ("Catch missing or changed POS sales", ["Every sale sealed", "Never blocks a sale"], ""),
 }
 
 CSS = """
 body { margin: 0; font-family: 'Segoe UI', Arial, sans-serif; }
 .cover { position: relative; width: 1120px; height: 560px; overflow: hidden; }
-.ring { position: absolute; border-radius: 50%; border: 60px solid rgba(255,255,255,.07); }
+.ring { position: absolute; border-radius: 50%; border: 60px solid rgba(255,255,255,.06); }
 .r1 { width: 520px; height: 520px; right: -120px; top: -160px; }
 .r2 { width: 300px; height: 300px; left: -120px; bottom: -150px; }
-.text { position: absolute; left: 64px; top: 64px; width: 640px; }
-.head { color: #fff; font-weight: 700; font-size: 62px; line-height: 1.08; letter-spacing: -0.5px;
-        text-shadow: 0 2px 8px rgba(0,0,0,.18); }
-.chips { margin-top: 34px; display: flex; flex-wrap: wrap; gap: 14px; }
-.chip { background: #fff; border-radius: 999px; padding: 8px 24px; font-size: 30px; font-weight: 600;
-        box-shadow: 0 4px 12px rgba(0,0,0,.15); }
-.icon { position: absolute; right: 70px; top: 120px; filter: drop-shadow(0 14px 24px rgba(0,0,0,.28)); }
-.foot { position: absolute; left: 64px; bottom: 34px; color: rgba(255,255,255,.88); font-size: 24px; font-weight: 600; }
+.text { position: absolute; left: 60px; top: 56px; width: 700px; }
+.head { color: #fff; font-weight: 700; font-size: 82px; line-height: 1.04; letter-spacing: -1px;
+        text-wrap: balance; text-shadow: 0 2px 8px rgba(0,0,0,.22); }
+.sub { margin-top: 30px; color: rgba(255,255,255,.95); font-size: 40px; font-weight: 600; line-height: 1.25; }
+.tag { position: absolute; left: 60px; bottom: 44px; background: rgba(0,0,0,.34); color: #fff; border-radius: 10px;
+       padding: 6px 20px; font-size: 34px; font-weight: 700; letter-spacing: .5px; }
+.icon { position: absolute; right: 56px; top: 150px; filter: drop-shadow(0 14px 24px rgba(0,0,0,.30)); }
 """
-# Reads the drawn layout: headline lines, and whether the text block stays above the footer and left of the icon.
+# Reads the drawn layout: headline lines, and whether the text block stays above the tag (or the bottom margin).
 FIT = """() => {
     const box = (s) => document.querySelector(s).getBoundingClientRect();
-    const head = box('.head'), text = box('.text'), foot = box('.foot'), icon = box('.icon');
-    const right = Math.max(...[...document.querySelectorAll('.chip')].map((c) => c.getBoundingClientRect().right));
-    return {lines: Math.round(head.height / (62 * 1.08)), gap: foot.top - text.bottom, right, iconLeft: icon.left};
+    const head = box('.head'), text = box('.text'), tag = document.querySelector('.tag');
+    const floor = tag ? tag.getBoundingClientRect().top : 560 - 44;
+    return {lines: Math.round(head.height / (82 * 1.04)), gap: floor - text.bottom};
 }"""
 
 
-def cover_page(module, rgb, edition):
-    headline, points = COVER_TEXT[module]
-    light, base, dark = hexc(rgb, 1.2), hexc(rgb), hexc(rgb, .72)
-    icon = tile(f"c_{module}", *ICONS[module]).replace('width="256" height="256"', 'width="300" height="300"', 1)
-    chips = "".join(f'<span class="chip">{html.escape(p)}</span>' for p in points)
+def cover_page(module, rgb, tag):
+    headline, points, _ = COVER_TEXT[module]
+    # Darker than the icon tile: white text needs a contrast of 4:1 or more on every area colour
+    top, middle, bottom = hexc(rgb, .92), hexc(rgb, .74), hexc(rgb, .52)
+    icon = tile(f"c_{module}", *ICONS[module]).replace('width="256" height="256"', 'width="270" height="270"', 1)
+    sub = "<br>".join(html.escape(p) for p in points)
+    label = f'<div class="tag">{html.escape(tag)}</div>' if tag else ""
     return (f"<!doctype html><html><head><style>{CSS}</style></head><body>"
-            f'<div class="cover" style="background: linear-gradient(135deg, {light} 0%, {base} 45%, {dark} 100%)">'
+            f'<div class="cover" style="background: linear-gradient(135deg, {top} 0%, {middle} 50%, {bottom} 100%)">'
             '<div class="ring r1"></div><div class="ring r2"></div>'
-            f'<div class="text"><div class="head">{html.escape(headline)}</div>'
-            f'<div class="chips" style="color:{dark}">{chips}</div></div>'
-            f'<div class="icon">{icon}</div><div class="foot">{html.escape(edition)}</div></div></body></html>')
+            f'<div class="text"><div class="head">{html.escape(headline)}</div><div class="sub">{sub}</div></div>'
+            f'<div class="icon">{icon}</div>{label}</div></body></html>')
 
 
 def draw(folders, with_icons, out):
@@ -148,17 +148,17 @@ def draw(folders, with_icons, out):
     with sync_playwright() as p:
         browser = p.chromium.launch(channel="msedge", headless=True)
         page = browser.new_page(viewport={"width": 1120, "height": 560})
-        for folder, rgb, edition in folders:
+        for folder, rgb, tag in folders:
             k = folder.name
             if with_icons:
                 page.set_content("<!doctype html><html><body style='margin:0;background:transparent'>"
                                  f'<div id="icon" style="width:256px;height:256px">{tile(k, *ICONS[k])}</div></body></html>')
                 page.wait_for_timeout(200)
                 page.locator("#icon").screenshot(path=str(out / f"{k}.png"), omit_background=True)
-            page.set_content(cover_page(k, rgb, edition))
+            page.set_content(cover_page(k, rgb, tag))
             page.wait_for_timeout(200)
             fit = page.evaluate(FIT)
-            if fit["lines"] > 3 or fit["gap"] < 24 or fit["right"] > fit["iconLeft"] - 20:
+            if fit["lines"] > 3 or fit["gap"] < 16:
                 bad.append(f"{k}: {fit}")
             page.locator(".cover").screenshot(path=str(out / f"{k}_cover.png"))
         browser.close()
@@ -179,8 +179,8 @@ def main(argv):
         rgb = colour(t.get("category"))
         if rgb != ICONS[folder.name][0]:
             sys.exit(f"{folder.name}: its category {t.get('category')!r} has another colour than its icon")
-        edition = "Enterprise" if "account_reports" in t["depends"] else "Community and Enterprise"
-        jobs.append((folder, rgb, f"Odoo 19  \u00b7  {edition}  \u00b7  Odoo Online"))
+        tag = "Needs Odoo Enterprise" if "account_reports" in t["depends"] else COVER_TEXT[folder.name][2]
+        jobs.append((folder, rgb, tag))
     with tempfile.TemporaryDirectory() as tmp:
         bad = draw(jobs, argv[0] == "icons", Path(tmp))
         if bad:

@@ -1,11 +1,14 @@
-// Large receipt data from a POS order and its markup for render.js. No Odoo imports but _t, so large.js and the
-// Settings preview share the same code. The label="..." texts stay fixed here: render.js translates them.
+// Large receipt data from a POS order and its markup for render.js. No Odoo imports but _t and the number formats,
+// so large.js and the Settings preview share the same code. The label="..." texts stay fixed here: render.js
+// translates them.
 import { _t } from "@web/core/l10n/translation";
-import { COLUMN_BIG, COLUMN_SIGN, logoCompanySince, loadBig, loadSmall, sourceLogo } from "@dm_receipt/settings/schema";
+import {
+    COLUMN_BIG, COLUMN_SIGN, INDONESIAN, logoCompanySince, loadBig, loadSmall, sourceLogo,
+} from "@dm_receipt/settings/schema";
 import { toDate, numberTicket, invoiceLocal, buildReceipt, labelDiscount } from "@dm_receipt/js/receipt_data";
+import { decimalCurrency, toMinor, pointDecimal, separatorAscii, formatDay } from "@dm_receipt/js/money";
 import { compose } from "@dm_receipt/large/render";
-
-const two = (n) => String(n).padStart(2, "0");
+import { spelledAmount } from "@dm_receipt/large/words";
 
 // Same as <document> in dm_invoice_do_format views/dotmatrix_invoice.xml: change both. Only margin-bottom
 // differs (2, invoice 1): keeps footer and signature lines one line away from the perforation.
@@ -20,11 +23,12 @@ export function x(text) {
         .replace(/"/g, "&quot;").replace(/'/g, "&apos;");
 }
 
-const numericXml = (n) => String(Math.round((Number(n) || 0) * 100) / 100);
+// Money in the markup is rounded to the decimals of the currency (factor = 10 ** decimals); 2 when unknown.
+const decimalData = (d) => (d.currency ? d.currency.dp : 2);
+const numericXml = (n, factor = 100) => String(Math.round((Number(n) || 0) * factor) / factor);
 // Odoo sends empty text fields as false: never print "false".
 const text = (v) => (v === false || v === null || v === undefined ? "" : String(v)).trim();
 const line = (t) => text(t).split("\n").map((b) => b.trim()).filter(Boolean);
-const dtIndo = (d) => `${two(d.getDate())}/${two(d.getMonth() + 1)}/${d.getFullYear()}`;
 const name = (v) => text(v && typeof v === "object" ? v.name || v.display_name : v);
 
 export function existsPayable(order) {
@@ -53,9 +57,12 @@ export function identityCustomer(p, sb) {
     return nameCust || address.length ? { name: nameCust, address } : null;
 }
 
-/** @param sk small receipt settings: method name rules and tax for the total tally */
-export function dataBig(order, pos, info = null, sb = loadBig(""), sk = loadSmall("")) {
+/** @param sk small receipt settings: method name rules and tax for the total tally
+ *  @param labels {unit, subunit} of the currency for the amount in words, or null */
+export function dataBig(order, pos, info = null, sb = loadBig(""), sk = loadSmall(""), labels = null) {
     const config = order.config || pos.config || {};
+    const dp = decimalCurrency(order);
+    const factor = 10 ** dp;
     let header = line(config.receipt_header);
     const footer = line(config.receipt_footer);
     if (!header.length) {
@@ -78,6 +85,7 @@ export function dataBig(order, pos, info = null, sb = loadBig(""), sk = loadSmal
     let priceInitial = 0;
     let amountAll = 0;
     let exclAll = 0;
+    const unit = (n) => toMinor(n, dp) / 10 ** dp;
     const goods = lines.map((l) => {
         const q = Number(l.qty) || 0;
         const pu = Number(l.price_unit) || 0;
@@ -93,12 +101,14 @@ export function dataBig(order, pos, info = null, sb = loadBig(""), sk = loadSmal
         const code = l.product_id?.default_code || (m ? m[1] : "");
         const nameItem = code && full.startsWith(`[${code}] `) ? full.slice(code.length + 3) : (m ? m[2] : full);
         const sat = l.product_id?.uom_id?.name || l.product_id?.product_tmpl_id?.uom_id?.name || "";
-        const discText = labelDiscount(l) || String(Math.round(disc * 100) / 100).replace(".", ",");
-        return { code, name: nameItem, qty: q, sat, price: q ? gross / q : pu, disc, discText, amount: incl };
+        const discText = labelDiscount(l) || pointDecimal(Math.round(disc * 100) / 100);
+        // Rounded to the currency like the small receipt.
+        const price = q ? gross / q : pu;
+        return { code, name: nameItem, qty: q, sat, price: unit(price), disc, discText, amount: incl };
     });
-    const total = receipt && typeof receipt.totalNumeric === "number" ? receipt.totalNumeric : Math.round(amountAll);
-    const taxbase = receipt ? receipt.taxbaseNumeric : Math.round(exclAll);
-    const vat = receipt ? receipt.vatNumeric : Math.round(amountAll) - taxbase;
+    const total = receipt && typeof receipt.totalNumeric === "number" ? receipt.totalNumeric : unit(amountAll);
+    const taxbase = receipt ? receipt.taxbaseNumeric : unit(exclAll);
+    const vat = receipt ? receipt.vatNumeric : unit(amountAll) - taxbase;
 
     return {
         header, footer, cashier, goods, settings: sb,
@@ -106,12 +116,13 @@ export function dataBig(order, pos, info = null, sb = loadBig(""), sk = loadSmal
         customer: identityCustomer(p, sb),
         ticket: numberTicket(order),
         invoice: sb.v.invoice ? invoiceLocal(order) : "",
-        date: dtIndo(toDate(order.date_order)),
+        date: formatDay(toDate(order.date_order)),
         // Only for credit sales (pay_later) whose invoice has a due date.
         dueDate: existsPayable(order) && info && info.dueDate ? info.dueDate : "",
         terms: existsPayable(order) && info && info.dueDate ? (info.terms || "") : "",
-        priceInitial: Math.round(priceInitial * 100) / 100,
+        priceInitial: Math.round(priceInitial * factor) / factor,
         total, taxbase, vat,
+        currency: { name: String(order.currency?.name || ""), dp }, labels,
     };
 }
 
@@ -132,17 +143,35 @@ function attributeColumn(k) {
             k.format ? `format="${k.format}"` : ""].filter(Boolean).join(" ");
 }
 
-function cellGoods(b, i, k) {
+function cellGoods(b, i, k, factor) {
     switch (k) {
         case "no": return String(i + 1);
         case "code": return x(b.code);
         case "name": return x(b.name);
         case "qty": return numericXml(b.qty);
         case "sat": return x(b.sat);
-        case "price": return numericXml(b.price);
+        case "price": return numericXml(b.price, factor);
         case "disc": return x(b.discText);
-        default: return numericXml(b.amount);
+        default: return numericXml(b.amount, factor);
     }
+}
+
+// Amount in words (words.js): Indonesian for Indonesian users, else English.
+function lineWords(d) {
+    const prefix = _t("In words: # ");
+    const currency = d.currency || { name: "", dp: 2 };
+    if (!(Math.abs(d.total) < 1e15)) return "";
+    return `<text>${x(prefix + spelledAmount(d.total, currency, d.labels, INDONESIAN) + " #")}</text>`;
+}
+
+/** <document> attributes: paper, and the number format of the user's language (render.js). */
+function attributeDocument(d) {
+    const sep = separatorAscii();
+    return {
+        ...PAPER,
+        decimal: String(decimalData(d)),
+        "thousands-sep": sep.thousands, "decimal-point": sep.point, grouping: JSON.stringify(sep.grouping),
+    };
 }
 
 // Markup in the layout language of the invoice renderer.
@@ -150,7 +179,8 @@ export function markupBig(d) {
     const sb = d.settings || loadBig("");
     const v = sb.v;
     const out = [];
-    const attr = Object.entries(PAPER).map(([k, val]) => `${k}="${x(val)}"`).join(" ");
+    const factor = 10 ** decimalData(d);
+    const attr = Object.entries(attributeDocument(d)).map(([k, val]) => `${k}="${x(val)}"`).join(" ");
     out.push(`<document number="${x(d.ticket)}" ${attr}>`);
     // One three-column block keeps the letterhead short so the item table gets more lines.
     // render.js ignores <logo> unless DmPOS can print it (js/large.js), giving the same layout as without.
@@ -180,14 +210,15 @@ export function markupBig(d) {
     out.push(align ? '<table rest-align="1">' : "<table>");
     column.forEach((k) => out.push(`<column ${attributeColumn(k)}/>`));
     d.goods.forEach((b, i) => {
-        out.push("<line>", ...column.map((k) => `<cell>${cellGoods(b, i, k.k)}</cell>`), "</line>");
+        out.push("<line>", ...column.map((k) => `<cell>${cellGoods(b, i, k.k, factor)}</cell>`), "</line>");
     });
     out.push("</table>");
 
     // Closing only on the last page (no repeat="1"), so other pages are all item table.
     out.push("<closing>", "<stroke/>");
     if (v.inWords) {
-        out.push(`<text format="inWords" prefix="${x(_t("In words: # "))}" suffix=" #">${numericXml(d.total)}</text>`);
+        const words = lineWords(d);
+        if (words) out.push(words);
     }
     // Hidden or untitled columns are skipped; the cashier name replaces the chosen column's signature line.
     out.push('<signature height="3">');
@@ -196,13 +227,13 @@ export function markupBig(d) {
         const name = v[t.cashier] && d.cashier ? ` name="${x(d.cashier)}"` : "";
         out.push(`<column${name}>${x(v[t.k])}</column>`);
     }
-    if (v.price_initial) out.push(`<right label="List Price (+VAT)" format="money">${numericXml(d.priceInitial)}</right>`);
+    if (v.price_initial) out.push(`<right label="List Price (+Tax)" format="money">${numericXml(d.priceInitial, factor)}</right>`);
     // rounded like numericXml, so a printed 0 is never shown
-    const discount = Math.round((d.total - d.priceInitial) * 100) / 100;
-    if (v.cut && discount !== 0) out.push(`<right label="TOTAL DISC." format="money">${numericXml(discount)}</right>`);
-    if (v.taxbase) out.push(`<right label="Tax base" format="money">${numericXml(d.taxbase)}</right>`);
-    if (v.vat) out.push(`<right label="VAT" format="money">${numericXml(d.vat)}</right>`);
-    out.push(`<right label="TOTAL" format="money" bold="1">${numericXml(d.total)}</right>`,
+    const discount = Math.round((d.total - d.priceInitial) * factor) / factor;
+    if (v.cut && discount !== 0) out.push(`<right label="TOTAL DISC." format="money">${numericXml(discount, factor)}</right>`);
+    if (v.taxbase) out.push(`<right label="Tax base" format="money">${numericXml(d.taxbase, factor)}</right>`);
+    if (v.vat) out.push(`<right label="Tax" format="money">${numericXml(d.vat, factor)}</right>`);
+    out.push(`<right label="TOTAL" format="money" bold="1">${numericXml(d.total, factor)}</right>`,
         "</signature>", "</closing>");
     // POS footer on every page, in place of the invoice's "number  Page x/y" line.
     out.push("<foot>", ...d.footer.map((f) => `<text>${x(f)}</text>`), "</foot>");

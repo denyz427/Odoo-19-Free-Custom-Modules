@@ -1101,8 +1101,8 @@ msgstr "Dicentang: Delivery Order (PDF dan dot matrix) mencetak Dipesan (pesanan
 
 #. module: dm_invoice_do_format
 #: model:ir.model.fields,help:dm_invoice_do_format.field_stock_warehouse_x_dm_footer_bill
-msgid "Vendor Bill text of this warehouse (PDF and dot matrix), on the last page. Dot matrix: directly above the document number and page line; the signatures move up by its number of lines. PDF: directly below the signatures. Empty = no footer (layout the same as without this feature)."
-msgstr "Teks Tagihan Vendor gudang ini (PDF dan dot matrix), di halaman terakhir. Dot matrix: tepat di atas baris nomor dokumen dan halaman; tanda tangan naik sebanyak barisnya. PDF: tepat di bawah tanda tangan. Kosong = tanpa footer (tata letak sama dengan tanpa fitur ini)."
+msgid "Vendor Bill text of this warehouse (PDF and dot matrix), on the last page, directly below the signatures. Dot matrix: between the signatures and the document number and page line; the signatures move up by its number of lines. Empty = no footer (layout the same as without this feature)."
+msgstr "Teks Tagihan Vendor gudang ini (PDF dan dot matrix), di halaman terakhir, tepat di bawah tanda tangan. Dot matrix: di antara tanda tangan dan baris nomor dokumen dan halaman; tanda tangan naik sebanyak barisnya. Kosong = tanpa footer (tata letak sama dengan tanpa fitur ini)."
 
 #. module: dm_invoice_do_format
 #: model:ir.model.fields,help:dm_invoice_do_format.field_stock_warehouse_x_dm_footer_bill_bold
@@ -1111,8 +1111,8 @@ msgstr "Footer Tagihan Vendor gudang ini bold (PDF dan dot matrix)."
 
 #. module: dm_invoice_do_format
 #: model:ir.model.fields,help:dm_invoice_do_format.field_stock_warehouse_x_dm_footer_do
-msgid "Delivery Order text of this warehouse (dot matrix; PDF: all transfers of this warehouse, same as its PDF letterhead), on the last page. Dot matrix: directly above the document number and page line; the signatures move up by its number of lines. PDF: directly below the signatures. Empty = no footer (layout the same as without this feature)."
-msgstr "Teks Delivery Order gudang ini (dot matrix; PDF: semua transfer gudang ini, sama dengan kop PDF-nya), di halaman terakhir. Dot matrix: tepat di atas baris nomor dokumen dan halaman; tanda tangan naik sebanyak barisnya. PDF: tepat di bawah tanda tangan. Kosong = tanpa footer (tata letak sama dengan tanpa fitur ini)."
+msgid "Delivery Order text of this warehouse (dot matrix; PDF: all transfers of this warehouse, same as its PDF letterhead), on the last page, directly below the signatures. Dot matrix: between the signatures and the document number and page line; the signatures move up by its number of lines. Empty = no footer (layout the same as without this feature)."
+msgstr "Teks Delivery Order gudang ini (dot matrix; PDF: semua transfer gudang ini, sama dengan kop PDF-nya), di halaman terakhir, tepat di bawah tanda tangan. Dot matrix: di antara tanda tangan dan baris nomor dokumen dan halaman; tanda tangan naik sebanyak barisnya. Kosong = tanpa footer (tata letak sama dengan tanpa fitur ini)."
 
 #. module: dm_invoice_do_format
 #: model:ir.model.fields,help:dm_invoice_do_format.field_stock_warehouse_x_dm_footer_do_bold
@@ -1121,8 +1121,8 @@ msgstr "Footer Delivery Order gudang ini bold (dot matrix; PDF: semua transfer g
 
 #. module: dm_invoice_do_format
 #: model:ir.model.fields,help:dm_invoice_do_format.field_stock_warehouse_x_dm_footer_int
-msgid "Delivery slip text for Internal Transfers and Goods Receipts of this warehouse (dot matrix; the PDF uses the Delivery Order footer), on the last page. Dot matrix: directly above the document number and page line; the signatures move up by its number of lines. PDF: directly below the signatures. Empty = no footer (layout the same as without this feature)."
-msgstr "Teks surat jalan Internal Transfer dan Penerimaan Barang gudang ini (dot matrix; PDF memakai footer Delivery Order), di halaman terakhir. Dot matrix: tepat di atas baris nomor dokumen dan halaman; tanda tangan naik sebanyak barisnya. PDF: tepat di bawah tanda tangan. Kosong = tanpa footer (tata letak sama dengan tanpa fitur ini)."
+msgid "Delivery slip text for Internal Transfers and Goods Receipts of this warehouse (dot matrix; the PDF uses the Delivery Order footer), on the last page, directly below the signatures. Dot matrix: between the signatures and the document number and page line; the signatures move up by its number of lines. Empty = no footer (layout the same as without this feature)."
+msgstr "Teks surat jalan Internal Transfer dan Penerimaan Barang gudang ini (dot matrix; PDF memakai footer Delivery Order), di halaman terakhir, tepat di bawah tanda tangan. Dot matrix: di antara tanda tangan dan baris nomor dokumen dan halaman; tanda tangan naik sebanyak barisnya. Kosong = tanpa footer (tata letak sama dengan tanpa fitur ini)."
 
 #. module: dm_invoice_do_format
 #: model:ir.model.fields,help:dm_invoice_do_format.field_stock_warehouse_x_dm_footer_int_bold
@@ -1131,8 +1131,8 @@ msgstr "Footer Internal Transfer / Penerimaan gudang ini bold (dot matrix; PDF m
 
 #. module: dm_invoice_do_format
 #: model:ir.model.fields,help:dm_invoice_do_format.field_stock_warehouse_x_dm_footer_inv
-msgid "Invoice text of this warehouse (PDF and dot matrix), on the last page. Dot matrix: directly above the document number and page line; the signatures move up by its number of lines. PDF: directly below the signatures. Empty = no footer (layout the same as without this feature)."
-msgstr "Teks Faktur gudang ini (PDF dan dot matrix), di halaman terakhir. Dot matrix: tepat di atas baris nomor dokumen dan halaman; tanda tangan naik sebanyak barisnya. PDF: tepat di bawah tanda tangan. Kosong = tanpa footer (tata letak sama dengan tanpa fitur ini)."
+msgid "Invoice text of this warehouse (PDF and dot matrix), on the last page, directly below the signatures. Dot matrix: between the signatures and the document number and page line; the signatures move up by its number of lines. Empty = no footer (layout the same as without this feature)."
+msgstr "Teks Faktur gudang ini (PDF dan dot matrix), di halaman terakhir, tepat di bawah tanda tangan. Dot matrix: di antara tanda tangan dan baris nomor dokumen dan halaman; tanda tangan naik sebanyak barisnya. Kosong = tanpa footer (tata letak sama dengan tanpa fitur ini)."
 
 #. module: dm_invoice_do_format
 #: model:ir.model.fields,help:dm_invoice_do_format.field_stock_warehouse_x_dm_footer_inv_bold
@@ -1141,8 +1141,8 @@ msgstr "Footer Faktur gudang ini bold (PDF dan dot matrix)."
 
 #. module: dm_invoice_do_format
 #: model:ir.model.fields,help:dm_invoice_do_format.field_stock_warehouse_x_dm_footer_po
-msgid "Purchase Order / RFQ text of this warehouse (PDF and dot matrix), on the last page. Dot matrix: directly above the document number and page line; the signatures move up by its number of lines. PDF: directly below the signatures. Empty = no footer (layout the same as without this feature)."
-msgstr "Teks Purchase Order / RFQ gudang ini (PDF dan dot matrix), di halaman terakhir. Dot matrix: tepat di atas baris nomor dokumen dan halaman; tanda tangan naik sebanyak barisnya. PDF: tepat di bawah tanda tangan. Kosong = tanpa footer (tata letak sama dengan tanpa fitur ini)."
+msgid "Purchase Order / RFQ text of this warehouse (PDF and dot matrix), on the last page, directly below the signatures. Dot matrix: between the signatures and the document number and page line; the signatures move up by its number of lines. Empty = no footer (layout the same as without this feature)."
+msgstr "Teks Purchase Order / RFQ gudang ini (PDF dan dot matrix), di halaman terakhir, tepat di bawah tanda tangan. Dot matrix: di antara tanda tangan dan baris nomor dokumen dan halaman; tanda tangan naik sebanyak barisnya. Kosong = tanpa footer (tata letak sama dengan tanpa fitur ini)."
 
 #. module: dm_invoice_do_format
 #: model:ir.model.fields,help:dm_invoice_do_format.field_stock_warehouse_x_dm_footer_po_bold
@@ -1151,8 +1151,8 @@ msgstr "Footer Purchase Order / RFQ gudang ini bold (PDF dan dot matrix)."
 
 #. module: dm_invoice_do_format
 #: model:ir.model.fields,help:dm_invoice_do_format.field_stock_warehouse_x_dm_footer_rbill
-msgid "Vendor Credit Note text of this warehouse (PDF and dot matrix), on the last page. Dot matrix: directly above the document number and page line; the signatures move up by its number of lines. PDF: directly below the signatures. Empty = no footer (layout the same as without this feature)."
-msgstr "Teks Nota Kredit Vendor gudang ini (PDF dan dot matrix), di halaman terakhir. Dot matrix: tepat di atas baris nomor dokumen dan halaman; tanda tangan naik sebanyak barisnya. PDF: tepat di bawah tanda tangan. Kosong = tanpa footer (tata letak sama dengan tanpa fitur ini)."
+msgid "Vendor Credit Note text of this warehouse (PDF and dot matrix), on the last page, directly below the signatures. Dot matrix: between the signatures and the document number and page line; the signatures move up by its number of lines. Empty = no footer (layout the same as without this feature)."
+msgstr "Teks Nota Kredit Vendor gudang ini (PDF dan dot matrix), di halaman terakhir, tepat di bawah tanda tangan. Dot matrix: di antara tanda tangan dan baris nomor dokumen dan halaman; tanda tangan naik sebanyak barisnya. Kosong = tanpa footer (tata letak sama dengan tanpa fitur ini)."
 
 #. module: dm_invoice_do_format
 #: model:ir.model.fields,help:dm_invoice_do_format.field_stock_warehouse_x_dm_footer_rbill_bold
@@ -1161,8 +1161,8 @@ msgstr "Footer Nota Kredit Vendor gudang ini bold (PDF dan dot matrix)."
 
 #. module: dm_invoice_do_format
 #: model:ir.model.fields,help:dm_invoice_do_format.field_stock_warehouse_x_dm_footer_rinv
-msgid "Credit Note text of this warehouse (PDF and dot matrix), on the last page. Dot matrix: directly above the document number and page line; the signatures move up by its number of lines. PDF: directly below the signatures. Empty = no footer (layout the same as without this feature)."
-msgstr "Teks Nota Kredit gudang ini (PDF dan dot matrix), di halaman terakhir. Dot matrix: tepat di atas baris nomor dokumen dan halaman; tanda tangan naik sebanyak barisnya. PDF: tepat di bawah tanda tangan. Kosong = tanpa footer (tata letak sama dengan tanpa fitur ini)."
+msgid "Credit Note text of this warehouse (PDF and dot matrix), on the last page, directly below the signatures. Dot matrix: between the signatures and the document number and page line; the signatures move up by its number of lines. Empty = no footer (layout the same as without this feature)."
+msgstr "Teks Nota Kredit gudang ini (PDF dan dot matrix), di halaman terakhir, tepat di bawah tanda tangan. Dot matrix: di antara tanda tangan dan baris nomor dokumen dan halaman; tanda tangan naik sebanyak barisnya. Kosong = tanpa footer (tata letak sama dengan tanpa fitur ini)."
 
 #. module: dm_invoice_do_format
 #: model:ir.model.fields,help:dm_invoice_do_format.field_stock_warehouse_x_dm_footer_rinv_bold
@@ -1171,8 +1171,8 @@ msgstr "Footer Nota Kredit gudang ini bold (PDF dan dot matrix)."
 
 #. module: dm_invoice_do_format
 #: model:ir.model.fields,help:dm_invoice_do_format.field_stock_warehouse_x_dm_footer_so
-msgid "Sales Order / Quotation text of this warehouse (PDF and dot matrix), on the last page. Dot matrix: directly above the document number and page line; the signatures move up by its number of lines. PDF: directly below the signatures. Empty = no footer (layout the same as without this feature)."
-msgstr "Teks Sales Order / Quotation gudang ini (PDF dan dot matrix), di halaman terakhir. Dot matrix: tepat di atas baris nomor dokumen dan halaman; tanda tangan naik sebanyak barisnya. PDF: tepat di bawah tanda tangan. Kosong = tanpa footer (tata letak sama dengan tanpa fitur ini)."
+msgid "Sales Order / Quotation text of this warehouse (PDF and dot matrix), on the last page, directly below the signatures. Dot matrix: between the signatures and the document number and page line; the signatures move up by its number of lines. Empty = no footer (layout the same as without this feature)."
+msgstr "Teks Sales Order / Quotation gudang ini (PDF dan dot matrix), di halaman terakhir, tepat di bawah tanda tangan. Dot matrix: di antara tanda tangan dan baris nomor dokumen dan halaman; tanda tangan naik sebanyak barisnya. Kosong = tanpa footer (tata letak sama dengan tanpa fitur ini)."
 
 #. module: dm_invoice_do_format
 #: model:ir.model.fields,help:dm_invoice_do_format.field_stock_warehouse_x_dm_footer_so_bold
@@ -1707,13 +1707,13 @@ msgstr "Atur Kop dan Footer per Gudang"
 
 #. module: dm_invoice_do_format
 #: model_terms:ir.ui.view,arch_db:dm_invoice_do_format.res_config_settings_view_form_dm_letterhead_purchase
-msgid "Free text and logo at the top left of Purchase Orders / RFQs, Vendor Bills and Vendor Credit Notes (PDF and dot matrix), per warehouse and per document. Default content: company name only, no logo. Footer per document on the last page, above the document number and page line (default: empty)."
-msgstr "Teks bebas dan logo di kiri atas Purchase Order / RFQ, Tagihan Vendor, dan Nota Kredit Vendor (PDF dan dot matrix), per gudang dan per dokumen. Isi bawaan: nama perusahaan saja, tanpa logo. Footer per dokumen di halaman terakhir, di atas nomor dokumen dan halaman (bawaan: kosong)."
+msgid "Free text and logo at the top left of Purchase Orders / RFQs, Vendor Bills and Vendor Credit Notes (PDF and dot matrix), per warehouse and per document. Default content: company name only, no logo. Footer per document on the last page, directly below the signatures (default: empty)."
+msgstr "Teks bebas dan logo di kiri atas Purchase Order / RFQ, Tagihan Vendor, dan Nota Kredit Vendor (PDF dan dot matrix), per gudang dan per dokumen. Isi bawaan: nama perusahaan saja, tanpa logo. Footer per dokumen di halaman terakhir, tepat di bawah tanda tangan (bawaan: kosong)."
 
 #. module: dm_invoice_do_format
 #: model_terms:ir.ui.view,arch_db:dm_invoice_do_format.res_config_settings_view_form_dm_letterhead_warehouse
-msgid "Free text and logo at the top left of Sales Orders, Delivery Orders, Invoices, Credit Notes (PDF and dot matrix) and Internal Transfers / Goods Receipts (dot matrix), per warehouse and per document, replacing the company name, address and phone. Default content: the letterhead of the company owning the warehouse (Internal Transfer / Receipt: company name only), no logo. Footer per document on the last page, above the document number and page line (default: empty, except Invoice: a non-return text)."
-msgstr "Teks bebas dan logo di kiri atas Sales Order, Delivery Order, Faktur, Nota Kredit (PDF dan dot matrix), dan Internal Transfer / Penerimaan Barang (dot matrix), per gudang dan per dokumen, menggantikan nama, alamat, dan telepon perusahaan. Isi bawaan: kop perusahaan pemilik gudang (Internal Transfer / Penerimaan: nama perusahaan saja), tanpa logo. Footer per dokumen di halaman terakhir, di atas nomor dokumen dan halaman (bawaan: kosong, kecuali Faktur: teks non-refund)."
+msgid "Free text and logo at the top left of Sales Orders, Delivery Orders, Invoices, Credit Notes (PDF and dot matrix) and Internal Transfers / Goods Receipts (dot matrix), per warehouse and per document, replacing the company name, address and phone. Default content: the letterhead of the company owning the warehouse (Internal Transfer / Receipt: company name only), no logo. Footer per document on the last page, directly below the signatures (default: empty; for companies in Indonesia the Invoice footer starts with a non-return text)."
+msgstr "Teks bebas dan logo di kiri atas Sales Order, Delivery Order, Faktur, Nota Kredit (PDF dan dot matrix), dan Internal Transfer / Penerimaan Barang (dot matrix), per gudang dan per dokumen, menggantikan nama, alamat, dan telepon perusahaan. Isi bawaan: kop perusahaan pemilik gudang (Internal Transfer / Penerimaan: nama perusahaan saja), tanpa logo. Footer per dokumen di halaman terakhir, tepat di bawah tanda tangan (bawaan: kosong; untuk perusahaan di Indonesia, footer Faktur diawali teks non-refund)."
 
 #. module: dm_invoice_do_format
 #: model_terms:ir.ui.view,arch_db:dm_invoice_do_format.view_move_form_dotmatrix
@@ -1767,8 +1767,8 @@ msgstr "Cetak Dropship"
 
 #. module: dm_invoice_do_format
 #: model_terms:ir.ui.view,arch_db:dm_invoice_do_format.view_warehouse_letterhead_form
-msgid "Free text at the top left of this warehouse's documents (PDF and dot matrix), replacing the company name,\n                        address and phone. Max. 3 lines; bold is set per line (default: only the first line bold). Default content = the letterhead of the company owning the\n                        warehouse (Internal Transfer / Receipt: company name only), following it until the text is changed; cleared = the company letterhead\n                        at printing time. The logo (default: no logo) is printed beside the letterhead text, scaled down automatically to fit its room.\n                        Footer: text on the last page; dot matrix directly above the document number and page line (the signatures move up\n                        by its number of lines), PDF directly below the signatures; empty = no footer; bold by default."
-msgstr "Teks bebas di kiri atas dokumen (PDF dan dot matrix) dari gudang ini, menggantikan nama,\n                        alamat, dan telepon perusahaan. Maks. 3 baris; bold diatur per baris (bawaan: hanya baris pertama bold). Isi bawaan = kop perusahaan pemilik\n                        gudang (Internal Transfer / Penerimaan: nama perusahaan saja), ikut berubah sampai teksnya diubah; dikosongkan = kop perusahaan\n                        saat dicetak. Logo (bawaan: tanpa logo) dicetak di samping teks kop, otomatis diperkecil mengikuti ruangnya.\n                        Footer: teks di halaman terakhir; dot matrix tepat di atas nomor dokumen dan halaman (tanda tangan naik\n                        sebanyak barisnya), PDF tepat di bawah tanda tangan; kosong = tanpa footer; bawaan bold."
+msgid "Free text at the top left of this warehouse's documents (PDF and dot matrix), replacing the company name,\n                        address and phone. Max. 3 lines; bold is set per line (default: only the first line bold). Default content = the letterhead of the company owning the\n                        warehouse (Internal Transfer / Receipt: company name only), following it until the text is changed; cleared = the company letterhead\n                        at printing time. The logo (default: no logo) is printed beside the letterhead text, scaled down automatically to fit its room.\n                        Footer: text on the last page, directly below the signatures; dot matrix: between the signatures and the document number\n                        and page line (the signatures move up by its number of lines); empty = no footer; bold by default."
+msgstr "Teks bebas di kiri atas dokumen (PDF dan dot matrix) dari gudang ini, menggantikan nama,\n                        alamat, dan telepon perusahaan. Maks. 3 baris; bold diatur per baris (bawaan: hanya baris pertama bold). Isi bawaan = kop perusahaan pemilik\n                        gudang (Internal Transfer / Penerimaan: nama perusahaan saja), ikut berubah sampai teksnya diubah; dikosongkan = kop perusahaan\n                        saat dicetak. Logo (bawaan: tanpa logo) dicetak di samping teks kop, otomatis diperkecil mengikuti ruangnya.\n                        Footer: teks di halaman terakhir, tepat di bawah tanda tangan; dot matrix: di antara tanda tangan dan nomor dokumen\n                        dan halaman (tanda tangan naik sebanyak barisnya); kosong = tanpa footer; bawaan bold."
 
 #. module: dm_invoice_do_format
 #: model_terms:ir.ui.view,arch_db:dm_invoice_do_format.view_warehouse_letterhead_form
@@ -2060,8 +2060,8 @@ msgstr "Kop Sales Order"
 
 #. module: dm_invoice_do_format
 #: model_terms:ir.ui.view,arch_db:dm_invoice_do_format.view_warehouse_letterhead_purchase_form
-msgid "Free text at the top left of this warehouse's purchase documents (PDF and dot matrix), replacing\n                        the company name. Max. 3 lines; bold is set per line (default: only the first line bold). Default content = the name of the company owning the warehouse, following it\n                        until the text is changed; cleared = the company name at printing time. The logo (default: no logo) is printed\n                        beside the letterhead text, scaled down automatically to fit its room. Footer: text on the last page; dot matrix directly above\n                        the document number and page line (the signatures move up by its number of lines), PDF directly below the signatures; empty = no\n                        footer; bold by default."
-msgstr "Teks bebas di kiri atas dokumen pembelian (PDF dan dot matrix) dari gudang ini, menggantikan\n                        nama perusahaan. Maks. 3 baris; bold diatur per baris (bawaan: hanya baris pertama bold). Isi bawaan = nama perusahaan pemilik gudang, ikut\n                        berubah sampai teksnya diubah; dikosongkan = nama perusahaan saat dicetak. Logo (bawaan: tanpa logo) dicetak di\n                        samping teks kop, otomatis diperkecil mengikuti ruangnya. Footer: teks di halaman terakhir; dot matrix tepat di atas\n                        nomor dokumen dan halaman (tanda tangan naik sebanyak barisnya), PDF tepat di bawah tanda tangan; kosong = tanpa\n                        footer; bawaan bold."
+msgid "Free text at the top left of this warehouse's purchase documents (PDF and dot matrix), replacing\n                        the company name. Max. 3 lines; bold is set per line (default: only the first line bold). Default content = the name of the company owning the warehouse, following it\n                        until the text is changed; cleared = the company name at printing time. The logo (default: no logo) is printed\n                        beside the letterhead text, scaled down automatically to fit its room. Footer: text on the last page, directly below the signatures;\n                        dot matrix: between the signatures and the document number and page line (the signatures move up by its number of lines); empty = no\n                        footer; bold by default."
+msgstr "Teks bebas di kiri atas dokumen pembelian (PDF dan dot matrix) dari gudang ini, menggantikan\n                        nama perusahaan. Maks. 3 baris; bold diatur per baris (bawaan: hanya baris pertama bold). Isi bawaan = nama perusahaan pemilik gudang, ikut\n                        berubah sampai teksnya diubah; dikosongkan = nama perusahaan saat dicetak. Logo (bawaan: tanpa logo) dicetak di\n                        samping teks kop, otomatis diperkecil mengikuti ruangnya. Footer: teks di halaman terakhir, tepat di bawah tanda tangan;\n                        dot matrix: di antara tanda tangan dan nomor dokumen dan halaman (tanda tangan naik sebanyak barisnya); kosong = tanpa\n                        footer; bawaan bold."
 
 #. module: dm_invoice_do_format
 #: model_terms:ir.ui.view,arch_db:dm_invoice_do_format.view_warehouse_letterhead_purchase_form

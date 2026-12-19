@@ -4,15 +4,15 @@ This chapter explains every free module and the DmPOS app in a few plain sentenc
 
 > Words used in this document: **POS** = Point of Sale, the cashier screen. **Backend** = the normal Odoo screens (Sales, Purchase, Inventory, Accounting, Settings). **SO** = Sales Order, **PO** = Purchase Order, **DO** = Delivery Order. **Chatter** = the area under a record for messages, notes and its change history. **Importing a module** = uploading its zip file in Apps > Import Module.
 
-> The same author's paid modules are sold on the Odoo Apps store and documented in their own repository; two of them are named here because a free module works with them: POS Search & Backup (`dm_pos_ext`) and Global & Fixed Discounts (`dm_discount`).
+> The same author's paid modules are sold on the Odoo Apps store and documented in their own repository; two of them are named here because a free module works with them: POS Smart Search & Backup (`dm_pos_ext`) and Global & Fixed Discounts (`dm_discount`).
 
 ## Chapter 1 — Choose Packaging through "Search More..." (`dm_packaging_search_more`)
 - **What it does:** when a product has more than 5 packagings (for example "Box of 12"), clicking the Unit field on a document line opens a search window instead of a long drop-down list. Products with 5 packagings or fewer keep the normal list.
 - **Who notices it:** everybody who types lines on sales, purchase and other documents.
 
 ## Chapter 2 — Transaction Seal for the POS (`dm_transaction_seal`)
-- **What it does:** makes sure POS sales cannot disappear or be changed without anybody noticing. Every paid sale is "sealed" by the cashier's browser; the Odoo server compares each seal with the order it receives and lists anything missing or different under Point of Sale > Segel Transaksi.
-- **Good to know:** it never stops or delays a sale, online or offline. An administrator can insert a replacement order for a lost sale. Needs the paid module POS Search & Backup (`dm_pos_ext`) to be imported first.
+- **What it does:** makes sure POS sales cannot disappear or be changed without anybody noticing. Every paid sale is "sealed" by the cashier's browser; the Odoo server compares each seal with the order it receives and lists anything missing or different under Point of Sale > Transaction Seal.
+- **Good to know:** it never stops or delays a sale, online or offline. An administrator can insert a replacement order for a lost sale. It needs no other module of this author. With the paid module POS Smart Search & Backup (`dm_pos_ext`) installed as well, imported before or after, it also seals that app's backup files, holds changed backup files for review, keeps each device's last number in the backup folder and logs a POS opened in a browser that is not allowed. Without it, sales whose records were not sent yet are lost without a number gap if the browser's data is deleted.
 
 ## Chapter 3 — POS Receipt Layout (`dm_receipt`)
 - **What it does:** prints POS receipts in a classic business style (letterhead, item table, payment details); every part of the layout is set in Settings with a live preview:
@@ -29,11 +29,11 @@ This chapter explains every free module and the DmPOS app in a few plain sentenc
   - the fields **Sales (Employee)** (the salesperson employee shown on the print) and **Partially delivered?** (partly delivered: the DO then prints ordered, delivered and remaining quantities), plus DO print settings.
 - **Good to know:** with the paid module Global & Fixed Discounts (`dm_discount`) installed it prints the stacked discount labels (such as 10+2); without it, Odoo's own discount percentage. Direct printing needs the DmPOS app (see the end of this overview).
 
-## DmPOS Desktop App: the Printer Bridge between Odoo and the Shop's Printers (separate repository)
-- **What it is:** a Windows program on the shop's PCs, not an Odoo module. A web page cannot send data to a printer port by itself, so DmPOS acts as an Epson network receipt printer on the PC itself, receives the print jobs from Odoo in the browser, and sends them to the real printers (COM port, USB, network or Windows printer).
+## DmPOS Desktop App: the Printer Bridge between Odoo and the PC's Printers (separate repository)
+- **What it is:** a Windows program on each PC that prints from Odoo (a cashier PC or an office PC), not an Odoo module. A web page cannot send data to a printer port by itself, so DmPOS acts as an Epson network receipt printer on the PC itself, receives the print jobs from Odoo in the browser, and sends them to the real printers (COM port, USB, network or Windows printer).
 - **What it prints:**
   - POS receipts, and it opens the cash drawer;
   - text-mode receipts and large POS receipts (Chapter 3);
-  - invoices, delivery notes and sales orders on the dot-matrix printer, and PDF purchase documents on a laser printer without the print dialog (Chapter 4);
+  - invoices, delivery slips, quotations, sales orders and purchase documents on the dot-matrix printer, and PDF purchase documents on a laser printer without the print dialog (Chapter 4);
   - payment-detail slips from the POS (the paid module `dm_sales_report_per_brand`).
 - **Good to know:** DmPOS never decides how a document looks; all layouts are made in Odoo. Its source code and guides are kept in their own repository, *DmPOS*; this documentation has no chapter for it.

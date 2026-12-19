@@ -4,6 +4,7 @@
 import { _t } from "@web/core/l10n/translation";
 import { patch } from "@web/core/utils/patch";
 import { user } from "@web/core/user";
+import { localization } from "@web/core/l10n/localization";
 import { PosStore } from "@point_of_sale/app/services/pos_store";
 import { PosOrder } from "@point_of_sale/app/models/pos_order";
 import OrderPaymentValidation from "@point_of_sale/app/utils/order_payment_validation";
@@ -36,7 +37,9 @@ patch(PosStore.prototype, {
         if (!insertion) {
             return "";
         }
-        const date = DateTime.fromSQL(insertion.date, { zone: "utc" }).toLocal().toFormat("dd/MM/yyyy HH:mm");
+        // the user's date and time format, without seconds
+        const format = `${localization.dateFormat} ${localization.timeFormat.replace(/:ss/, "")}`;
+        const date = DateTime.fromSQL(insertion.date, { zone: "utc" }).toLocal().toFormat(format);
         return _t("Inserted order %s", date);
     },
 

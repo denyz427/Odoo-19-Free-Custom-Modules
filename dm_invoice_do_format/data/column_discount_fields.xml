@@ -1,8 +1,8 @@
 <odoo>
     <!-- Which discount column the SO, PO and invoice printouts show (views/report_*.xml, views/dotmatrix_*.xml):
-         'percent' = any percentage discount, "Disc%" prints x_discount_label (e.g. 5+10+2); 'rp' = only Rp discounts,
-         "Disc Rp" prints x_discount_rp_printout; '' = no discount, no column. A discount without dm_discount details
-         (old documents, typed in directly) counts as a percentage.
+         'percent' = any percentage discount, "Disc%" prints x_discount_label (e.g. 5+10+2); 'rp' = only fixed-amount discounts,
+         "Disc <currency>" prints x_discount_rp_printout; '' = no discount, no column. A discount without dm_discount details
+         (documents made without dm_discount, typed in directly) counts as a percentage.
          dm_discount is optional: its fields are read only when they exist, and stay out of "depends" (Odoo deletes a
          field together with a field it depends on). Without it every discount is a percentage and "Disc%" prints
          Odoo's own discount percentage.

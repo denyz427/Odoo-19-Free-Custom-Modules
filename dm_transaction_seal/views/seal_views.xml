@@ -86,7 +86,8 @@
         <field name="context">{'search_default_new': 1}</field>
         <field name="help" type="html"><p>No backup files held by the POS yet.</p>
             <p>Backup files whose contents changed, have no seal, or do not match the record made at payment are not sent to
-               the server automatically; they appear here to be decided.</p></field>
+               the server automatically; they appear here to be decided.</p>
+            <p>This list is used only when POS Smart Search &amp; Backup is installed: that app makes the backup files.</p></field>
     </record>
 
     <!-- Gaps -->
@@ -185,7 +186,8 @@
                 <field name="x_kind"/>
                 <field name="x_ticket"/>
                 <field name="x_cashier" optional="show"/>
-                <field name="x_total" sum="Total"/>
+                <field name="x_currency_id" column_invisible="1"/>
+                <field name="x_total" sum="Total" widget="monetary" options="{'currency_field': 'x_currency_id'}"/>
                 <field name="x_status"/>
                 <field name="x_browser" optional="hide"/>
                 <field name="x_code_odoo" optional="hide"/>
@@ -213,7 +215,8 @@
                             <field name="x_number"/>
                             <field name="x_ticket"/>
                             <field name="x_cashier"/>
-                            <field name="x_total"/>
+                            <field name="x_currency_id" invisible="1"/>
+                            <field name="x_total" widget="monetary" options="{'currency_field': 'x_currency_id'}"/>
                         </group>
                         <group>
                             <field name="x_time_pc"/>

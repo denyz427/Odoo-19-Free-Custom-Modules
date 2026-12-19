@@ -33,8 +33,8 @@
                         address and phone. Max. 3 lines; bold is set per line (default: only the first line bold). Default content = the letterhead of the company owning the
                         warehouse (Internal Transfer / Receipt: company name only), following it until the text is changed; cleared = the company letterhead
                         at printing time. The logo (default: no logo) is printed beside the letterhead text, scaled down automatically to fit its room.
-                        Footer: text on the last page; dot matrix directly above the document number and page line (the signatures move up
-                        by its number of lines), PDF directly below the signatures; empty = no footer; bold by default.</p>
+                        Footer: text on the last page, directly below the signatures; dot matrix: between the signatures and the document number
+                        and page line (the signatures move up by its number of lines); empty = no footer; bold by default.</p>
                     <group string="Sales Order / Quotation" name="letterhead_so">
                         <field name="x_dm_letterhead_so" nolabel="1" colspan="2"
                                placeholder="(empty: company letterhead)"/>
@@ -330,8 +330,8 @@
                     <p class="text-muted">Free text at the top left of this warehouse's purchase documents (PDF and dot matrix), replacing
                         the company name. Max. 3 lines; bold is set per line (default: only the first line bold). Default content = the name of the company owning the warehouse, following it
                         until the text is changed; cleared = the company name at printing time. The logo (default: no logo) is printed
-                        beside the letterhead text, scaled down automatically to fit its room. Footer: text on the last page; dot matrix directly above
-                        the document number and page line (the signatures move up by its number of lines), PDF directly below the signatures; empty = no
+                        beside the letterhead text, scaled down automatically to fit its room. Footer: text on the last page, directly below the signatures;
+                        dot matrix: between the signatures and the document number and page line (the signatures move up by its number of lines); empty = no
                         footer; bold by default.</p>
                     <group string="Purchase Order / RFQ" name="letterhead_po">
                         <field name="x_dm_letterhead_po" nolabel="1" colspan="2"
@@ -514,7 +514,7 @@
             <xpath expr="//block[@name='sale_shipping_setting_container']" position="after">
                 <block title="Document Letterhead" name="dm_letterhead_document">
                     <setting id="dm_letterhead_warehouse" string="Document Letterhead and Footer per Warehouse"
-                             help="Free text and logo at the top left of Sales Orders, Delivery Orders, Invoices, Credit Notes (PDF and dot matrix) and Internal Transfers / Goods Receipts (dot matrix), per warehouse and per document, replacing the company name, address and phone. Default content: the letterhead of the company owning the warehouse (Internal Transfer / Receipt: company name only), no logo. Footer per document on the last page, above the document number and page line (default: empty, except Invoice: a non-return text).">
+                             help="Free text and logo at the top left of Sales Orders, Delivery Orders, Invoices, Credit Notes (PDF and dot matrix) and Internal Transfers / Goods Receipts (dot matrix), per warehouse and per document, replacing the company name, address and phone. Default content: the letterhead of the company owning the warehouse (Internal Transfer / Receipt: company name only), no logo. Footer per document on the last page, directly below the signatures (default: empty; for companies in Indonesia the Invoice footer starts with a non-return text).">
                         <div class="mt8">
                             <button name="%(action_warehouse_letterhead)d" type="action" string="Set Letterhead and Footer per Warehouse"
                                     class="btn-link" icon="oi-arrow-right"/>
@@ -532,7 +532,7 @@
             <xpath expr="//block[@name='invoicing_settings_container']" position="after">
                 <block title="Document Letterhead" name="dm_letterhead_document_purchase">
                     <setting id="dm_letterhead_warehouse_purchase" string="Document Letterhead and Footer per Warehouse"
-                             help="Free text and logo at the top left of Purchase Orders / RFQs, Vendor Bills and Vendor Credit Notes (PDF and dot matrix), per warehouse and per document. Default content: company name only, no logo. Footer per document on the last page, above the document number and page line (default: empty).">
+                             help="Free text and logo at the top left of Purchase Orders / RFQs, Vendor Bills and Vendor Credit Notes (PDF and dot matrix), per warehouse and per document. Default content: company name only, no logo. Footer per document on the last page, directly below the signatures (default: empty).">
                         <div class="mt8">
                             <button name="%(action_warehouse_letterhead_purchase)d" type="action" string="Set Letterhead and Footer per Warehouse"
                                     class="btn-link" icon="oi-arrow-right"/>

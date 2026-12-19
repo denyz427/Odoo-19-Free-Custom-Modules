@@ -97,8 +97,15 @@
                 <t t-set="height_right" t-value="max(letterhead_n + sum([nb(x, 33) for x in since_to]), 3 + nb(validator, 15) + nb(o.origin, 15))"/>
                 <t t-set="source_left" t-value="height_left &lt;= height_right"/>
             </t>
+            <!-- language as in views/dotmatrix_invoice.xml (no money: decimal stays 2) -->
+            <t t-set="idn" t-value="(o.env.context.get('lang') or '').startswith('id')"/>
+            <t t-set="lang_rec" t-value="o.env['res.lang'].search([('code', '=', o.env.context.get('lang') or user.lang)], limit=1)"/>
+            <t t-set="date_fmt" t-value="lang_rec.date_format or '%m/%d/%Y'"/>
+            <t t-set="tel" t-value="'Telp: ' if idn else 'Tel: '"/>
             <document t-att-number="o.name" cpi="10" lpi="6" height="5.5" width="8.0"
-                     margin-top="0" margin-bottom="3" margin-left-mm="0" quality="draft" decimal="2">
+                     margin-top="0" margin-bottom="3" margin-left-mm="0" quality="draft" decimal="2"
+                     t-att-decimal-point="lang_rec.decimal_point or '.'" t-att-thousands-sep="(lang_rec.thousands_sep or '') if lang_rec else ','"
+                     t-att-grouping="lang_rec.grouping or '[3,0]'">
                 <letterhead>
                     <!-- Delivery Order: the full delivery address is required on a delivery slip; transfers: locations only -->
                     <block right="40" left-widen="1">
@@ -128,13 +135,13 @@
                         <t t-else="">
                             <left label="Ships to" bold="1" t-out="p.name or ''"/>
                             <!-- one comma-separated line; below the right column it uses the full width (left-widen) -->
-                            <left label="" t-out="', '.join([x for x in [p.street, p.street2, ' '.join([y for y in [p.city, p.state_id.name, p.zip] if y]), p.phone and ('Telp: ' + p.phone)] if x])"/>
+                            <left label="" t-out="', '.join([x for x in [p.street, p.street2, ' '.join([y for y in [p.city, p.state_id.name, p.zip] if y]), p.phone and (tel + p.phone)] if x])"/>
                         </t>
                         <!-- Title and number on separate lines so they do not wrap at cpi="10" -->
                         <right bold="1" align="right" t-out="'GOODS RECEIPT' if inbound else 'DROPSHIP' if dropship else 'DELIV. SLIP'"/>
                         <right bold="1" align="right" t-out="('Internal Transfer ' if internal else 'Receipt ' if inbound else 'No. ') + (o.name or '')"/>
                         <!-- dates are stored in UTC; context_timestamp converts them to the user's time zone -->
-                        <right label="Date" t-out="date and context_timestamp(date).strftime('%d/%m/%Y') or ''"/>
+                        <right label="Date" t-out="date and context_timestamp(date).strftime(date_fmt) or ''"/>
                         <right t-if="between" label="Validator" t-out="validator"/>
                         <right t-else="" label="Order" t-out="o.origin or ''"/>
                         <right t-if="between and o.origin and not source_left" label="Source Doc No." t-out="o.origin"/>

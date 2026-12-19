@@ -1,8 +1,12 @@
 <section class="container py-4">
     <h1>POS Transaction Seal</h1>
-    <p class="lead">Detects Point of Sale orders that went missing or were changed after payment. Each paid
-        sale is sealed in the cashier's browser, and the server lists missing numbers and orders that differ from
-        the seal. For shop owners and administrators; sales are never blocked or delayed.</p>
+    <p class="lead">POS Transaction Seal is a free Odoo 19 app that seals every paid sale in the Point of Sale
+        cashier's browser and lists, under Point of Sale &gt; Transaction Seal, the sales that never reached the
+        server, the orders changed after payment and the missing numbers per device, so that lost or altered POS
+        orders do not go unnoticed.</p>
+    <p>It is a POS audit for shop owners and administrators: it finds missing POS orders, changed orders and gaps
+        in the numbering of each device. Sales are never blocked or delayed. It needs no other app: only Odoo&#39;s
+        Point of Sale and Automation Rules.</p>
     <div class="alert alert-info">
       <strong>Guide included.</strong> Open it here, or from the folder
       <code>static/description</code> of the module:
@@ -16,8 +20,8 @@
         <li>A POS sale lives in the cashier's browser until it reaches the server. If it never arrives or is changed on the way, standard Odoo has nothing to compare it with, so nobody notices.</li>
     </ul>
 
-    <p style="margin-top: 16px; margin-bottom: 4px"><img src="screenshot_1_transaction_records.png" alt="Point of Sale &gt; Transaction Seal &gt; Transaction Records: numbered sale records with receipt number, cashier &quot;Mitchell Admin&quot;, total and status &quot;Matches&quot;, and grey &quot;Offline period&quot; and &quot;New key&quot; events marked &quot;Information&quot;." class="img img-fluid" style="border: 1px solid #ced4da"/></p>
-    <p class="text-muted small" style="margin-bottom: 16px">Point of Sale &gt; Transaction Seal &gt; Transaction Records: numbered sale records with receipt number, cashier &quot;Mitchell Admin&quot;, total and status &quot;Matches&quot;, and grey &quot;Offline period&quot; and &quot;New key&quot; events marked &quot;Information&quot;.</p>
+    <p style="margin-top: 16px; margin-bottom: 4px"><img src="screenshot_1_transaction_records.png" alt="Point of Sale &gt; Transaction Seal &gt; Transaction Records: numbered sale records with receipt number, cashier &quot;Alex Example&quot;, total in US dollars (for example &quot;$ 320.00&quot;) and status &quot;Matches&quot;, numbers 4 and 6 missing, and grey &quot;Offline period&quot; and &quot;New key&quot; events marked &quot;Information&quot;." class="img img-fluid" style="border: 1px solid #ced4da"/></p>
+    <p class="text-muted small" style="margin-bottom: 16px">Point of Sale &gt; Transaction Seal &gt; Transaction Records: numbered sale records with receipt number, cashier &quot;Alex Example&quot;, total in US dollars (for example &quot;$ 320.00&quot;) and status &quot;Matches&quot;, numbers 4 and 6 missing, and grey &quot;Offline period&quot; and &quot;New key&quot; events marked &quot;Information&quot;.</p>
 
     <h2>What it does</h2>
     <ul>
@@ -25,34 +29,45 @@
             gaps.</li>
         <li>At payment a record of the sale is made and sealed: signed with a key the browser keeps secret. The
             cashier cannot change or delete it.</li>
-        <li>Records are kept in the browser and in the backup file of POS Search &amp; Backup, and are sent when the
-            POS is online.</li>
+        <li>Records are kept in the browser and are sent to the server, apart from the order, when the POS is
+            online.</li>
         <li>The server lists numbers that never arrived, records without an order, and orders that differ from the
             record made at payment (products, quantities, prices, discounts, payments).</li>
-        <li>Backup files that were changed, have no seal or do not match are not restored automatically. They wait
-            for an administrator. A rejected file is deleted at the next restore.</li>
-        <li>It logs each device: last online, unsent records, data reloads, offline periods, Odoo device code
-            changes, and opening in a browser that is not allowed.</li>
+        <li>The Total of a transaction record, and the totals and payment amounts in the text of a difference, are
+            shown in the currency of the POS, with that currency&#39;s decimals and symbol.</li>
+        <li>It logs each device: last online, unsent records, data reloads, offline periods and Odoo device code
+            changes.</li>
         <li>An administrator can insert a replacement order for a lost sale, with a chosen past date and time,
             receipt number and cashier. It fills a number gap only when it is paid, and takes one number of the
             gap.</li>
         <li>Each company sees only the rows of its own POS.</li>
         <li>A device whose server data was lost (module reinstalled, database replaced) registers again with a
             baseline number: the numbers up to it are not shown as gaps.</li>
-        <li>Before a backup file is deleted, a seal whose record never reached the server is recorded (see
-            &quot;What it needs&quot;).</li>
     </ul>
-    <p style="margin-top: 16px; margin-bottom: 4px"><img src="screenshot_2_number_gap.png" alt="A Number Gap form for &quot;Furniture Shop - Microsoft Edge - 98a95d45: #11&quot;: From Number 11, To Number 11, Missing Count 1, &quot;Detected from: A later number has arrived&quot;, with the Open / Filled / Explained status bar." class="img img-fluid" style="border: 1px solid #ced4da"/></p>
-    <p class="text-muted small" style="margin-bottom: 16px">A Number Gap form for &quot;Furniture Shop - Microsoft Edge - 98a95d45: #11&quot;: From Number 11, To Number 11, Missing Count 1, &quot;Detected from: A later number has arrived&quot;, with the Open / Filled / Explained status bar.</p>
-    <p style="margin-top: 16px; margin-bottom: 4px"><img src="screenshot_3_device.png" alt="A Devices form for &quot;Furniture Shop - Microsoft Edge - 98a95d45&quot; showing POS, Browser, Odoo Device Code, Device ID, Last Number (POS Report) 12, Unsent Records 0, Last Online, Last Heartbeat and First Seen." class="img img-fluid" style="border: 1px solid #ced4da"/></p>
-    <p class="text-muted small" style="margin-bottom: 16px">A Devices form for &quot;Furniture Shop - Microsoft Edge - 98a95d45&quot; showing POS, Browser, Odoo Device Code, Device ID, Last Number (POS Report) 12, Unsent Records 0, Last Online, Last Heartbeat and First Seen.</p>
+    <p>With the paid app POS Smart Search &amp; Backup (<code>dm_pos_ext</code>) installed as well, imported before or
+        after this one, it also:</p>
+    <ul>
+        <li>puts the seal into that app&#39;s backup file of each sale;</li>
+        <li>lets a lost sale be sent again from its backup file only when the file is sealed and unchanged. Files
+            that were changed, have no seal or do not match wait under <strong>Needs Review</strong> for an
+            administrator. A rejected file is deleted at the next restore;</li>
+        <li>keeps each device&#39;s last number in the backup folder, so the unsent sales of a browser whose data was
+            deleted show up as a number gap;</li>
+        <li>records a seal whose record never reached the server before its backup file is deleted;</li>
+        <li>logs opening the POS in a browser that the app&#39;s browser lock does not allow.</li>
+    </ul>
+    <p style="margin-top: 16px; margin-bottom: 4px"><img src="screenshot_2_number_gap.png" alt="A Number Gap form for &quot;Furniture Shop - Microsoft Edge - de0abb81: #6&quot;: From Number 6, To Number 6, Missing Count 1, &quot;Detected from: A later number has arrived&quot;, with the Open / Filled / Explained status bar." class="img img-fluid" style="border: 1px solid #ced4da"/></p>
+    <p class="text-muted small" style="margin-bottom: 16px">A Number Gap form for &quot;Furniture Shop - Microsoft Edge - de0abb81: #6&quot;: From Number 6, To Number 6, Missing Count 1, &quot;Detected from: A later number has arrived&quot;, with the Open / Filled / Explained status bar.</p>
+    <p style="margin-top: 16px; margin-bottom: 4px"><img src="screenshot_3_device.png" alt="A Devices form for &quot;Furniture Shop - Microsoft Edge - de0abb81&quot; showing POS, Browser, Odoo Device Code, Device ID, Last Number (POS Report) 16, Unsent Records 0, Last Online, Last Heartbeat and First Seen." class="img img-fluid" style="border: 1px solid #ced4da"/></p>
+    <p class="text-muted small" style="margin-bottom: 16px">A Devices form for &quot;Furniture Shop - Microsoft Edge - de0abb81&quot; showing POS, Browser, Odoo Device Code, Device ID, Last Number (POS Report) 16, Unsent Records 0, Last Online, Last Heartbeat and First Seen.</p>
 
     <h2>Where you find it</h2>
     <ul>
         <li>Point of Sale &gt; <strong>Transaction Seal</strong>: <strong>Needs Review</strong>,
             <strong>Number Gaps</strong>, <strong>Orders Not Received</strong>, <strong>Differences</strong>,
             <strong>Transaction Records</strong>, <strong>Devices</strong>. Visible to administrators and to Point of
-            Sale administrators. Filter on <strong>Devices</strong>: <strong>Idle, with unsent records</strong>.</li>
+            Sale administrators. Filter on <strong>Devices</strong>: <strong>Idle, with unsent records</strong>.
+            <strong>Needs Review</strong> is used only when POS Smart Search &amp; Backup is installed.</li>
         <li>On a Needs Review entry: <strong>Create Order from Original Version</strong>, <strong>Create Order from
             File Version</strong> (administrators only) and <strong>Reject</strong>.</li>
         <li>On a waiting transaction record: <strong>Create Order from This Record</strong> (administrators only).</li>
@@ -64,8 +79,9 @@
 
     <h2>How to set it up</h2>
     <ol>
-        <li>Import POS Search &amp; Backup (<code>dm_pos_ext</code>) first.</li>
-        <li>Import this module.</li>
+        <li>Import this module. If you also use POS Smart Search &amp; Backup, the order of import does not
+            matter.</li>
+        <li>Reload the POS page after importing.</li>
         <li>Open a POS session. The browser appears under <strong>Devices</strong>, and sealing starts with the next
             sale.</li>
     </ol>
@@ -76,13 +92,12 @@
             <tr><td>Odoo version</td><td>19.0</td></tr>
             <tr><td>Edition</td><td>Community and Enterprise</td></tr>
             <tr><td>Odoo apps it depends on</td><td>Point of Sale, Automation Rules</td></tr>
-            <tr><td>Other modules of this author</td><td>Needs POS Search &amp; Backup (<code>dm_pos_ext</code>); import it
-                first, version 1.11.1 or later. With an older version, recording backup-file seals before deletion
-                does nothing.
-                Works with POS Receipt Layout (<code>dm_receipt</code>), which prints the chosen date of an inserted
-                order.</td></tr>
-            <tr><td>Outside Odoo</td><td>Nothing. The backup folder of POS Search &amp; Backup needs Google Chrome or Microsoft
-                Edge on a computer; sealing works in any browser.</td></tr>
+            <tr><td>Other modules of this author</td><td>None needed. Works with the paid app POS Smart Search &amp; Backup
+                (<code>dm_pos_ext</code>), imported before or after, and with POS Receipt Layout
+                (<code>dm_receipt</code>), which prints the chosen date of an inserted order.</td></tr>
+            <tr><td>Outside Odoo</td><td>Nothing. Only with POS Smart Search &amp; Backup: its backup folder needs Google
+                Chrome or Microsoft Edge (or another Chromium-based browser such as Opera) on a computer. Sealing works in any current browser when the POS page is opened
+                over HTTPS, as on Odoo Online.</td></tr>
             <tr><td>Odoo Online</td><td>Yes: an importable data module (no Python files)</td></tr>
         </tbody>
     </table>
@@ -106,10 +121,16 @@
         <li>Changes to an order on the server after its record shows &quot;Matches&quot; are not detected.</li>
         <li>Someone who can open the developer tools of the POS page could forge records. Block them, and
             extensions, on cashier PCs.</li>
-        <li>If browser data and the whole backup folder are deleted while offline, only that it happened, when and
-            on which device is known.</li>
-        <li>Deleting the browser data makes a new device, numbering from 1. Do not delete the file
-            <code>_seal_&lt;device&gt;.json</code> in the backup folder.</li>
+        <li>Records not sent yet exist only in the browser. Without POS Smart Search &amp; Backup, if all of the
+            browser&#39;s data for the site is deleted before they are sent, those sales cannot be restored and are not
+            listed as a number gap: only the old device going quiet, with the unsent count it last reported, and a
+            new device for the same POS show it. With that app this holds only if the whole backup folder is deleted
+            as well.</li>
+        <li>The seal reports a lost sale; it does not prevent the loss. Refusing Reload Data while paid sales are
+            unsent and keeping them when Odoo resets the POS data are features of POS Smart Search &amp;
+            Backup.</li>
+        <li>Deleting the browser data makes a new device, numbering from 1. With POS Smart Search &amp; Backup, do not
+            delete the file <code>_seal_&lt;device&gt;.json</code> in the backup folder.</li>
         <li>An inserted order goes into the POS session open now; put its cash into the drawer at once. The buttons
             that create an order from a record or a backup file also need an open POS session. They refuse a cancelled order.</li>
         <li>With employee login, an inserted order needs the administrator's own employee to be logged in. A
@@ -120,5 +141,30 @@
     </ul>
 
     <h2>Languages</h2>
-    <p>English. Screens are also shown in Bahasa Indonesia for users with that language.</p>
+    <p>English. Screens are also shown in Indonesian for users whose language is Indonesian.</p>
+
+    <h2>Questions and answers</h2>
+    <dl>
+        <dt>Does it work on Odoo Online?</dt>
+        <dd>Yes. It is an importable data module without Python files, so it installs on Odoo Online, Odoo.sh and
+            on-premise.</dd>
+        <dt>Does it need Odoo Enterprise?</dt>
+        <dd>No. It works on Community and Enterprise.</dd>
+        <dt>Does it need another app?</dt>
+        <dd>No. It needs only Odoo&#39;s Point of Sale and Automation Rules, and no program on the PC. With the paid
+            app POS Smart Search &amp; Backup (<code>dm_pos_ext</code>) installed, in either import order, it also
+            seals that app&#39;s backup files, holds changed backup files under Needs Review, keeps each device&#39;s
+            last number in the backup folder and logs a POS opened in a browser that is not allowed.</dd>
+        <dt>Which countries, languages and currencies?</dt>
+        <dd>Any country and any currency. The screens are in English, and in Indonesian for users whose language
+            is Indonesian.</dd>
+        <dt>Does it block a sale or slow down the cashier?</dt>
+        <dd>No. Sealing runs beside the sale, online or offline, and an error in it never stops a payment.</dd>
+        <dt>What does it not do?</dt>
+        <dd>It does not see a sale that was never entered in the POS, and it does not watch changes made to an
+            order on the server after its record shows &quot;Matches&quot;.</dd>
+        <dt>What happens to my data when I uninstall it?</dt>
+        <dd>All records, gaps, Needs Review entries, the device list and the insertion marks on orders are
+            deleted. The POS orders themselves stay.</dd>
+    </dl>
 </section>

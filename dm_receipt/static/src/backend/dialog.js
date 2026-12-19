@@ -1,5 +1,6 @@
 // Receipt layout settings dialog (small or large) for one POS, with a live preview built by the cashier-screen code.
 import { Component, onWillStart, useState } from "@odoo/owl";
+import { getCurrency } from "@web/core/currency";
 import { Dialog } from "@web/core/dialog/dialog";
 import { _t } from "@web/core/l10n/translation";
 import { useService } from "@web/core/utils/hooks";
@@ -7,7 +8,7 @@ import { getDataURLFromFile, imageUrl } from "@web/core/utils/urls";
 import {
     FIELD_BIG, FIELD_SMALL, GROUP_BIG, GROUP_SMALL, COLUMN_BIG, COLUMN_SMALL, NAME_SIZE_TEXT, CHOICES,
     beingSizeLetter, loadBig, loadSmall, tidy, tidyColumn, saved, sourceLogo, appearanceSmall, sizeText,
-    parseNameMethod,
+    parseNameMethod, INDONESIAN,
 } from "@dm_receipt/settings/schema";
 import { buildReceipt, dataText, formatTime } from "@dm_receipt/js/receipt_data";
 import { grayLogoBig, grayLogoSmall, imageLogoSmall, loadImage } from "@dm_receipt/js/logo";
@@ -105,6 +106,8 @@ export class DmReceiptDialog extends Component {
             goodsExample: 3,
             // versionLogo changes when a preview logo image finishes loading (imageLogo).
             logoCompany: "", versionLogo: 0,
+            // POS currency {id, name, decimal_places, labels}: decimals and amount in words of the preview
+            currency: null,
         });
         this.logoLoaded = new Map();        // data URL -> {img}, loaded once
         this.saveLogo = {};               // last logo greyscale per preview kind
@@ -142,7 +145,7 @@ export class DmReceiptDialog extends Component {
     async load() {
         try {
             const [rec] = await this.orm.read("pos.config", [this.props.configId],
-                [FIELD_SMALL, FIELD_BIG, "receipt_header", "receipt_footer", "company_id"]);
+                [FIELD_SMALL, FIELD_BIG, "receipt_header", "receipt_footer", "company_id", "currency_id"]);
             this.settingsSmallPos = loadSmall((rec && rec[FIELD_SMALL]) || "");
             this.contentForm(this.large ? loadBig((rec && rec[FIELD_BIG]) || "") : this.settingsSmallPos);
             const widthMm = toMm(this.settingsSmallPos.v["width-paper"]);
@@ -151,12 +154,14 @@ export class DmReceiptDialog extends Component {
             this.state.footer = this.props.footer ?? (rec && rec.receipt_footer) ?? "";
             const c = rec && rec.company_id;
             this.state.company = Array.isArray(c) ? c[1] || "" : (c && c.display_name) || "";
-            const [amountPos, logo] = await Promise.all([
+            const [amountPos, logo, currency] = await Promise.all([
                 this.orm.searchCount("pos.config", [], { context: { active_test: false } }),
                 this.takeLogoCompany(Array.isArray(c) ? c[0] : c && c.id),
+                this.takeCurrency(rec && rec.currency_id),
             ]);
             this.state.amountPos = amountPos;
             this.state.logoCompany = logo;
+            this.state.currency = currency;
             this.state.ready = true;
         } catch (err) {
             console.error("[dm_receipt] POS settings unreadable:", err);
@@ -173,6 +178,22 @@ export class DmReceiptDialog extends Component {
             return resp.ok ? await getDataURLFromFile(await resp.blob()) : "";
         } catch {
             return "";
+        }
+    }
+
+    /** Same fields as the POS loads, plus the unit words (English ones for English words, as js/large.js). */
+    async takeCurrency(value) {
+        const id = Array.isArray(value) ? value[0] : value && value.id;
+        if (!id) return null;
+        try {
+            const [c] = await this.orm.read("res.currency", [id],
+                ["name", "decimal_places", "currency_unit_label", "currency_subunit_label"],
+                INDONESIAN ? {} : { context: { lang: "en_US" } });
+            return { id, name: c.name, decimal_places: c.decimal_places,
+                     labels: { unit: c.currency_unit_label || "", subunit: c.currency_subunit_label || "" } };
+        } catch {
+            const known = getCurrency(id);
+            return { id, name: (known && known.name) || "", decimal_places: known ? known.digits[1] : 2, labels: null };
         }
     }
 
@@ -262,7 +283,7 @@ export class DmReceiptDialog extends Component {
     get order() {
         return exampleOrder({ header: this.state.header, footer: this.state.footer, company: this.state.company,
                              amountGoods: limit(this.state.goodsExample, 1, MAX_GOODS_EXAMPLE, 3),
-                             logoCompany: this.state.logoCompany });
+                             logoCompany: this.state.logoCompany, currency: this.state.currency });
     }
 
     /** Loaded logo image, or null while loading or when broken. */
@@ -375,7 +396,7 @@ export class DmReceiptDialog extends Component {
         try {
             const order = this.order;
             const pos = { config: order.config, company: order.company_id };
-            const d = dataBig(order, pos, null, sb, this.settingsSmallPos);
+            const d = dataBig(order, pos, null, sb, this.settingsSmallPos, this.state.currency && this.state.currency.labels);
             const markup = markupBig(d);
             const result = compose(markup, parse);
             const img = this.imageLogo(d.logo);

@@ -1,8 +1,8 @@
 /** @odoo-module **/
 /**
- * DmPOS calls for dot-matrix and laser PDF printing. DmPOS 1.9+ answers {"ask": "capabilities"} with {"success": true,
- * "capabilities": {logo_big, logo_small, laser}}. An old DmPOS rejects that question before printing anything and one that
- * is off does not answer: both give null, so the document prints the old way.
+ * DmPOS calls for dot-matrix and laser PDF printing. DmPOS answers {"ask": "capabilities"} with {"success": true,
+ * "capabilities": {logo_big, logo_small, laser}}. A DmPOS that does not know that question rejects it before printing
+ * anything and one that is off does not answer: both give null, so the document prints without those capabilities.
  */
 import { _t } from "@web/core/l10n/translation";
 import { user } from "@web/core/user";

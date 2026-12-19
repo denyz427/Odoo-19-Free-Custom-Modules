@@ -4,9 +4,6 @@
 import { markRaw } from "@odoo/owl";
 import { formatCurrency } from "@web/core/currency";
 import { serializeDateTime } from "@web/core/l10n/dates";
-import { currentBrowser } from "@dm_pos_ext/browser_lock/browser_lock";
-import { isUnsyncedPaidOrder } from "@dm_pos_ext/network_status/network_status";
-import { RESTORE_DECISIONS } from "@dm_pos_ext/order_backup/order_backup"; // undefined before dm_pos_ext 1.9.2
 import { newKeyPair, request, sha256, sign, transaction, verify, withLock } from "./seal_store";
 
 const { DateTime } = luxon;
@@ -38,6 +35,74 @@ export const canonical = (seal) =>
 
 const now = () => serializeDateTime(DateTime.now());
 
+// navigator.userAgentData brands. "Google Chrome" last: Vivaldi can be set to present itself as Chrome.
+const BROWSER_BRANDS = [
+    "Microsoft Edge",
+    "Opera GX",
+    "Opera",
+    "Brave",
+    "YaBrowser",
+    "Yandex",
+    "Samsung Internet",
+    "Vivaldi",
+    "Google Chrome",
+];
+// Words in the user agent text, for browsers that send no brands or only "Chromium"
+const BROWSER_AGENT_WORDS = [
+    [/\bEdg(A|iOS)?\//, "Microsoft Edge"],
+    [/\b(OPR|OPiOS)\//, "Opera"],
+    [/\bYaBrowser\//, "Yandex Browser"],
+    [/\bSamsungBrowser\//, "Samsung Internet"],
+    [/\bVivaldi\//, "Vivaldi"],
+    [/\b(Firefox|FxiOS)\//, "Mozilla Firefox"],
+    [/\bCriOS\//, "Google Chrome"],
+];
+
+// This browser's name on devices, records and journals. The same name as dm_pos_ext's browser lock gives
+// (currentBrowser.label), so one browser has one name with and without that module.
+// Set by seal_patch.js once the hooks into dm_pos_ext's backup are attached
+export const hooks = { backup: false };
+
+export function browserName() {
+    const brands = (navigator.userAgentData?.brands || []).map((entry) => entry.brand);
+    const agent = navigator.userAgent;
+    if (navigator.brave) {
+        return "Brave"; // Brave marks itself here, also when it reports like Chrome
+    }
+    const brand = BROWSER_BRANDS.find((name) => brands.includes(name));
+    if (brand) {
+        return brand;
+    }
+    const word = BROWSER_AGENT_WORDS.find(([pattern]) => pattern.test(agent));
+    if (word) {
+        return word[1];
+    }
+    const named = brands.find((name) => name !== "Chromium" && !/not.*brand/i.test(name));
+    if (named) {
+        return named; // e.g. HeadlessChrome
+    }
+    if (brands.includes("Chromium") || /\bChromium\//.test(agent)) {
+        return "Chromium";
+    }
+    if (/\bChrome\//.test(agent)) {
+        return "Google Chrome"; // no client hints: an old version, or plain http
+    }
+    if (/\bVersion\/[\d.]+.*\bSafari\//.test(agent)) {
+        return "Safari";
+    }
+    return "another browser";
+}
+
+// A paid sale that is not completely on the server yet: the order itself, or a payment made after the order was
+// saved there as a draft. The same rule as dm_pos_ext's upload count.
+export function isUnsyncedPaidOrder(order) {
+    return (
+        order.finalized &&
+        order.state !== "cancel" &&
+        (!order.isSynced || order.payment_ids.some((payment) => !payment.isSynced))
+    );
+}
+
 // localStorage mark of the device that last started this POS in this browser (Seal.noteStart)
 const MARK_PREFIX = "dm_seal_active_";
 const markKey = (configId) => `${MARK_PREFIX}${configId}`;
@@ -66,7 +131,7 @@ export function keepOtherMarks(configId) {
     };
 }
 
-// A queue row of this device: older rows carry no key and belong to the POS's device of that time
+// A queue row of this device: a row without a key counts as this device's
 const ownRow = (row, key) => (row.key || key) === key;
 
 // Records of one POS in the upload queue, oldest first
@@ -91,7 +156,7 @@ export class Seal {
     constructor(pos) {
         this.pos = pos;
         this.configId = pos.config.id;
-        this.browser = currentBrowser.label;
+        this.browser = browserName(); // cannot change while the page is open
         this.lockName = `dm_seal_${this.configId}`; // the device row and its counter
         this.identity = null; // this browser's device for this POS (key, keys)
         this.createdNow = false; // the device was made by this page
@@ -268,7 +333,8 @@ export class Seal {
         this.started = true;
     }
 
-    // Opened in a browser the logged-in cashier's right does not allow: recorded once a day per POS and right.
+    // Opened in a browser the logged-in cashier's right does not allow (dm_pos_ext's browser lock; without that
+    // module no browser is required and nothing is recorded): once a day per POS and right.
     // Also checked after every cashier login (seal_patch.js): with employee login nobody is logged in at start.
     // Never throws.
     async checkBrowser() {
@@ -690,7 +756,8 @@ export class Seal {
         }
     }
 
-    // Journal in the backup folder: the last number this device used
+    // Journal in dm_pos_ext's backup folder (pos.orderBackup; none without that module): the last number this
+    // device used
 
     // Coalesced: one write at a time, the latest number wins. Never throws.
     writeJournal() {
@@ -710,6 +777,10 @@ export class Seal {
 
     async writeJournalNow() {
         const backup = this.pos.orderBackup;
+        if (backup && !hooks.backup && !this.hooksMissingLogged) {
+            this.hooksMissingLogged = true; // dm_pos_ext is there, yet its backup files get no seal: say it once
+            console.error("dm_transaction_seal: the backup files of dm_pos_ext are not sealed (hooks not attached)");
+        }
         if (backup?.state.status !== "active") {
             return; // written at the next tick once the folder works
         }
@@ -817,12 +888,13 @@ export class Seal {
         );
     }
 
-    // Backup files (dm_pos_ext, patched in seal_patch.js)
+    // Backup files (dm_pos_ext, patched in seal_patch.js when that module is installed)
 
     // For backup files whose sale the server lacks: Map uuid -> "restore" when the file is intact and
     // authentic, "hold" when it is reported now (Needs Review), "skip" when reported before and undecided,
-    // "drop" when an Administrator rejected it. Throws when the server cannot answer: nothing is restored then.
-    async checkBackups(items) {
+    // "drop" when an Administrator rejected it and the backup knows that answer (canDrop). Throws when the server
+    // cannot answer: nothing is restored then.
+    async checkBackups(items, canDrop) {
         const identity = await this.whenReady();
         await this.send(); // this device's records and key first, so the server can vouch for them
         const orm = this.pos.data.orm;
@@ -857,7 +929,6 @@ export class Seal {
             const reported = new Set(entries.map((row) => row.x_order_uuid));
             // Rejected and nothing left to decide: the file goes (its data stays in the Needs Review entry)
             const open = new Set(entries.filter((row) => row.x_status === "new").map((row) => row.x_order_uuid));
-            const canDrop = Boolean(RESTORE_DECISIONS?.has("drop"));
             const rejected = new Set(
                 entries.filter((row) => row.x_status === "reject" && !open.has(row.x_order_uuid) && canDrop).map((row) => row.x_order_uuid)
             );

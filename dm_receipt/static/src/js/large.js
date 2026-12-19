@@ -1,7 +1,8 @@
 import { _t } from "@web/core/l10n/translation";
 import { patch } from "@web/core/utils/patch";
 import { PosStore } from "@point_of_sale/app/services/pos_store";
-import { valueConfig, settingsBigSince, settingsSmallSince } from "@dm_receipt/settings/schema";
+import { INDONESIAN, valueConfig, settingsBigSince, settingsSmallSince } from "@dm_receipt/settings/schema";
+import { formatDay } from "@dm_receipt/js/money";
 import { toPayload, compose, sizeLogoInch } from "@dm_receipt/large/render";
 import { existsPayable, dataBig, markupBig } from "@dm_receipt/large/data";
 import { capabilities, forgetCapability } from "@dm_receipt/js/capability";
@@ -43,10 +44,12 @@ function usingLimit(promise, ms) {
     })]).finally(() => clearTimeout(timer));
 }
 
+const ormSince = (pos) => (pos.data && pos.data.orm) || (pos.env && pos.env.services && pos.env.services.orm);
+
 /** Due date and payment terms of a credit order's invoice; null when slow or failing (line not printed). */
 export async function takeInfoPayable(pos, order, limitMs = LIMIT_INFO_MS) {
     if (!existsPayable(order) || !Number.isInteger(order.id)) return null;
-    const orm = (pos.data && pos.data.orm) || (pos.env && pos.env.services && pos.env.services.orm);
+    const orm = ormSince(pos);
     if (!orm) return null;
     try {
         return await usingLimit((async () => {
@@ -56,12 +59,36 @@ export async function takeInfoPayable(pos, order, limitMs = LIMIT_INFO_MS) {
             const [m] = await orm.read("account.move", [inv], ["invoice_date_due", "invoice_payment_term_id"]);
             const due = m && m.invoice_date_due ? String(m.invoice_date_due).slice(0, 10).split("-") : null;
             return due && due.length === 3 ? {
-                dueDate: `${due[2]}/${due[1]}/${due[0]}`,
+                dueDate: formatDay(new Date(Number(due[0]), Number(due[1]) - 1, Number(due[2]))),
                 terms: Array.isArray(m.invoice_payment_term_id) ? String(m.invoice_payment_term_id[1] || "") : "",
             } : null;
         })(), limitMs);
     } catch (err) {
         console.warn("[dm_receipt] Due date unreadable, the Due Date line is not printed:", err);
+        return null;
+    }
+}
+
+// The POS loads no unit words of its currency; they do not change while the POS is open.
+const CACHE_LABEL = new Map();
+
+/** {unit, subunit} of the order's currency for the amount in words (English words get the English labels);
+ *  null when slow or failing (the ISO code is printed instead). */
+export async function takeLabelsCurrency(pos, order, limitMs = LIMIT_INFO_MS) {
+    const currency = order.currency;
+    const id = currency && currency.id;
+    if (!Number.isInteger(id)) return null;
+    if (CACHE_LABEL.has(id)) return CACHE_LABEL.get(id);
+    const orm = ormSince(pos);
+    if (!orm) return null;
+    try {
+        const [c] = await usingLimit(orm.read("res.currency", [id], ["currency_unit_label", "currency_subunit_label"],
+            INDONESIAN ? {} : { context: { lang: "en_US" } }), limitMs);
+        const labels = c ? { unit: c.currency_unit_label || "", subunit: c.currency_subunit_label || "" } : null;
+        CACHE_LABEL.set(id, labels);
+        return labels;
+    } catch (err) {
+        console.warn("[dm_receipt] Currency unit words unreadable, the amount in words uses the currency code:", err);
         return null;
     }
 }
@@ -123,8 +150,12 @@ async function composeUsingLogo(pos, markup, src, style, parse, fetchFn) {
 
 export async function printoutBig(pos, order, parse = (s) => new DOMParser().parseFromString(s, "application/xml"),
                                  fetchFn = fetch) {
-    const info = await takeInfoPayable(pos, order);
-    const d = dataBig(order, pos, info, settingsBigSince(pos.config), settingsSmallSince(pos.config));
+    const sb = settingsBigSince(pos.config);
+    const [info, labels] = await Promise.all([
+        takeInfoPayable(pos, order),
+        sb.v.inWords ? takeLabelsCurrency(pos, order) : null,
+    ]);
+    const d = dataBig(order, pos, info, sb, settingsSmallSince(pos.config), labels);
     const markup = markupBig(d);
     const withoutLogo = toPayload(compose(markup, parse));
     const logo = d.logo ? await composeUsingLogo(pos, markup, d.logo, d.settings.v.logo_style, parse, fetchFn) : null;

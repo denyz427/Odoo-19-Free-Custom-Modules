@@ -1,5 +1,6 @@
 // Dot matrix printout preview for the layout dialog: ink dots on paper at real size, as DmPOS would print.
 import { _t } from "@web/core/l10n/translation";
+import { formatFloat } from "@web/core/utils/numbers";
 import { Component, onMounted, onPatched, onWillUnmount, useRef, useState } from "@odoo/owl";
 import {
     LX_310, PX_PER_MM, TM_U220, COLOR_FORM, COLOR_ROLL, createLetter, capDot, mergeDot, imageForm,
@@ -16,7 +17,7 @@ const letter = () => (renderer ||= createLetter());
 const MAX_PIXEL = 6e6;
 const ROOM_UPPER_MM = 3;
 const ROOM_LOWER_MM = 5;
-const numeric = (n, d = 1) => Number(n).toLocaleString("id-ID", { maximumFractionDigits: d, minimumFractionDigits: d });
+const numeric = (n, d = 1) => formatFloat(Number(n), { digits: [69, d] });
 
 // HTML to canvas exactly as Odoo 19 htmlToCanvas (point_of_sale render_service.js, utils/html-to-image.js),
 // down to px font sizes floored minus 0.1 px, so the image mode preview matches the real printout.
@@ -322,7 +323,7 @@ export class PreviewDot extends Component {
             this.resultImage = { content, tg, space };
             const el = this.canvas.el;
             el.dataset.ms = (performance.now() - t0).toFixed(1);
-            el.dataset.stage = `html:${(t1 - t0).toFixed(0)} dot:${(t2 - t1).toFixed(0)} lukis:${(performance.now() - t2).toFixed(0)}`;
+            el.dataset.stage = `html:${(t1 - t0).toFixed(0)} dot:${(t2 - t1).toFixed(0)} draw:${(performance.now() - t2).toFixed(0)}`;
             el.dataset.image = `${w}x${h}>${img.w}x${img.h}`;
             this.notify(_t("Receipt image %s x %s pixels → %s x %s dots " + "(%s x %s mm)",
                 w, h, img.w, img.h, numeric(img.w * space.x), numeric(tg.heightMm)) +

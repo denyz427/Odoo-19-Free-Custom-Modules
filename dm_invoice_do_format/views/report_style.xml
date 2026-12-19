@@ -6,13 +6,6 @@
          Set inside div.page: dm_layout, dm_sign_labels, dm_letterhead_tel, dm_warehouse + dm_kind, dm_refund, dm_title(_no), dm_letterhead_content
          ('top': at the start of the content; 'address': in place of the information block; both: empty header, paper margin_top 4, header_spacing 0). -->
 
-    <!-- Removes the old per-layout views replaced by dm_layout; search gives no error when they never existed -->
-    <delete model="ir.ui.view" search="[('key', 'in', [
-        'dm_invoice_do_format.dm_sign_layout_standard', 'dm_invoice_do_format.dm_sign_layout_boxed',
-        'dm_invoice_do_format.dm_sign_layout_bold', 'dm_invoice_do_format.dm_sign_layout_striped',
-        'dm_invoice_do_format.dm_sign_layout_folder', 'dm_invoice_do_format.dm_sign_layout_wave',
-        'dm_invoice_do_format.dm_sign_layout_bubble'])]"/>
-
     <!-- CSS of the document content; header and footer are separate HTML, their CSS is in dm_layout -->
     <template id="dm_compact_style">
         <style>
@@ -28,7 +21,7 @@
             /* Address block right below the letterhead, without the envelope window spacing */
             .article .address, .article .o_followup_address { padding-top: 0 !important; }
             .article div[name="address"] address { margin-bottom: 0 !important; }
-            /* Address block on the right (customer / delivery address, since 3.73): right-aligned, aligned with the title above it. The
+            /* Address block on the right (customer / delivery address): right-aligned, aligned with the title above it. The
                d-flex rows of the contact widget (address, phone) go right too: justify-content in browsers, -webkit-box-pack in wkhtmltopdf */
             .article div[name="address"] { text-align: right; }
             .article div[name="address"] .d-flex { justify-content: flex-end; -webkit-box-pack: end; }
@@ -46,7 +39,7 @@
             .article td.dm-total-cell table.o_total_table { width: auto; margin: 0 0 0 auto !important; }
             .article td.dm-total-cell table.o_total_table td { padding: 1px 0 1px 4mm !important; white-space: nowrap; }
             .article td.dm-total-cell table.o_total_table td:first-child { padding-left: 0 !important; }
-            /* Quotation / Sales Order (since 3.53): text 3 mm from the totals box border, labels left and numbers right */
+            /* Quotation / Sales Order: text 3 mm from the totals box border, labels left and numbers right */
             .article td.dm-total-roomy table.o_total_table td { padding-right: 3mm !important; }
             .article td.dm-total-roomy table.o_total_table td:first-child { padding-left: 3mm !important; padding-right: 0 !important; }
             .article table.dm-signature { width: 100%; table-layout: fixed; border-collapse: separate; border-spacing: 0; border: 0 none; margin: 0; font-size: 7pt; line-height: 1.2; }
@@ -57,7 +50,7 @@
             .article td.dm-signature-date span { display: inline-block; width: 60%; border-bottom: 1px solid #333; }
             /* the name of the user printing in place of the Prepared By line: a long name wraps in its column, it does not overlap other columns */
             .article td.dm-signature-name { text-align: center; word-wrap: break-word; }
-            /* Document footer (since 3.76.0, dm_footer_document): below the signatures, inside the closing (on the same page) */
+            /* Document footer (dm_footer_document): below the signatures, inside the closing (on the same page) */
             .article .dm-footer-doc { margin-top: 1.5mm; font-size: 7pt; line-height: 1.25; text-align: left; word-wrap: break-word; }
             .article .dm-footer-doc div { margin: 0; }
         </style>
@@ -122,10 +115,12 @@
              no warehouse: first line bold only. Same as dot matrix. -->
         <t t-set="dm_letterhead_bold_first" t-value="dm_warehouse.sudo()['x_dm_letterhead_%s_bold_first' % dm_kind] if (dm_warehouse and dm_kind) else True"/>
         <t t-set="dm_letterhead_bold_other" t-value="bool(dm_warehouse and dm_kind and dm_warehouse.sudo()['x_dm_letterhead_%s_bold_other' % dm_kind])"/>
-        <!-- Sender address: lines 2-3 of the warehouse text, else Street, else city/state/country (+ phone) -->
+        <!-- Sender address: lines 2-3 of the warehouse text, else Street, else city/state/country (+ phone; Telp in an
+             Indonesian document, otherwise Tel) -->
+        <t t-set="idn" t-value="((((o or doc) and (o or doc).env.context.get('lang')) or env.context.get('lang')) or '').startswith('id')"/>
         <t t-set="dm_letterhead_address" t-value="'\n'.join(dm_letterhead_line[1:]) if dm_letterhead_line else ', '.join([x for x in [
             (dm_co.street or '').strip() or ', '.join([y for y in [dm_co.city, dm_co.state_id.name, dm_co.country_id.name] if y]),
-            dm_letterhead_tel and dm_co.phone and ('Telp: ' + dm_co.phone)] if x])"/>
+            dm_letterhead_tel and dm_co.phone and (('Telp: ' if idn else 'Tel: ') + dm_co.phone)] if x])"/>
         <t t-set="dm_tagline" t-value="not is_html_empty(company.report_header)"/>
         <!-- Logo (data/logo_letterhead.xml): no single warehouse = the company's first warehouse.
              'company' = the real company logo (dm_co), not the wizard field. -->
@@ -395,7 +390,7 @@
         <xpath expr="//td[@name='dm_total_cell']" position="inside">
             <xpath expr="//table[hasclass('o_total_table')]" position="move"/>
         </xpath>
-        <!-- the rest of #right-elements (company currency summary) no longer floats right with mt-5 -->
+        <!-- the rest of #right-elements (company currency summary) does not float right with mt-5 as in Odoo's layout -->
         <xpath expr="//div[@id='right-elements']" position="attributes">
             <attribute name="t-attf-class">clearfix</attribute>
         </xpath>
@@ -412,22 +407,26 @@
         <xpath expr="//t[@t-set='display_discount']" position="attributes">
             <attribute name="t-value">bool(o.x_dm_column_discount)</attribute>
         </xpath>
+        <!-- decimal point of the document language for Disc.% -->
+        <xpath expr="//t[@t-set='display_discount']" position="after">
+            <t t-set="dm_decimal_point" t-value="o.env['res.lang'].search([('code', '=', o.env.context.get('lang') or user.lang)], limit=1).decimal_point or '.'"/>
+        </xpath>
         <xpath expr="//th[@name='th_discount']/span" position="attributes">
             <attribute name="t-if">o.x_dm_column_discount != 'rp'</attribute>
         </xpath>
         <xpath expr="//th[@name='th_discount']/span" position="after">
-            <span t-else="">Disc Rp</span>
+            <span t-else="">Disc <t t-out="o.currency_id.symbol"/></span>
         </xpath>
         <!-- Taxes column not rendered (CSS hiding breaks section column widths); VAT is already in Amount and Total -->
         <xpath expr="//t[@t-set='display_taxes']" position="attributes">
             <attribute name="t-value">False</attribute>
         </xpath>
         <!-- Disc.%: the dm_discount label (10+2) while the database keeps 11,8; without a label the plain number.
-             Disc Rp: the line's total Rp reduction. -->
+             Disc <currency symbol>: the line's total amount reduction. -->
         <xpath expr="//td[@name='td_discount']/span[@t-field='line.discount']" position="attributes">
             <attribute name="t-field"></attribute>
             <attribute name="t-if">o.x_dm_column_discount != 'rp'</attribute>
-            <attribute name="t-out">('x_discount_label' in line and line.x_discount_label) or ('%.2f' % line.discount).rstrip('0').rstrip('.').replace('.', ',')</attribute>
+            <attribute name="t-out">('x_discount_label' in line and line.x_discount_label) or ('%.2f' % line.discount).rstrip('0').rstrip('.').replace('.', dm_decimal_point)</attribute>
         </xpath>
         <xpath expr="//td[@name='td_discount']/span" position="after">
             <span t-else="" class="text-nowrap" t-out="line.x_discount_rp_printout" t-options="{'widget': 'float', 'precision': o.currency_id.decimal_places}"/>
@@ -571,9 +570,11 @@
             <t t-if="o.picking_type_code == 'dropship'">
                 <t t-set="dm_pk_all" t-value="(o.sudo().purchase_id | o.sudo().move_ids.purchase_line_id.order_id).dest_address_id or (o.sudo().sale_id | o.sudo().move_ids.sale_line_id.order_id).mapped(lambda s: s.partner_shipping_id or s.partner_id) or dm_pk_all"/>
             </t>
+            <!-- phone label in the document language, as in dm_layout -->
+            <t t-set="idn" t-value="(o.env.context.get('lang') or '').startswith('id')"/>
             <t t-foreach="dm_pk_all" t-as="dm_pk">
                 <div><strong t-out="dm_pk.name"/></div>
-                <div t-out="', '.join([x for x in [dm_pk.street, dm_pk.street2, ' '.join([y for y in [dm_pk.city, dm_pk.state_id.name, dm_pk.zip] if y]), dm_pk.phone and ('Telp: ' + dm_pk.phone)] if x])"/>
+                <div t-out="', '.join([x for x in [dm_pk.street, dm_pk.street2, ' '.join([y for y in [dm_pk.city, dm_pk.state_id.name, dm_pk.zip] if y]), dm_pk.phone and (('Telp: ' if idn else 'Tel: ') + dm_pk.phone)] if x])"/>
             </t>
         </xpath>
         <!-- Dropship, like Receipts: title DROPSHIP and Odoo's "Vendor Address" block with the PO vendors
@@ -680,16 +681,19 @@
                 <div t-out="dm_sales"/>
             </div>
         </xpath>
-        <!-- Discount column same as the invoice (x_dm_column_discount): Disc.%, "Disc Rp", or no column when there is no discount;
+        <!-- Discount column same as the invoice (x_dm_column_discount): Disc.%, "Disc <currency symbol>", or no column when there is no discount;
              the Taxes column is not rendered and Amount includes VAT (Odoo's own: hide_taxes_details), same as the invoice -->
         <xpath expr="//t[@t-set='display_discount']" position="attributes">
             <attribute name="t-value">bool(doc.x_dm_column_discount)</attribute>
+        </xpath>
+        <xpath expr="//t[@t-set='display_discount']" position="after">
+            <t t-set="dm_decimal_point" t-value="doc.env['res.lang'].search([('code', '=', doc.env.context.get('lang') or user.lang)], limit=1).decimal_point or '.'"/>
         </xpath>
         <xpath expr="//th[@name='th_discount']/span" position="attributes">
             <attribute name="t-if">doc.x_dm_column_discount != 'rp'</attribute>
         </xpath>
         <xpath expr="//th[@name='th_discount']/span" position="after">
-            <span t-else="">Disc Rp</span>
+            <span t-else="">Disc <t t-out="doc.currency_id.symbol"/></span>
         </xpath>
         <xpath expr="//t[@t-set='hide_taxes_details']" position="attributes">
             <attribute name="t-value">True</attribute>
@@ -703,11 +707,11 @@
         <xpath expr="//td[@name='td_product_quantity']/span[@t-if='line.product_uom_id != line.product_id.uom_id']" position="attributes">
             <attribute name="t-if">False</attribute>
         </xpath>
-        <!-- Disc.% / Disc Rp printed as on the invoice -->
+        <!-- Disc.% / Disc <currency symbol> printed as on the invoice -->
         <xpath expr="//td[@name='td_product_discount']//span[@t-field='line.discount']" position="attributes">
             <attribute name="t-if">doc.x_dm_column_discount != 'rp'</attribute>
             <attribute name="t-field"></attribute>
-            <attribute name="t-out">('x_discount_label' in line and line.x_discount_label) or ('%.2f' % line.discount).rstrip('0').rstrip('.').replace('.', ',')</attribute>
+            <attribute name="t-out">('x_discount_label' in line and line.x_discount_label) or ('%.2f' % line.discount).rstrip('0').rstrip('.').replace('.', dm_decimal_point)</attribute>
         </xpath>
         <xpath expr="//td[@name='td_product_discount']//span" position="after">
             <span t-else="" t-out="line.x_discount_rp_printout" t-options="{'widget': 'float', 'precision': doc.currency_id.decimal_places}"/>

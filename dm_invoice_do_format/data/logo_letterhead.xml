@@ -516,8 +516,7 @@
         <field name="json_value">"original"</field>
     </record>
 
-    <!-- Fills empty logo choices on each import; a choice already made is kept. The removed style 'silhouette' becomes
-         'original' here, before data/remove_old.xml deletes that option. -->
+    <!-- Fills empty logo choices on each import; a choice already made is kept. -->
     <record id="action_content_logo_source" model="ir.actions.server">
         <field name="name">DM Format: fill default letterhead logo choices</field>
         <field name="model_id" ref="stock.model_stock_warehouse"/>
@@ -527,13 +526,12 @@
 DOCUMENT = ['so', 'do', 'inv', 'rinv', 'int', 'po', 'bill', 'rbill']
 DEFAULT = dict([('x_dm_logo_%s_source' % d, 'none') for d in DOCUMENT] + [('x_dm_logo_%s_style' % d, 'original') for d in DOCUMENT])
 FIELD = list(DEFAULT)
-STYLE = ['x_dm_logo_%s_style' % d for d in DOCUMENT]
-# one search; warehouses with the same empty fields (or the old print style 'silhouette') are written together
-condition = [(f, '=', False) for f in FIELD] + [(f, '=', 'silhouette') for f in STYLE]
+# one search; warehouses with the same empty fields are written together
+condition = [(f, '=', False) for f in FIELD]
 empty = env['stock.warehouse'].with_context(active_test=False).search(['|'] * (len(condition) - 1) + condition)
 cluster = {}
 for w in empty:
-    key = tuple([f for f in FIELD if not w[f] or w[f] == 'silhouette'])
+    key = tuple([f for f in FIELD if not w[f]])
     cluster[key] = cluster.get(key, w.browse()) | w
 for key, warehouse in cluster.items():
     warehouse.write(dict([(f, DEFAULT[f]) for f in key]))

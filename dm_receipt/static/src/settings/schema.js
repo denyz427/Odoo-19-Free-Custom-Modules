@@ -31,17 +31,17 @@ export const NUMBER_RECEIPT = [
 // Matched against payment method names; Indonesian users get the names Indonesian shops use.
 export const METHOD_DEFAULT = INDONESIAN
     ? "Kas\nTunai\nTransfer\nQRIS\nKartu Debit\nDebit\nAkun Pelanggan"
-    : "Cash\nTransfer\nQRIS\nDebit Card\nDebit\nCustomer Account";
+    : "Cash\nTransfer\nCard\nCredit Card\nDebit Card\nDebit\nCustomer Account";
 // Always applied, even when missing from the saved settings: "Cash Store A" -> "Cash".
 export const METHOD_STEADY = INDONESIAN
     ? ["Tunai", "Transfer", "QRIS", "Kartu Debit", "Debit", "Akun Pelanggan"]
-    : ["Cash", "Transfer", "QRIS", "Debit Card", "Debit", "Customer Account"];
+    : ["Cash", "Transfer", "Card", "Credit Card", "Debit Card", "Debit", "Customer Account"];
 export const CHOICE_LOGO = [
     ["none", "No logo"],
     ["company", "Company logo"],
     ["custom", "Custom logo (upload image)"],
 ];
-// Used by js/logo.js; a removed style reads as the default "original".
+// Used by js/logo.js; any other value reads as the default "original".
 export const STYLE_LOGO = [
     ["original", "Original: colours become dot shading"],
     ["stroke", "Outline: only the edges of shapes (detected automatically)"],
@@ -86,17 +86,17 @@ export const GROUP_SMALL = [
         F("number", "Number on the receipt", "select", "both", { choices: NUMBER_RECEIPT, hint:
             "The Receipt No. is always there. The Invoice No. is only there when the cashier makes an invoice; a transaction without " +
             "an invoice does not print the Invoice No. line at all." }),
-        F("tax", "Show tax details (VAT)", "bool", false, { hint:
-            "Unchecked: all figures already include tax and the VAT line is not printed." }),
+        F("tax", "Show tax details", "bool", false, { hint:
+            "Unchecked: all figures already include tax and the tax line is not printed." }),
         F("method", "Payment method names on the receipt", "method", METHOD_DEFAULT, { hint:
             "One per line. A method whose name STARTS WITH this name is printed with that name only " +
-            "(\"Cash Store 1\" -> \"Cash\"; upper / lower case is ignored). Cash, Transfer, QRIS, " +
+            "(\"Cash Store 1\" -> \"Cash\"; upper / lower case is ignored). Cash, Transfer, Card, Credit Card, " +
             "Debit Card, Debit and Customer Account always apply even when not written here. Write " +
             "\"Name in Odoo = Name on receipt\" for other names, e.g. \"Bank = Transfer\"." }),
     ] },
     { title: "Logo (top centre)", fields: [
         ...areaLogo("Company logo = the logo in Settings > Companies, the same as Odoo's default receipt. " +
-            "Text mode: the logo is only printed when DmPOS on the cashier PC can print it (DmPOS 1.9 or later, " +
+            "Text mode: the logo is only printed when DmPOS on the cashier PC can print it (" +
             "ESC/POS printer); otherwise the receipt is printed without a logo."),
         F("logo-width", "Logo width", "len", "30mm", { minMm: 5, maxMm: 80, condition: EXISTS_LOGO }),
         F("logo-height", "Maximum logo height", "len", "15mm", { minMm: 3, maxMm: 80, condition: EXISTS_LOGO, hint:
@@ -226,7 +226,7 @@ export const COLUMN_SIGN = [
 export const GROUP_BIG = [
     { title: "Logo (top left, next to the store name)", fields: areaLogo(
         "Its size is automatic: as large as possible without adding to the letterhead height (if it does not fit, it is not printed). " +
-        "The logo is only printed when DmPOS on the cashier PC can print it (DmPOS 1.9 or later, wide printer " +
+        "The logo is only printed when DmPOS on the cashier PC can print it (wide printer " +
         "ESC/P or through a driver); otherwise the receipt is printed without a logo.") },
     { title: "Customer details", hint:
         "Printed in the middle column of the letterhead. Data not filled in on the customer contact is not printed " +
@@ -249,10 +249,10 @@ export const GROUP_BIG = [
         "is hidden). If both are hidden, the space is shared equally by the remaining columns." },
     { title: "Totals at bottom right", hint: "TOTAL is always printed. Default: TOTAL DISC. and TOTAL " +
         "(the Amount column is already after discount).", fields: [
-        F("price_initial", "List Price (+VAT)", "bool", false),
+        F("price_initial", "List Price (+Tax)", "bool", false),
         F("cut", "TOTAL DISC.", "bool", true),
-        F("taxbase", "Tax base (total before VAT)", "bool", false),
-        F("vat", "VAT (tax calculated by Odoo)", "bool", false),
+        F("taxbase", "Tax base (total before tax)", "bool", false),
+        F("vat", "Tax (calculated by Odoo)", "bool", false),
         F("inWords", "Amount in words", "bool", true),
     ] },
     // signature: the dialog shows this group as a table (one row per column), not as ordinary entry rows.

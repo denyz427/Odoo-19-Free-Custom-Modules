@@ -36,6 +36,11 @@ def fmt(value):
     return ('%d' % value) if value == int(value) else ('%s' % value)
 
 
+def amount(value):
+    # in the order's currency (money, set per record below): its decimals, symbol and the language's separators
+    return money.format(value) if money else '{:,.2f}'.format(value)
+
+
 def line_text(key):
     product = Product.browse(key[0]).exists()
     text = "%s x %s @ %s" % (fmt(key[1]), product.display_name if product else ('product #%s' % key[0]), fmt(key[2]))
@@ -60,14 +65,15 @@ for rec in records:
             data = json.loads(rec.x_data)
         except Exception:
             data = None
-    rounding = order.currency_id.rounding or 0.01
+    money = order.currency_id
+    rounding = money.rounding or 0.01
     # the POS seals the total before cash rounding, the server rounds it when it adds the change line
     config = order.config_id
     cash = config.rounding_method if config.cash_rounding and not config.only_round_cash_method else False
     diffs = []
     if float_compare(order.amount_total, rec.x_total, precision_rounding=rounding) != 0 and not (
             cash and float_compare(order.amount_total, cash.round(rec.x_total), precision_rounding=rounding) == 0):
-        diffs.append("Total: %s in the record, %s on the server" % (fmt(rec.x_total), fmt(order.amount_total)))
+        diffs.append("Total: %s in the record, %s on the server" % (amount(rec.x_total), amount(order.amount_total)))
     if data is not None:
         saved = count((v.get('product_id') or 0, round(v.get('qty') or 0.0, 4), round(v.get('price_unit') or 0.0, 4),
                        round(v.get('discount') or 0.0, 4)) for v in cmd_vals(data, 'lines'))
@@ -88,7 +94,7 @@ for rec in records:
         for method in sorted(set(paid_saved) | set(paid_server)):
             if float_compare(paid_saved.get(method, 0.0), paid_server.get(method, 0.0), precision_rounding=rounding) != 0:
                 name = Method.browse(method).exists().name or ('method #%s' % method)
-                diffs.append("Payment %s: %s in the record, %s on the server" % (name, fmt(paid_saved.get(method, 0.0)), fmt(paid_server.get(method, 0.0))))
+                diffs.append("Payment %s: %s in the record, %s on the server" % (name, amount(paid_saved.get(method, 0.0)), amount(paid_server.get(method, 0.0))))
     later = newest.get(rec.x_order_uuid)
     if diffs and later and later.id > rec.id:
         diffs.append("There is a newer record for this order: %s (payment repeated after the server refused it)." % later.x_name)

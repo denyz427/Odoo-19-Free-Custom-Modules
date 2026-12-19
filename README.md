@@ -15,7 +15,7 @@ The same author also publishes:
 
 | Repository | What it holds |
 |---|---|
-| *DmPOS* (public) | A free Windows app that lets Odoo print to receipt, dot-matrix and laser printers on the shop's PC. Two modules here print through it |
+| *DmPOS* (public) | A free Windows app that lets Odoo print to receipt, dot-matrix and laser printers on each PC that prints. Two modules here print through it |
 | *Odoo 19 Paid Modules* | Twenty-one paid modules, sold on the Odoo Apps store (access control, restriction rules, discounts, reports per brand and more) |
 | *Odoo 19 Test Database Tools* | Two free modules for **test databases only**: shrink and anonymize a copy, reset every password |
 
@@ -55,8 +55,8 @@ The same author also publishes:
 | Name in Apps | Folder | What it does | Needs DmPOS |
 |---|---|---|---|
 | POS Receipt Layout | `dm_receipt` | A classic POS receipt layout set up in Odoo Settings with a live preview; text mode for dot-matrix receipt printers, and a large invoice-style receipt | For text mode and the large receipt |
-| Invoice Dot Matrix & PDF | `dm_invoice_do_format` | Layouts for quotations, invoices, delivery slips, vendor bills and purchase orders: PDF on continuous-form paper (9.5 × 5.5 inch) and dot-matrix text, with a letterhead per warehouse | For dot-matrix printing and direct laser printing |
-| POS Transaction Seal | `dm_transaction_seal` | Seals every POS sale when it is paid and lists sales that never reached the server or were changed on the way, plus gaps in the receipt numbers. It never blocks a sale | No |
+| Dot Matrix Invoice Print | `dm_invoice_do_format` | Layouts for quotations, invoices, delivery slips, vendor bills and purchase orders: sales documents as PDF on continuous-form paper (9.5 × 5.5 inch), purchase documents as A4 PDF, and all of them as dot-matrix text, with a letterhead per warehouse | For dot-matrix printing and direct laser printing |
+| POS Transaction Seal | `dm_transaction_seal` | Seals every POS sale when it is paid and lists sales that never reached the server or were changed on the way, plus missing numbers per device. It never blocks a sale. Needs no other module | No |
 | Packaging Search More | `dm_packaging_search_more` | For products with more than 5 packagings, the Unit field opens a search window instead of a long drop-down | No |
 
 A short, plain-language summary of each module is in the [overview](docs/content/en/overview.md).
@@ -83,7 +83,7 @@ store (`static/description/index.html`) explains the problem under *The problem 
 |---|---|
 | Odoo version | **19.0**, on Odoo Online, Odoo.sh or self-hosted |
 | Edition | **Community or Enterprise** |
-| Other custom modules | Only `dm_transaction_seal` needs one: **POS Search & Backup** (`dm_pos_ext`) 1.11.1 or later, a paid module (15 EUR on the Odoo Apps store). Import it first. The other three work on their own |
+| Other custom modules | None. All four work on their own. `dm_transaction_seal` does more when the paid module **POS Smart Search & Backup** (`dm_pos_ext`) is installed as well, imported before or after (see [Modules that work together](#modules-that-work-together)) |
 | Printing | `dm_receipt` and `dm_invoice_do_format` print through the free Windows app **DmPOS** for text mode, dot matrix and direct printing (see [Printing through DmPOS](#printing-through-dmpos)). Their PDF layouts need no app |
 | Self-hosted Odoo | The **Base Import Module** app (`base_import_module`, part of Community) and developer mode |
 
@@ -105,8 +105,8 @@ screenshots were taken there, each with only that module installed (plus `dm_pos
    A module downloaded from the Odoo Apps store already is such a zip.
 
 2. **Turn on developer mode** in Odoo: Settings > Developer Tools > *Activate the developer mode*.
-3. Go to **Apps > Import Module**, choose the zip and press **Import**. For `dm_transaction_seal`, import
-   `dm_pos_ext` first.
+3. Go to **Apps > Import Module**, choose the zip and press **Import**. If you use `dm_transaction_seal` together
+   with `dm_pos_ext`, the order of import does not matter; reload the POS page after importing either one.
 4. **Update:** import the new zip the same way. Before importing on a database people are working in, read the
    module's chapter: an update that changes database columns is best imported when nobody is working.
 5. **Uninstall:** Apps > the module > *Uninstall*. An uninstall deletes the data stored in the module's own fields
@@ -116,11 +116,12 @@ screenshots were taken there, each with only that module installed (plus `dm_pos
 
 ## Printing through DmPOS
 
-A browser cannot talk to most local printers. **DmPOS - Odoo Printer Bridge** is a free Windows app on the
-cashier's PC that receives print jobs from Odoo over a local HTTPS connection and sends them to the printers (COM
+A browser cannot talk to most local printers. **DmPOS - Odoo Printer Bridge** is a free Windows app on
+each PC that prints (the cashier's PC for POS receipts, and any PC that prints invoices, delivery slips or other
+documents). It receives print jobs from Odoo over a local HTTPS connection and sends them to the printers (COM
 port, USB, network or Windows printer). It acts as an Epson ePOS printer, so Odoo's standard Point of Sale prints
-its own receipt through it even with no module installed. Its source code, installer and user guides are in the
-repository *DmPOS*.
+its own receipt through it even with no module installed. Its source code and user guides are in the
+repository *DmPOS*; the installer is on its [Releases page](https://github.com/denyz427/Odoo-Printer-Bridge-DmPOS/releases/latest).
 
 | Module | What it prints through DmPOS |
 |---|---|
@@ -128,9 +129,7 @@ repository *DmPOS*.
 | `dm_receipt` | POS receipts in text mode or as a picture, and the large receipt on a dot-matrix printer |
 | `dm_invoice_do_format` | Dot-matrix documents (invoices, delivery slips, quotations, purchase orders) and purchase PDFs on a laser printer, without the print dialog |
 
-**Versions must match**, because the modules send data that DmPOS reads by name: `dm_receipt` 21.9.0 and
-`dm_invoice_do_format` 3.80.0, or later versions, go with **DmPOS 1.12.0** or later. Older DmPOS builds (1.11.1 and before) do not work with
-these versions.
+**Use the current DmPOS** with these modules: the modules send data that DmPOS reads by name.
 
 **Connecting Odoo to DmPOS:**
 
@@ -147,11 +146,14 @@ these versions.
 These modules work with paid modules of the same author (repository *Odoo 19 Paid Modules*, sold on the Odoo Apps
 store):
 
-- `dm_transaction_seal` **needs** POS Search & Backup (`dm_pos_ext`) 1.11.1 or later: the seal keeps a copy of its
-  records in that module's backup file. On the store, a buyer of the free seal pays for `dm_pos_ext` if they do
-  not have it yet.
+- `dm_transaction_seal` works on its own. With POS Smart Search & Backup (`dm_pos_ext`) installed as well, it
+  also puts the seal into that module's backup file of each sale, lets a lost sale be sent again from its file
+  only when the file is sealed and unchanged, holds changed or unsealed files under *Needs Review*, keeps each
+  device's last number in the backup folder, and logs a POS opened in a browser that is not allowed. Without
+  `dm_pos_ext`, records not sent yet exist only in the browser: if all of the browser's data for the site is
+  deleted before they are sent, those sales cannot be restored and are not listed as a number gap.
 - `dm_invoice_do_format` prints the stacked discount labels of Global & Fixed Discounts (`dm_discount`, such as
-  10+2) when that module is installed, and Odoo's own discount percentage when it is not. With Restriction Rules
+  10+2) when that module is installed, and Odoo's own discount percentage when it is not. With Lock Confirmed Documents
   (`dm_restriction_rules`) it adds three print rows to that module's rules dialog. Either can be installed or
   removed at any time.
 - `dm_receipt` prints the stacked discounts of `dm_pos_ext` when that module is installed.
@@ -162,6 +164,10 @@ store):
 
 The modules are written in English. A user whose language is Indonesian sees their texts in Bahasa Indonesia; every
 other user sees English.
+
+**Any country, any currency.** Nothing in the modules is tied to one country. Money is shown with the symbol and
+the decimals of its currency (the document's currency; in the Point of Sale the POS currency), numbers and dates in
+the format of the user's language, and amounts in words in English, or in Indonesian for Indonesian users.
 
 | What | How it switches |
 |---|---|
@@ -183,7 +189,7 @@ other user sees English.
 | [Overview](docs/content/en/overview.md) | Everyone: every module in a few plain sentences |
 | [Module chapters](docs/content/en/) | Administrators and developers: what each module does step by step, what it adds and what an uninstall removes |
 | [POS Transaction Seal: user guide](docs/guides/dm_transaction_seal_guide.md) | Shop managers and administrators who review the seal's findings |
-| DmPOS user guide and *POS Receipt Layout* guide | In the repository *DmPOS* (`docs/`) |
+| DmPOS user guide | In the repository *DmPOS* (`docs/`) |
 
 The seal's user guide is also inside the module as an HTML page, so the store's description page can link to it.
 

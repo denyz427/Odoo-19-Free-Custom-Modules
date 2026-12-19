@@ -16,7 +16,7 @@
                                     because the paper is wider than the receipt. */
 
     /* 2. INNER MARGINS (distance from text to the paper edge) */
-    --margin-top:        0.5mm;   /* When printed through bridge v4, the top */
+    --margin-top:        0.5mm;   /* When printed through DmPOS, the top */
     --margin-bottom:       0.5mm;   /* & bottom space is set by room_upper_mm and
                                     room_lower_mm in config.json. These figures
                                     only affect the screen display. */

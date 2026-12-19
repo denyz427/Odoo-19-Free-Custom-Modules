@@ -182,8 +182,8 @@
         </div>
         <t t-if="mode === 'text'">
             <div t-if="sourceLogoSmall(h.s)" class="small text-muted mb-2">
-                Text mode: the logo is only printed when DmPOS on the cashier PC can print it (DmPOS 1.9 or later,
-                ESC/POS printer). Otherwise the text receipt is printed without a logo.
+                Text mode: the logo is only printed when DmPOS on the cashier PC can print it
+                (ESC/POS printer). Otherwise the text receipt is printed without a logo.
             </div>
             <div class="d-flex flex-wrap gap-2 align-items-center small mb-2">
                 <label for="dm_receipt_column_text">Characters per line</label>
@@ -211,7 +211,7 @@
                     Printout of the TM-U220 printer; 100% = actual size (approximately, depends on the screen and the
                     browser zoom). The position of every character, line breaks, alignment, bold and
                     large size are computed exactly as DmPOS prints, when Characters per line and Font
-                    above match the DmPOS Printer tab (TM-U220: 40 and 33, built-in Font; with Font
+                    above match the DmPOS Small Receipts tab (TM-U220: 40 and 33, built-in Font; with Font
                     A/B, the large size uses Characters per line). The character shapes are only imitations:
                     the printer uses the font inside the printer. The line spacing of double-height characters and the empty
                     space above/below the receipt (distance to the cutter) are only estimates.
@@ -225,7 +225,7 @@
                     </div>
                 </div>
                 <p class="small text-muted mt-2 mb-0">
-                    Characters per line and Font match the DmPOS Printer tab (TM-U220: 40 and 33, built-in
+                    Characters per line and Font match the DmPOS Small Receipts tab (TM-U220: 40 and 33, built-in
                     Font). The real character shapes = the font inside the printer.
                 </p>
             </t>
@@ -259,7 +259,7 @@
                 screen (1 pixel = 1 screen pixel, text slightly shrunk like Odoo), turned by Odoo
                 into black and white (dithering), then DmPOS stretches it to the print width, corrects
                 its height with the calibration, and applies the black threshold. Match the figures above with
-                DmPOS on the cashier PC: the black threshold and the calibration box width/height are in the Printer tab
+                DmPOS on the cashier PC: the black threshold and the calibration box width/height are on the Small Receipts tab
                 (0 = not calibrated yet); a print width of 400 dots = TM-U220B. The real result can differ slightly
                 when the browser or the Arial font on the cashier PC differs from this computer.
             </p>
@@ -270,7 +270,7 @@
             </div>
             <p class="small text-muted mt-2 mb-0">
                 1 mm on screen = 1 mm printed (when DmPOS is calibrated). Example: a transaction
-                with discount, VAT, and an invoice.
+                with discount, tax, and an invoice.
             </p>
         </t>
     </t>
@@ -286,7 +286,7 @@
             Shorten the POS Header lines or hide some customer details / right letterhead entries.
         </div>
         <div t-elif="hb.logo" class="small text-muted mb-2">
-            The logo is only printed when DmPOS on the cashier PC can print it (DmPOS 1.9 or later, wide printer
+            The logo is only printed when DmPOS on the cashier PC can print it (wide printer
             ESC/P or through a driver). Otherwise the receipt is printed without a logo, with the same letterhead.
         </div>
         <div class="d-flex flex-wrap align-items-center gap-2 mb-2">
@@ -313,7 +313,7 @@
                 shapes only imitate the printer's draft font. The position on the paper is only an estimate: the print area of
                 8 inches in the middle of the sheet and the first line 8.5 mm below the perforation (depends on how the
                 paper sits in the tractor and the paper's start position in the printer). Example: full customer,
-                discount, VAT, and an invoice; increase <b>Sample items</b> to see a receipt longer than
+                discount, tax, and an invoice; increase <b>Sample items</b> to see a receipt longer than
                 one sheet.
             </p>
         </t>
@@ -330,7 +330,7 @@
             </div>
             <p class="small text-muted mt-2 mb-0">
                 Continuous form 9.5 x 5.5 inch, 12 characters per inch. Example: full customer, discount,
-                VAT, and an invoice. Empty customer data is not printed.
+                tax, and an invoice. Empty customer data is not printed.
             </p>
         </t>
     </t>

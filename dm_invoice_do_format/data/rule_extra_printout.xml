@@ -57,7 +57,7 @@ if parent and 'name="dm_rule_extra"' in (parent.arch_db or '') and (
             env['ir.model.data'].create({'module': 'dm_invoice_do_format', 'name': NAME, 'model': 'ir.ui.view',
                                          'res_id': view.id})
 elif data:
-    # dm_restriction_rules uninstalled: its dialog and this view are gone, so clean up the old XML ID
+    # dm_restriction_rules uninstalled: its dialog and this view are gone, so remove this view and its XML ID
     view.unlink()
     data.unlink()
 ]]></field>

@@ -42,7 +42,7 @@ async function open() {
     };
     const db = await request(req);
     db.onversionchange = () => {
-        db.close(); // a newer version of this module opened it in another tab
+        db.close(); // another tab opened this database with a higher schema version
         opening = null;
     };
     // Closed by the browser (site data cleared while the POS is open, storage failure): opened again by the next

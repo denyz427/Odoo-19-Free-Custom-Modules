@@ -95,11 +95,13 @@
         <field name="store" eval="True"/>
         <field name="readonly" eval="False"/>
         <field name="copied" eval="True"/>
-        <field name="depends">company_id, company_id.name, company_id.street, company_id.city, company_id.state_id, company_id.country_id, company_id.phone</field>
+        <field name="depends">company_id, company_id.name, company_id.street, company_id.city, company_id.state_id, company_id.country_id, company_id.phone, company_id.partner_id.lang</field>
         <field name="compute"><![CDATA[for rec in self:
     c = rec.company_id
     address = (c.street or '').strip() or ', '.join([x for x in [c.city, c.state_id.name, c.country_id.name] if x])
-    default = '\n'.join([x for x in [c.name, ', '.join([x for x in [address, c.phone and ('Telp: ' + c.phone)] if x])] if x])
+    # phone label of the company (country or language), not the user's: the stored text must not depend on who saves it
+    tel = 'Telp: ' if c.country_id.code == 'ID' or (c.partner_id.lang or '').startswith('id') else 'Tel: '
+    default = '\n'.join([x for x in [c.name, ', '.join([x for x in [address, c.phone and (tel + c.phone)] if x])] if x])
     rec['x_dm_letterhead_so'] = rec.x_dm_letterhead_so if rec.x_dm_letterhead_so_change else default
 ]]></field>
     </record>
@@ -130,11 +132,13 @@
         <field name="store" eval="True"/>
         <field name="readonly" eval="False"/>
         <field name="copied" eval="True"/>
-        <field name="depends">company_id, company_id.name, company_id.street, company_id.city, company_id.state_id, company_id.country_id, company_id.phone</field>
+        <field name="depends">company_id, company_id.name, company_id.street, company_id.city, company_id.state_id, company_id.country_id, company_id.phone, company_id.partner_id.lang</field>
         <field name="compute"><![CDATA[for rec in self:
     c = rec.company_id
     address = (c.street or '').strip() or ', '.join([x for x in [c.city, c.state_id.name, c.country_id.name] if x])
-    default = '\n'.join([x for x in [c.name, ', '.join([x for x in [address, c.phone and ('Telp: ' + c.phone)] if x])] if x])
+    # phone label of the company (country or language), not the user's: the stored text must not depend on who saves it
+    tel = 'Telp: ' if c.country_id.code == 'ID' or (c.partner_id.lang or '').startswith('id') else 'Tel: '
+    default = '\n'.join([x for x in [c.name, ', '.join([x for x in [address, c.phone and (tel + c.phone)] if x])] if x])
     rec['x_dm_letterhead_inv'] = rec.x_dm_letterhead_inv if rec.x_dm_letterhead_inv_change else default
 ]]></field>
     </record>
@@ -147,11 +151,13 @@
         <field name="store" eval="True"/>
         <field name="readonly" eval="False"/>
         <field name="copied" eval="True"/>
-        <field name="depends">company_id, company_id.name, company_id.street, company_id.city, company_id.state_id, company_id.country_id, company_id.phone</field>
+        <field name="depends">company_id, company_id.name, company_id.street, company_id.city, company_id.state_id, company_id.country_id, company_id.phone, company_id.partner_id.lang</field>
         <field name="compute"><![CDATA[for rec in self:
     c = rec.company_id
     address = (c.street or '').strip() or ', '.join([x for x in [c.city, c.state_id.name, c.country_id.name] if x])
-    default = '\n'.join([x for x in [c.name, ', '.join([x for x in [address, c.phone and ('Telp: ' + c.phone)] if x])] if x])
+    # phone label of the company (country or language), not the user's: the stored text must not depend on who saves it
+    tel = 'Telp: ' if c.country_id.code == 'ID' or (c.partner_id.lang or '').startswith('id') else 'Tel: '
+    default = '\n'.join([x for x in [c.name, ', '.join([x for x in [address, c.phone and (tel + c.phone)] if x])] if x])
     rec['x_dm_letterhead_rinv'] = rec.x_dm_letterhead_rinv if rec.x_dm_letterhead_rinv_change else default
 ]]></field>
     </record>
@@ -236,22 +242,24 @@ for rec in records:
     # default text per document, same as the compute of the fields x_dm_letterhead_<doc>
     c = rec.company_id
     address = (c.street or '').strip() or ', '.join([x for x in [c.city, c.state_id.name, c.country_id.name] if x])
-    complete = '\n'.join([x for x in [c.name, ', '.join([x for x in [address, c.phone and ('Telp: ' + c.phone)] if x])] if x])
+    full = lambda tel: '\n'.join([x for x in [c.name, ', '.join([x for x in [address, c.phone and (tel + c.phone)] if x])] if x])
+    # both phone labels count as the default: a stored default may carry the other one (company country or language changed)
+    complete = (full('Telp: '), full('Tel: '))
     default = {
         'so': complete,
-        'do': '\n'.join([x for x in [c.name, address] if x]),
+        'do': ('\n'.join([x for x in [c.name, address] if x]),),
         'inv': complete,
         'rinv': complete,
-        'int': c.name or '',
-        'po': c.name or '',
-        'bill': c.name or '',
-        'rbill': c.name or '',
+        'int': (c.name or '',),
+        'po': (c.name or '',),
+        'bill': (c.name or '',),
+        'rbill': (c.name or '',),
     }
     vals = {}
     for doc_, text_default in default.items():
         # compared per line, without edge spaces and empty lines (as printed)
         text = '\n'.join([x.strip() for x in (rec['x_dm_letterhead_%s' % doc_] or '').splitlines() if x.strip()])
-        change = text != text_default
+        change = text not in text_default
         if change != rec['x_dm_letterhead_%s_change' % doc_]:
             vals['x_dm_letterhead_%s_change' % doc_] = change
     if vals:

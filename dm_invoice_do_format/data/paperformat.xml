@@ -41,8 +41,8 @@
         <field name="dpi">90</field>
     </record>
 
-    <!-- A4 for purchase documents (views/report_purchase.xml). This module no longer uses landscape; the record stays so
-         other reports set to it do not change. The letterhead is in the content (dm_letterhead_content), so the header is
+    <!-- A4 for purchase documents (views/report_purchase.xml), which print in portrait; the landscape record is not used by
+         this module's reports and stays available for other reports set to it. The letterhead is in the content (dm_letterhead_content), so the header is
          empty and the content starts 4 mm from the top. -->
     <record id="paperformat_dm_a4_horizontal" model="report.paperformat">
         <field name="name">A4 landscape (DM purchase documents)</field>

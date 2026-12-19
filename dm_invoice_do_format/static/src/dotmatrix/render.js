@@ -6,8 +6,8 @@
 import { _t } from "@web/core/l10n/translation";
 
 export const VERSION_PAYLOAD = 2;
-// With a logo: sent only to a DmPOS that says it can print logos. An old DmPOS rejects this version
-// before printing anything, so action.js reprints version 2 without a logo.
+// With a logo: sent only to a DmPOS that says it can print logos. A DmPOS that does not know this version
+// rejects it before printing anything, so action.js reprints version 2 without a logo.
 export const VERSION_PAYLOAD_LOGO = 3;
 const CPI = { 10: 10.0, 12: 12.0, 17: 17.14 };
 const QUALITY = ["draft", "nlq"];
@@ -43,17 +43,52 @@ function numeric(text, context) {
     return n;
 }
 
-export function thousands(n, decimal) {
-    const neg = n < 0 && Number(Math.abs(n).toFixed(decimal)) !== 0;
-    const [round, fraction] = Math.abs(n).toFixed(decimal).split(".");
-    const dot = round.replace(/\B(?=(\d{3})+(?!\d))/g, ".");
-    return (neg ? "-" : "") + dot + (fraction ? "," + fraction : "");
+/** Separators of <document> without decimal-point / thousands-sep / grouping (1,234,567.5). */
+const NUMBER_PRESET = { point: ".", sep: ",", grouping: [3, 0] };
+
+/** Decimal places from an attribute: an integer 0 to 6, otherwise preset. */
+function places(text, preset) {
+    const n = Number(text);
+    return String(text).trim() !== "" && Number.isInteger(n) ? Math.min(6, Math.max(0, n)) : preset;
 }
 
-export function quantity(n) {
+/** A separator from res.lang as printable ASCII (no-break spaces become spaces). */
+function separator(text) {
+    return String(text).replace(/\s/g, " ").replace(/[^\x20-\x7e]/g, "");
+}
+
+/** Digit groups from the right as Odoo's res.lang grouping: [3,0] every 3, [3,2,0] 3 then every 2. */
+function group(digits, grouping, sep) {
+    const part = [];
+    let rest = digits;
+    let saved = rest.length;
+    for (const count of grouping) {
+        if (!rest || count === -1) break;
+        if (count === 0) {
+            while (rest) {
+                part.unshift(rest.slice(-saved));
+                rest = rest.slice(0, -saved);
+            }
+            break;
+        }
+        part.unshift(rest.slice(-count));
+        rest = rest.slice(0, -count);
+        saved = count;
+    }
+    if (rest) part.unshift(rest);
+    return part.join(sep);
+}
+
+export function thousands(n, decimal, format = NUMBER_PRESET) {
+    const neg = n < 0 && Number(Math.abs(n).toFixed(decimal)) !== 0;
+    const [round, fraction] = Math.abs(n).toFixed(decimal).split(".");
+    return (neg ? "-" : "") + group(round, format.grouping, format.sep) + (fraction ? format.point + fraction : "");
+}
+
+export function quantity(n, format = NUMBER_PRESET) {
     const s = n.toFixed(3).replace(/0+$/, "").replace(/\.$/, "");
     const d = s.includes(".") ? s.split(".")[1].length : 0;
-    return thousands(Number(s), d);
+    return thousands(Number(s), d, format);
 }
 
 const UOM = ["", "satu", "dua", "tiga", "empat", "lima", "enam", "tujuh", "delapan", "sembilan",
@@ -77,12 +112,45 @@ export function inWords(n) {
     return String(n);
 }
 
-export function spelledRupiah(value) {
-    const centTotal = Math.round(Math.abs(value) * 100);
-    const rupiah = Math.floor(centTotal / 100);
-    const cent = centTotal % 100;
-    const text = `${inWords(rupiah)} rupiah` + (cent ? ` ${inWords(cent)} sen` : "");
-    return (value < 0 && centTotal ? "minus " : "") + text;
+const EN_UNIT = ["", "One", "Two", "Three", "Four", "Five", "Six", "Seven", "Eight", "Nine", "Ten", "Eleven",
+    "Twelve", "Thirteen", "Fourteen", "Fifteen", "Sixteen", "Seventeen", "Eighteen", "Nineteen"];
+const EN_TEN = ["", "", "Twenty", "Thirty", "Forty", "Fifty", "Sixty", "Seventy", "Eighty", "Ninety"];
+
+export function inWordsEn(n) {
+    if (n < 0) return "Minus " + inWordsEn(-n);
+    if (n < 20) return n ? EN_UNIT[n] : "Zero";
+    if (n < 100) return EN_TEN[Math.floor(n / 10)] + (n % 10 ? `-${EN_UNIT[n % 10]}` : "");
+    if (n < 1000) return `${EN_UNIT[Math.floor(n / 100)]} Hundred` + (n % 100 ? ` ${inWordsEn(n % 100)}` : "");
+    for (const [big, name] of [[1e12, "Trillion"], [1e9, "Billion"], [1e6, "Million"], [1e3, "Thousand"]]) {
+        if (n >= big) {
+            const front = Math.floor(n / big);
+            const rest = n - front * big;
+            return `${inWordsEn(front)} ${name}` + (rest ? ` ${inWordsEn(rest)}` : "");
+        }
+    }
+    return String(n);
+}
+
+/**
+ * Amount in words: lang "id" Indonesian in lower case, otherwise English in Title Case. unit / subunit: the currency's
+ * labels; without a unit label the currency code (as given), without a subunit label the fraction as digits (50/100).
+ */
+export function spelledMoney(value, { lang = "en", unit = "", subunit = "", code = "", decimals = 2 } = {}) {
+    const scale = 10 ** decimals;
+    const total = Math.round(Math.abs(value) * scale);
+    const whole = Math.floor(total / scale);
+    const fraction = total % scale;
+    const digits = `${String(fraction).padStart(decimals, "0")}/${scale}`;
+    if (lang === "id") {
+        const u = unit ? unit.toLowerCase() : code;
+        const s = subunit.toLowerCase();
+        const text = [inWords(whole), u].filter(Boolean).join(" ")
+            + (fraction ? " " + (s ? `${inWords(fraction)} ${s}` : digits) : "");
+        return (value < 0 && total ? "minus " : "") + text;
+    }
+    const text = [inWordsEn(whole), unit || code].filter(Boolean).join(" ")
+        + (fraction ? " and " + (subunit ? `${inWordsEn(fraction)} ${subunit}` : digits) : "");
+    return (value < 0 && total ? "Minus " : "") + text;
 }
 
 // Layout primitives
@@ -198,9 +266,9 @@ export function htmlToLine(html) {
 }
 
 /** Lines of one item (format="html" can give several). */
-function lineItem(el, decimal) {
+function lineItem(el, num) {
     if (attr(el, "format") !== "html") {
-        const v = valueItem(el, decimal);
+        const v = valueItem(el, num);
         return v ? [v] : [];
     }
     const discard = clean(attr(el, "drop")).toLowerCase();
@@ -209,16 +277,27 @@ function lineItem(el, decimal) {
     return max > 0 ? line.slice(0, max) : line;
 }
 
-function valueItem(el, decimal) {
+/** num: number format of the document (decimal, point, sep, grouping, currency; see compose). */
+function valueItem(el, num) {
     const f = attr(el, "format");
     const raw = el.textContent;
     let v = clean(raw);
     if (f === "money" || f === "qty" || f === "inWords") {
         const n = numeric(raw, `<${el.tagName} format="${f}">`);
         if (n === null) v = "";
-        else if (f === "money") v = thousands(n, decimal);
-        else if (f === "qty") v = quantity(n);
-        else v = spelledRupiah(n);
+        else if (f === "money") v = thousands(n, num.decimal, num);
+        else if (f === "qty") v = quantity(n, num);
+        // inWords: words-lang, unit, subunit and decimals of the document currency (decimals: those of <document>).
+        // Empty labels: the currency code of <document> and the fraction as digits.
+        else {
+            v = spelledMoney(n, {
+                lang: attr(el, "words-lang", "en"),
+                unit: attr(el, "unit"),
+                subunit: attr(el, "subunit"),
+                code: num.currency,
+                decimals: places(attr(el, "decimals"), num.decimal),
+            });
+        }
     } else if (f && f !== "html") {
         fail(_t('unknown format "%s" (use money, qty, inWords or html)', f));
     }
@@ -226,22 +305,15 @@ function valueItem(el, decimal) {
     return v;
 }
 
-function decimalMoney(items, docDecimal) {
-    const value = items.filter((el) => attr(el, "format") === "money")
-        .map((el) => numeric(el.textContent, "money")).filter((n) => n !== null);
-    return value.every((n) => Math.abs(n - Math.round(n)) < 1e-9) ? 0 : docDecimal;
-}
-
 /**
  * One side of a block; width may be a function (i) => width of line i (see left-widen).
  * alignRight: labelled lines end at the right edge, values right-aligned to the longest value;
  * wrapping is unchanged, so the line count stays the same.
  */
-function side(items, width, docDecimal, alignRight = false) {
+function side(items, width, num, alignRight = false) {
     const widthDi = typeof width === "function" ? width : () => width;
-    const d = decimalMoney(items, docDecimal);
     // one html item can become several lines; the label only on its first line
-    const content = items.flatMap((el) => lineItem(el, d).map((v, i) => ({ el, v, continued: i > 0 })));
+    const content = items.flatMap((el) => lineItem(el, num).map((v, i) => ({ el, v, continued: i > 0 })));
     const labeled = content.filter((x) => x.el.hasAttribute("label"));
     const L = Math.max(0, ...labeled.map((x) => clean(attr(x.el, "label")).length));
     const numericW = Math.max(0, ...content.filter((x) => ["money", "qty"].includes(attr(x.el, "format")))
@@ -311,7 +383,7 @@ function placeMiddle(b, text, bold, W) {
  * all letterhead lines beside the box; second pass: only the lines beside the box get narrower, the rest
  * goes below at normal width. null: nothing fits, the block prints as without <logo>.
  */
-function installLogo(logoEl, leftEl, widthLeft, match, docDecimal, option) {
+function installLogo(logoEl, leftEl, widthLeft, match, num, option) {
     const limit = (name, preset, min, max) => {
         const v = Math.round(Number(attr(logoEl, name, String(preset))));
         return Number.isFinite(v) ? Math.min(max, Math.max(min, v)) : preset;
@@ -328,10 +400,10 @@ function installLogo(logoEl, leftEl, widthLeft, match, docDecimal, option) {
                 const shift = w + 1;
                 if (widthLeft(0) - shift < 8) continue;          // letterhead text beside the logo too narrow
                 const beside = (i) => !border || i < t;
-                const top = side(letterhead, (i) => widthLeft(i) - (beside(i) ? shift : 0), docDecimal)
+                const top = side(letterhead, (i) => widthLeft(i) - (beside(i) ? shift : 0), num)
                     .map((b, i) => (beside(i) ? [[" ".repeat(shift), false], ...b] : b));
                 while (top.length < t) top.push(line(" ".repeat(shift)));
-                const left = [...top, ...side(rest, (i) => widthLeft(i + top.length), docDecimal)];
+                const left = [...top, ...side(rest, (i) => widthLeft(i + top.length), num)];
                 if (match(left)) return { left, logo: { width: w, height: t } };
             }
         }
@@ -339,14 +411,14 @@ function installLogo(logoEl, leftEl, widthLeft, match, docDecimal, option) {
     return null;
 }
 
-function block(el, W, docDecimal, ctx = null) {
+function block(el, W, num, ctx = null) {
     const percent = Number(attr(el, "right", "40"));
     if (!(percent >= 10 && percent <= 90)) fail(_t("<block right> must be 10 to 90 (percent)"));
     const wRight = Math.max(20, Math.round((W * percent) / 100));
     const distance = 2;
     const wLeft = W - wRight - distance;
     if (wLeft < 10) fail(_t("block too narrow"));
-    const right = side(child(el, "right"), wRight, docDecimal, true);
+    const right = side(child(el, "right"), wRight, num, true);
     // left-widen="1": below the right content, left lines use the full paper width
     const widen = correct(el, "left-widen");
     const widthLeft = (i) => (widen && i >= right.length ? W : wLeft);
@@ -383,11 +455,11 @@ function block(el, W, docDecimal, ctx = null) {
         }
         return { out, top };
     };
-    const regular = assemble(side(leftEl, widthLeft, docDecimal));
+    const regular = assemble(side(leftEl, widthLeft, num));
     // <logo>: only when compose() got option.logo (DmPOS can print it), and only the first one
     const logoEl = ctx && ctx.logoOption && !ctx.logo ? child(el, "logo")[0] : null;
     const logo = logoEl ? installLogo(logoEl, leftEl, widthLeft, (left) => assemble(left).out.length <= regular.out.length,
-        docDecimal, ctx.logoOption) : null;
+        num, ctx.logoOption) : null;
     if (!logo) return regular.out;
     const result = assemble(logo.left);
     ctx.logoBlock = { line: result.top, ...logo.logo };     // logo box below the separate centre lines, if any
@@ -419,13 +491,13 @@ function columnSign(label, name, W, height) {
  * <signature>: <column> signature columns, with optional <right> totals right-aligned at the paper edge
  * beside them. Numbers never wrap: when the columns would get too narrow, the totals go above them.
  */
-function markHand(el, W, docDecimal) {
+function markHand(el, W, num) {
     const column = child(el, "column");
     const label = column.map((k) => clean(k.textContent));
     const name = column.map((k) => clean(attr(k, "name")));
     const height = Number(attr(el, "height", "3"));
     if (!(Number.isInteger(height) && height >= 1 && height <= 10)) fail(_t("<signature height> 1 to 10"));
-    const total = side(child(el, "right"), W, docDecimal).map((b) => [[b.map(([t]) => t).join("").trimEnd(), b.some(([, tb]) => tb)]]);
+    const total = side(child(el, "right"), W, num).map((b) => [[b.map(([t]) => t).join("").trimEnd(), b.some(([, tb]) => tb)]]);
     const wTotal = Math.max(0, ...total.map(long));
     const alignRight = (b, w) => [[b[0][0].padStart(w), b[0][1]]];
     if (!label.length) return total.map((b) => alignRight(b, W));
@@ -451,7 +523,7 @@ function markHand(el, W, docDecimal) {
     return [...total.map((b) => alignRight(b, W)), ...sign];
 }
 
-function part(el, W, docDecimal, ctx = null) {
+function part(el, W, num, ctx = null) {
     const out = [];
     for (const item of child(el)) {
         const t = item.tagName;
@@ -461,17 +533,17 @@ function part(el, W, docDecimal, ctx = null) {
         } else if (t === "stroke") {
             out.push(line((clean(attr(item, "character", "-")) || "-").slice(0, 1).repeat(W)));
         } else if (t === "text") {
-            for (const v of lineItem(item, docDecimal)) {
+            for (const v of lineItem(item, num)) {
                 for (const p of wrapText(v, W)) {
                     out.push(line(justify(p, W, attr(item, "align", "left")), correct(item, "bold")));
                 }
             }
         } else if (t === "block") {
             const initial = out.length;
-            out.push(...block(item, W, docDecimal, ctx));
+            out.push(...block(item, W, num, ctx));
             if (ctx && ctx.logoBlock && !ctx.logo) ctx.logo = { ...ctx.logoBlock, line: initial + ctx.logoBlock.line };
         } else if (t === "signature") {
-            out.push(...markHand(item, W, docDecimal));
+            out.push(...markHand(item, W, num));
         } else {
             fail(_t("unknown element <%s> in <%s>", t, el.tagName));
         }
@@ -528,7 +600,7 @@ function balanceFlex(column, content) {
     }
 }
 
-function table(el, W, docDecimal) {
+function table(el, W, num) {
     let column = child(el, "column").map((k) => ({
         title: clean(attr(k, "title")),
         width: attr(k, "width", "auto"),
@@ -547,14 +619,13 @@ function table(el, W, docDecimal) {
         if (s.length !== column.length) fail(_t("row %s has %s cells, there are %s columns", i + 1, s.length, column.length));
         return s;
     });
-    // number format per column; 0 decimals if all values of that column are whole numbers
+    // money with the document's decimals (those of its currency)
     const text = column.map((k, j) => {
         const col = cell.map((s) => s[j]);
         if (k.format === "money" || k.format === "qty") {
             const value = col.map((c, i) => numeric(c.textContent, _t("row %s column %s", i + 1, k.title)));
-            const d = value.every((n) => n === null || Math.abs(n - Math.round(n)) < 1e-9) ? 0 : docDecimal;
             return value.map((n) => (n === null || (k.zeroEmpty && n === 0) ? ""
-                : k.format === "money" ? thousands(n, d) : quantity(n)));
+                : k.format === "money" ? thousands(n, num.decimal, num) : quantity(n, num)));
         }
         if (k.format !== "text") fail(_t('unknown column format "%s"', k.format));
         return col.map((c) => clean(c.textContent));
@@ -649,22 +720,30 @@ export function compose(xmlText, parse, option = {}) {
     if (!root || root.tagName !== "document") fail(_t("the markup root must be <document>"));
     const st = settings(root);
     const W = st.column;
-    const docDecimal = Number(attr(root, "decimal", "2"));
+    // decimal = the currency's decimal places (2 without a valid value); separators and grouping from res.lang
+    // of the printing user; currency = code printed in words when the currency has no unit label
+    const num = {
+        decimal: places(attr(root, "decimal"), 2),
+        point: separator(attr(root, "decimal-point", NUMBER_PRESET.point)) || ".",
+        sep: separator(attr(root, "thousands-sep", NUMBER_PRESET.sep)),
+        grouping: (attr(root, "grouping", "[3,0]").match(/-?\d+/g) || []).map(Number),
+        currency: clean(attr(root, "currency")),
+    };
     const number = clean(attr(root, "number"));
 
     const letterheadEl = child(root, "letterhead")[0];
     const tabEl = child(root, "table")[0];
     const closeEl = child(root, "closing")[0];
     const ctx = option.logo ? { logoOption: { ratio: option.logo.ratio, cpiColumn: CPI[st.cpi], lpi: st.lpi }, logo: null } : null;
-    const letterhead = letterheadEl ? part(letterheadEl, W, docDecimal, ctx) : [];
-    const { title, blockLine } = tabEl ? table(tabEl, W, docDecimal) : { title: [], blockLine: [] };
-    const closing = closeEl ? part(closeEl, W, docDecimal) : [];
+    const letterhead = letterheadEl ? part(letterheadEl, W, num, ctx) : [];
+    const { title, blockLine } = tabEl ? table(tabEl, W, num) : { title: [], blockLine: [] };
+    const closing = closeEl ? part(closeEl, W, num) : [];
     // <closing-end> (totals, amount in words): last page only, above <closing>; elsewhere the table uses its room
     const endEl = child(root, "closing-end")[0];
-    const closingEnd = endEl ? part(endEl, W, docDecimal) : [];
+    const closingEnd = endEl ? part(endEl, W, num) : [];
     // <foot> (footer per warehouse): last page only, below <closing>, above the page number line
     const footerEl = child(root, "foot")[0];
-    const footer = footerEl ? part(footerEl, W, docDecimal) : [];
+    const footer = footerEl ? part(footerEl, W, num) : [];
 
     // <closing repeat="1">: closing on every page; without it, last page only
     const repeat = closeEl ? correct(closeEl, "repeat") : false;
