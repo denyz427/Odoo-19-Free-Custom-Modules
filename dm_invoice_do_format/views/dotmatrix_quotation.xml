@@ -90,7 +90,7 @@
                         <left label="Client" bold="1" t-out="p.name"/>
                         <left label="" t-out="(p.street or '').strip() or ', '.join([x for x in [p.city, p.state_id.name, p.country_id.name] if x])"/>
                         <left label="Tax ID" t-out="p.vat or ''"/>
-                        <right bold="1" align="right" t-out="('QUOTATION' if quotation else 'SALES ORDER') + ' No. ' + (o.name or '')"/>
+                        <right bold="1" align="right" t-out="(('PENAWARAN HARGA' if quotation else 'PESANAN PENJUALAN') if idn else ('QUOTATION' if quotation else 'SALES ORDER')) + ' No. ' + (o.name or '')"/>
                         <!-- date_order is stored in UTC; context_timestamp converts it to the user's time zone -->
                         <right label="Date" t-out="o.date_order and context_timestamp(o.date_order).strftime(date_fmt) or ''"/>
                         <right label="Valid Until" t-if="quotation" t-out="o.validity_date and o.validity_date.strftime(date_fmt) or ''"/>
@@ -139,7 +139,7 @@
                     <!-- Disc. Amount as in the invoice: sum of qty x Price x Disc% -->
                     <t t-if="using_price" t-set="total_discount" t-value="o.currency_id.round(sum([l.product_uom_qty * l.price_unit * l.discount / 100.0 for l in lines]))"/>
                     <stroke/>
-                    <text t-if="using_price" format="inWords" prefix="In words: " suffix="" t-att-words-lang="'id' if idn else 'en'" t-att-unit="o.currency_id.currency_unit_label or ''" t-att-subunit="o.currency_id.currency_subunit_label or ''" t-att-decimals="str(o.currency_id.decimal_places)" t-out="o.amount_total"/>
+                    <text t-if="using_price" format="inWords" t-att-prefix="'Terbilang: ' if idn else 'In words: '" suffix="" t-att-words-lang="'id' if idn else 'en'" t-att-unit="o.currency_id.currency_unit_label or ''" t-att-subunit="o.currency_id.currency_subunit_label or ''" t-att-decimals="str(o.currency_id.decimal_places)" t-out="o.amount_total"/>
                     <!-- labels as in the quotation PDF signatures (views/report_style.xml) -->
                     <signature height="2">
                         <t t-call="dm_invoice_do_format.dm_sign_prepared_by"/>

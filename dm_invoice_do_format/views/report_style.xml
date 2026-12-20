@@ -116,8 +116,8 @@
         <t t-set="dm_letterhead_bold_first" t-value="dm_warehouse.sudo()['x_dm_letterhead_%s_bold_first' % dm_kind] if (dm_warehouse and dm_kind) else True"/>
         <t t-set="dm_letterhead_bold_other" t-value="bool(dm_warehouse and dm_kind and dm_warehouse.sudo()['x_dm_letterhead_%s_bold_other' % dm_kind])"/>
         <!-- Sender address: lines 2-3 of the warehouse text, else Street, else city/state/country (+ phone; Telp in an
-             Indonesian document, otherwise Tel) -->
-        <t t-set="idn" t-value="((((o or doc) and (o or doc).env.context.get('lang')) or env.context.get('lang')) or '').startswith('id')"/>
+             Indonesian document, otherwise Tel). Document language: the one Odoo prints its labels in; none: English. -->
+        <t t-set="idn" t-value="(((o or doc) and (o or doc).env.context.get('lang')) or '').startswith('id')"/>
         <t t-set="dm_letterhead_address" t-value="'\n'.join(dm_letterhead_line[1:]) if dm_letterhead_line else ', '.join([x for x in [
             (dm_co.street or '').strip() or ', '.join([y for y in [dm_co.city, dm_co.state_id.name, dm_co.country_id.name] if y]),
             dm_letterhead_tel and dm_co.phone and (('Telp: ' if idn else 'Tel: ') + dm_co.phone)] if x])"/>
@@ -298,7 +298,7 @@
             <t t-set="dm_refund" t-value="o.move_type in ('out_refund', 'in_refund')"/>
             <!-- Posted customer invoice: SALES INVOICE large at the top right (same as dot matrix) -->
             <t t-if="o.move_type == 'out_invoice' and o.state == 'posted' and not proforma">
-                <t t-set="dm_title" t-value="'SALES INVOICE'"/>
+                <t t-set="dm_title" t-value="'FAKTUR PENJUALAN' if idn else 'SALES INVOICE'"/>
                 <t t-set="dm_title_no" t-value="o.name"/>
             </t>
         </xpath>
@@ -315,6 +315,8 @@
         <!-- Recipient: name, Street (else city, state, country), Tax ID; no phone. Same as the dot-matrix print. -->
         <xpath expr="//t[@t-set='forced_vat']" position="after">
             <t t-set="dm_address_recipient" t-value="(o.partner_id.street or '').strip() or ', '.join([x for x in [o.partner_id.city, o.partner_id.state_id.name, o.partner_id.country_id.name] if x])"/>
+            <!-- Indonesian document, same test as Telp in dm_layout; set at the top of the page for the title and the bank line -->
+            <t t-set="idn" t-value="(o.env.context.get('lang') or '').startswith('id')"/>
         </xpath>
         <xpath expr="//div[@name='address_not_same_as_shipping']//address" position="attributes">
             <attribute name="t-options">{"widget": "contact", "fields": ["name"], "no_marker": True}</attribute>
@@ -350,7 +352,7 @@
                 </div>
                 <div t-if="o.partner_bank_id">
                     <t t-set="dm_bank" t-value="o.partner_bank_id"/>
-                    Recipient Bank: <span class="fw-bold" t-out="', '.join([x for x in [dm_bank.bank_id.name, dm_bank.acc_number, dm_bank.acc_holder_name and ('account holder ' + dm_bank.acc_holder_name)] if x])"/>
+                    Recipient Bank: <span class="fw-bold" t-out="', '.join([x for x in [dm_bank.bank_id.name, dm_bank.acc_number, dm_bank.acc_holder_name and (('a.n. ' if idn else 'account holder ') + dm_bank.acc_holder_name)] if x])"/>
                 </div>
             </div>
         </xpath>
@@ -493,7 +495,8 @@
         <!-- set before the content title is rendered, which it replaces -->
         <xpath expr="//div[hasclass('page')]/h2" position="before">
             <t t-if="o.picking_type_code == 'outgoing'">
-                <t t-set="dm_title" t-value="'DELIVERY SLIP'"/>
+                <!-- Indonesian document: same test as Telp in dm_layout -->
+                <t t-set="dm_title" t-value="'SURAT JALAN' if (o.env.context.get('lang') or '').startswith('id') else 'DELIVERY SLIP'"/>
                 <t t-set="dm_title_no" t-value="o.name"/>
             </t>
         </xpath>

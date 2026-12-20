@@ -1,6 +1,6 @@
 {
     'name': 'Dot Matrix Invoice Print',
-    'version': '3.81.0',
+    'version': '3.82.0',
     'category': 'Sales',
     'images': ['static/description/cover.png'],
     'summary': 'Print invoices, delivery slips and quotations on a dot matrix printer (impact printer) or as continuous form PDF; dot matrix needs the free DmPOS Windows app',
@@ -42,7 +42,13 @@ LAYOUT
   Currencies, set by its Rounding Factor), also for whole amounts (e.g. 1,500.00 with 2 decimal places). The amount in words is in the document's currency (its unit
   and subunit names; without a unit name the currency code, without a subunit name the fraction as digits), in Indonesian for users whose language is Indonesian and in English
   otherwise (e.g. "One Thousand Two Hundred Fifty Dollars and Fifty Cents"). Dates, thousands and decimal separators follow
-  the language of the user printing (dot matrix) or of the document (PDF), as set in Settings > Languages. The phone label
+  the language of the user printing (dot matrix) or of the document (PDF), as set in Settings > Languages. The texts this
+  module prints follow the same language: Indonesian when it is Indonesian, English for every other language and, like Odoo's
+  own labels, for a PDF that Odoo prints without a language (e.g. an invoice to a contact without one). That covers the titles
+  (e.g. SALES INVOICE / FAKTUR PENJUALAN, DELIV. SLIP / SURAT JALAN), the labels and column titles, "In words:" /
+  "Terbilang:", the return reason, bank, payment and total lines, "Total items" / "Jumlah barang" and "Printed by" /
+  "Dicetak oleh". The signature labels (Prepared By, Received By, ...), Sales, Vendor, No. PO, Validator, Order, Qty, Disc%,
+  TOTAL, DROPSHIP and the "Internal Transfer <number>" / "Receipt <number>" line are English in every language. The phone label
   is "Tel:" ("Telp:" in Indonesian); the default warehouse letterhead says "Telp:" when the company is in Indonesia or its
   contact's language is Indonesian.
   Dot-matrix pages print plain ASCII only: letters without a plain-letter form (e.g. non-Latin scripts) are left out.
@@ -71,7 +77,9 @@ LAYOUT
   on the last page, PDF directly below the signatures, dot matrix between the signatures and the number / Page line;
   the signature lines up to the ____ line move up by the number of footer lines. Default empty (layout the same as without
   a footer), except Invoice of companies in Indonesia: "Goods cannot be returned (non-returnable) after
-  14 (fourteen) calendar days from the date the goods were received." for new warehouses and for warehouses that existed when
+  14 (fourteen) calendar days from the date the goods were received." (in Indonesian, "Barang tidak dapat dikembalikan
+  (non-retur) setelah melewati 14 (empat belas) hari kalender sejak tanggal penerimaan barang.", when the language of the
+  user who first imports the module is Indonesian) for new warehouses and for warehouses that existed when
   the module was first imported (once only; a footer that was changed or cleared is not overwritten).
   -> data/footer_warehouse.xml, views/letterhead_warehouse_views.xml
 * Bold letterhead and footer per warehouse and per document, in the same form: "First line bold" (default: yes),

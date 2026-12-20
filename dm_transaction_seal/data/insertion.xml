@@ -91,7 +91,7 @@ def label(order):
 
 def gap_name(gap, start, end):
     device = gap.x_device_id.x_name
-    return "%s: #%s" % (device, start) if start == end else "%s: #%s to #%s" % (device, start, end)
+    return "%s: #%s" % (device, start) if start == end else ("%s: #%s sampai #%s" if indonesian else "%s: #%s to #%s") % (device, start, end)
 
 
 for order in records:

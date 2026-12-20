@@ -4,7 +4,7 @@
 |---|---|
 | Technical name | `dm_transaction_seal` |
 | Title shown in Apps | POS Transaction Seal |
-| Version | 1.3.0 |
+| Version | 1.4.0 |
 | Depends on | `point_of_sale`, `base_automation`. Free; needs no other module of this author. With POS Smart Search & Backup (`dm_pos_ext`) installed as well, imported before or after, it also works with that app's backup files, backup folder and browser lock (sections 1 and 2). |
 | Type | Mixed: XML (4 custom models, order fields, access rights and company rules, server rules, scheduled action, views, menus) + POS JavaScript (seal and "insert order") |
 | Author / License | denyz427 / Odoo Proprietary License v1.0 (OPL-1), file `LICENSE` |
@@ -225,4 +225,6 @@ Chatter notes on orders (not errors): `Warning: receipt number <number> is also 
 - Uses the browser Web Crypto API (ECDSA P-256 / SHA-256), IndexedDB and `crypto.randomUUID()`.
 
 ## 14. Language: English and Bahasa Indonesia
-A user whose language is Indonesian sees this module's texts in Bahasa Indonesia (`i18n/id.po`); every other user sees the English texts. Its JavaScript texts are loaded by `static/src/translations/translations.js` when the screen starts, and the messages of its server actions pick the Indonesian text themselves. Texts that are stored or compared stay as they are. How this works and its limits: README, section "Language: English and Bahasa Indonesia".
+A user whose language is Indonesian sees this module's texts in Bahasa Indonesia (`i18n/id.po`); every other user sees the English texts. Its JavaScript texts are loaded by `static/src/translations/translations.js` when the screen starts, and the messages of its server actions pick the Indonesian text themselves.
+
+The texts this module stores (the names of records, events and Needs Review entries, the summary of a sale, the reasons of held files, the differences, gap names and chatter notes) are written once, in Indonesian when the user whose POS or action makes them uses Indonesian and in English for every other language, and are not translated later. The texts quoted in this chapter are the English ones. The POS writes its texts with this module's own translations only (`storedText` in `translations.js`), so another module's translation of the same words never mixes in a third language. Differences found by the scheduled check every 10 minutes (which runs as OdooBot) follow the language of the user whose POS made the record. How this works and its limits: README, section "Language: English and Bahasa Indonesia".

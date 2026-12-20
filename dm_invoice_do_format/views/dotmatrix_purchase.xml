@@ -146,7 +146,7 @@
                         <left label="Vendor" bold="1" t-out="v.name"/>
                         <left label="" t-out="', '.join([x for x in [(a.street or '').strip(), (a.street2 or '').strip(), a.city] if x])"/>
                         <left label="Tax ID" t-out="v.vat or ''"/>
-                        <right bold="1" align="right" t-out="'VENDOR CREDIT NOTE' if receipt_credit else 'VENDOR BILL'"/>
+                        <right bold="1" align="right" t-out="('NOTA KREDIT VENDOR' if receipt_credit else 'TAGIHAN VENDOR') if idn else ('VENDOR CREDIT NOTE' if receipt_credit else 'VENDOR BILL')"/>
                         <right bold="1" align="right" t-out="'No. ' + (o.name or '')"/>
                         <right label="Date" t-out="o.invoice_date and o.invoice_date.strftime(date_fmt) or ''"/>
                         <right label="Payment Due" t-if="not receipt_credit" t-out="o.invoice_date_due and o.invoice_date_due.strftime(date_fmt) or ''"/>
@@ -188,10 +188,10 @@
                 <closing>
                     <t t-set="total_discount" t-value="o.currency_id.round(sum([l.quantity * l.price_unit * l.discount / 100.0 for l in lines]))"/>
                     <stroke/>
-                    <text t-if="reason" t-out="'Reason: ' + reason"/>
-                    <text format="inWords" prefix="In words: " suffix="" t-att-words-lang="'id' if idn else 'en'" t-att-unit="o.currency_id.currency_unit_label or ''" t-att-subunit="o.currency_id.currency_subunit_label or ''" t-att-decimals="str(o.currency_id.decimal_places)" t-out="o.amount_total"/>
+                    <text t-if="reason" t-out="('Alasan Retur: ' if idn else 'Reason: ') + reason"/>
+                    <text format="inWords" t-att-prefix="'Terbilang: ' if idn else 'In words: '" suffix="" t-att-words-lang="'id' if idn else 'en'" t-att-unit="o.currency_id.currency_unit_label or ''" t-att-subunit="o.currency_id.currency_subunit_label or ''" t-att-decimals="str(o.currency_id.decimal_places)" t-out="o.amount_total"/>
                     <t t-set="bank" t-value="o.partner_bank_id"/>
-                    <text t-if="bank" t-out="'Bank: ' + ', '.join([x for x in [bank.bank_id.name, bank.acc_number, bank.acc_holder_name and ('name ' + bank.acc_holder_name)] if x])"/>
+                    <text t-if="bank" t-out="'Bank: ' + ', '.join([x for x in [bank.bank_id.name, bank.acc_number, bank.acc_holder_name and (('a.n. ' if idn else 'name ') + bank.acc_holder_name)] if x])"/>
                     <signature t-att-height="1 if reason else 2">
                         <t t-call="dm_invoice_do_format.dm_sign_prepared_by"/>
                         <column>Paid By</column>
@@ -201,7 +201,7 @@
                             <t t-set="payment" t-value="o.sudo().invoice_payments_widget and o.sudo().invoice_payments_widget['content'] or []"/>
                             <t t-foreach="payment" t-as="pb">
                                 <right t-if="pb['is_exchange'] == 0" format="money"
-                                       t-att-label="('Reversed on ' if pb['is_refund'] else 'Paid on ') + (pb['date'].strftime(date_fmt) if pb['date'] else '')"
+                                       t-att-label="(('Di-reverse pada ' if pb['is_refund'] else 'Dibayar pada ') if idn else ('Reversed on ' if pb['is_refund'] else 'Paid on ')) + (pb['date'].strftime(date_fmt) if pb['date'] else '')"
                                        t-out="pb['amount']"/>
                             </t>
                             <right t-if="len(payment) &gt; 0" label="Amount Due" format="money" bold="1" t-out="o.amount_residual"/>
@@ -247,7 +247,7 @@
                         <left label="Vendor" bold="1" t-out="v.name"/>
                         <left label="" t-out="', '.join([x for x in [(a.street or '').strip(), (a.street2 or '').strip(), a.city] if x])"/>
                         <left label="Tax ID" t-out="v.vat or ''"/>
-                        <right bold="1" align="right" t-out="'PURCHASE ORDER' if price else 'REQUEST FOR QUOTE'"/>
+                        <right bold="1" align="right" t-out="('PESANAN PEMBELIAN' if price else 'PERMINTAAN PENAWARAN') if idn else ('PURCHASE ORDER' if price else 'REQUEST FOR QUOTE')"/>
                         <right bold="1" align="right" t-out="'No. ' + (o.name or '')"/>
                         <!-- datetimes are stored in UTC; context_timestamp converts to the user's time zone -->
                         <right t-if="price" label="Date" t-out="(o.date_approve or o.date_order) and context_timestamp(o.date_approve or o.date_order).strftime(date_fmt) or ''"/>
@@ -291,7 +291,7 @@
                 <closing>
                     <stroke/>
                     <t t-if="price">
-                        <text format="inWords" prefix="In words: " suffix="" t-att-words-lang="'id' if idn else 'en'" t-att-unit="o.currency_id.currency_unit_label or ''" t-att-subunit="o.currency_id.currency_subunit_label or ''" t-att-decimals="str(o.currency_id.decimal_places)" t-out="o.amount_total"/>
+                        <text format="inWords" t-att-prefix="'Terbilang: ' if idn else 'In words: '" suffix="" t-att-words-lang="'id' if idn else 'en'" t-att-unit="o.currency_id.currency_unit_label or ''" t-att-subunit="o.currency_id.currency_subunit_label or ''" t-att-decimals="str(o.currency_id.decimal_places)" t-out="o.amount_total"/>
                     </t>
                     <signature height="2">
                         <t t-call="dm_invoice_do_format.dm_sign_prepared_by"/>

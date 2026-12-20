@@ -11,6 +11,13 @@
         <field name="model_id" ref="model_x_dm_seal_memo"/>
         <field name="state">code</field>
         <field name="code"><![CDATA[
+# The differences are stored in the language of the user whose action runs this. The cron runs as OdooBot: then in the
+# language of the user whose POS made the record, as its name and summary are.
+by_cron = env.user == env.ref('base.user_root')
+lang = env.context.get('lang') or env.user.lang or ''
+# a language code that is not active cannot format amounts (Odoo refuses it): then en_US is used for an English text,
+# else the company's language
+installed = dict(env['res.lang'].get_installed())
 DONE = ('paid', 'done', 'invoiced')
 Order = env['pos.order']
 Product = env['product.product']
@@ -37,14 +44,14 @@ def fmt(value):
 
 
 def amount(value):
-    # in the order's currency (money, set per record below): its decimals, symbol and the language's separators
+    # in the order's currency (money, set per record below): its decimals, symbol and the separators of the text's language
     return money.format(value) if money else '{:,.2f}'.format(value)
 
 
 def line_text(key):
     product = Product.browse(key[0]).exists()
-    text = "%s x %s @ %s" % (fmt(key[1]), product.display_name if product else ('product #%s' % key[0]), fmt(key[2]))
-    return text + (" discount %s%%" % fmt(key[3]) if key[3] else "")
+    text = "%s x %s @ %s" % (fmt(key[1]), product.display_name if product else (('produk #%s' if indonesian else 'product #%s') % key[0]), fmt(key[2]))
+    return text + ((" diskon %s%%" if indonesian else " discount %s%%") % fmt(key[3]) if key[3] else "")
 
 
 uuids = [rec.x_order_uuid for rec in records if rec.x_order_uuid]
@@ -59,13 +66,16 @@ for rec in records:
     order = orders.get(rec.x_order_uuid)
     if not order or order.state not in DONE:
         continue  # stays "waiting": compared again when the order gets paid
+    text_lang = (rec.create_uid.lang if by_cron else lang) or ''
+    indonesian = text_lang.startswith('id')
     data = None
     if rec.x_data:
         try:
             data = json.loads(rec.x_data)
         except Exception:
             data = None
-    money = order.currency_id
+    money = order.currency_id.with_context(lang=text_lang if text_lang in installed else
+                                           'en_US' if not indonesian and 'en_US' in installed else False)
     rounding = money.rounding or 0.01
     # the POS seals the total before cash rounding, the server rounds it when it adds the change line
     config = order.config_id
@@ -73,14 +83,14 @@ for rec in records:
     diffs = []
     if float_compare(order.amount_total, rec.x_total, precision_rounding=rounding) != 0 and not (
             cash and float_compare(order.amount_total, cash.round(rec.x_total), precision_rounding=rounding) == 0):
-        diffs.append("Total: %s in the record, %s on the server" % (amount(rec.x_total), amount(order.amount_total)))
+        diffs.append(("Total: %s di catatan, %s di server" if indonesian else "Total: %s in the record, %s on the server") % (amount(rec.x_total), amount(order.amount_total)))
     if data is not None:
         saved = count((v.get('product_id') or 0, round(v.get('qty') or 0.0, 4), round(v.get('price_unit') or 0.0, 4),
                        round(v.get('discount') or 0.0, 4)) for v in cmd_vals(data, 'lines'))
         server = count((l.product_id.id, round(l.qty, 4), round(l.price_unit, 4), round(l.discount, 4)) for l in order.lines)
         for key in sorted(set(saved) | set(server)):
             if saved.get(key, 0) != server.get(key, 0):
-                diffs.append("Line %s: %s times in the record, %s times on the server" % (line_text(key), saved.get(key, 0), server.get(key, 0)))
+                diffs.append(("Baris %s: %s kali di catatan, %s kali di server" if indonesian else "Line %s: %s times in the record, %s times on the server") % (line_text(key), saved.get(key, 0), server.get(key, 0)))
         # what the customer paid: the change given back is a line the server adds after the upload
         paid_saved = {}
         for v in cmd_vals(data, 'payment_ids'):
@@ -93,11 +103,11 @@ for rec in records:
             paid_server[payment.payment_method_id.id] = paid_server.get(payment.payment_method_id.id, 0.0) + payment.amount
         for method in sorted(set(paid_saved) | set(paid_server)):
             if float_compare(paid_saved.get(method, 0.0), paid_server.get(method, 0.0), precision_rounding=rounding) != 0:
-                name = Method.browse(method).exists().name or ('method #%s' % method)
-                diffs.append("Payment %s: %s in the record, %s on the server" % (name, amount(paid_saved.get(method, 0.0)), amount(paid_server.get(method, 0.0))))
+                name = Method.browse(method).exists().name or (('metode #%s' if indonesian else 'method #%s') % method)
+                diffs.append(("Pembayaran %s: %s di catatan, %s di server" if indonesian else "Payment %s: %s in the record, %s on the server") % (name, amount(paid_saved.get(method, 0.0)), amount(paid_server.get(method, 0.0))))
     later = newest.get(rec.x_order_uuid)
     if diffs and later and later.id > rec.id:
-        diffs.append("There is a newer record for this order: %s (payment repeated after the server refused it)." % later.x_name)
+        diffs.append(("Ada catatan lebih baru untuk order ini: %s (pembayaran diulang setelah ditolak server)." if indonesian else "There is a newer record for this order: %s (payment repeated after the server refused it).") % later.x_name)
     vals = {'x_order_id': order.id, 'x_status': 'different' if diffs else 'match', 'x_difference': "\n".join(diffs) or False}
     if not diffs:
         vals['x_data'] = False  # the order on the server is the same: the full copy is not needed any more
@@ -112,6 +122,8 @@ for rec in records:
         <field name="model_id" ref="model_x_dm_seal_device"/>
         <field name="state">code</field>
         <field name="code"><![CDATA[
+# Gap names are stored in the language of the user whose action runs this.
+indonesian = (env.context.get('lang') or env.user.lang or '').startswith('id')
 SALE = ['sell', 'refund', 'insertion']
 Memo = env['x_dm_seal_memo']
 Gap = env['x_dm_seal_gap'].with_user(env.ref('base.user_root'))
@@ -130,7 +142,7 @@ for dev in records:
     start = max(top, gap.x_until if gap else 0) + 1
     if start <= reported:
         Gap.create({
-            'x_name': "%s: #%s" % (dev.x_name, start) if start == reported else "%s: #%s to #%s" % (dev.x_name, start, reported),
+            'x_name': "%s: #%s" % (dev.x_name, start) if start == reported else ("%s: #%s sampai #%s" if indonesian else "%s: #%s to #%s") % (dev.x_name, start, reported),
             'x_device_id': dev.id, 'x_config_id': dev.x_config_id.id, 'x_since': start, 'x_until': reported,
             'x_amount': reported - start + 1, 'x_time_since': last.create_date if last else dev.create_date,
             'x_time_until': now, 'x_source': 'edge', 'x_status': 'open',
@@ -151,6 +163,8 @@ for dev in records:
         <field name="base_automation_id" ref="automation_seal_memo_fresh"/>
         <field name="state">code</field>
         <field name="code"><![CDATA[
+# Gap names and notes are stored in the language of the user whose action runs this.
+indonesian = (env.context.get('lang') or env.user.lang or '').startswith('id')
 SALE = ['sell', 'refund', 'insertion']
 root = env.ref('base.user_root')
 Memo = env['x_dm_seal_memo']
@@ -162,7 +176,7 @@ now = datetime.datetime.now()
 
 
 def name(dev, start, end):
-    return "%s: #%s" % (dev.x_name, start) if start == end else "%s: #%s to #%s" % (dev.x_name, start, end)
+    return "%s: #%s" % (dev.x_name, start) if start == end else ("%s: #%s sampai #%s" if indonesian else "%s: #%s to #%s") % (dev.x_name, start, end)
 
 
 def stamp(dev):
@@ -198,8 +212,10 @@ for rec in records:
             if old_dev and (journal > old_dev.x_number_reporting or old_dev.x_pending_sent > 0):
                 if old_dev.x_last_online and old_dev.x_last_online > dev.create_date:
                     # it reported after this device appeared: still in use (another profile or tab), not replaced
-                    rec.write({'x_difference': "Not processed: old device %s was still online after this device appeared "
-                                               "(last %s UTC), so it is not treated as replaced." % (old_dev.x_name, old_dev.x_last_online)})
+                    rec.write({'x_difference': ("Tidak diproses: perangkat lama %s masih online sesudah perangkat ini muncul "
+                                                "(terakhir %s UTC), jadi tidak dianggap digantikan." if indonesian else
+                                                "Not processed: old device %s was still online after this device appeared "
+                                                "(last %s UTC), so it is not treated as replaced.") % (old_dev.x_name, old_dev.x_last_online)})
                     continue
                 # the old device is gone: what its journal says it used, and what it reported and never sent, is missing
                 reported = old_dev.x_number_reporting

@@ -81,7 +81,11 @@
         <field name="state">code</field>
         <field name="group_ids" eval="[(6, 0, [ref('base.group_system')])]"/>
         <field name="code"><![CDATA[
-TEXT = "Goods cannot be returned (non-returnable) after 14 (fourteen) calendar days from the date the goods were received."
+# Stored text: in the language of the user importing the module (a data import has no context language).
+indonesian = (env.context.get('lang') or env.user.lang or '').startswith('id')
+TEXT = ("Barang tidak dapat dikembalikan (non-retur) setelah melewati 14 (empat belas) hari kalender sejak tanggal penerimaan barang."
+        if indonesian else
+        "Goods cannot be returned (non-returnable) after 14 (fourteen) calendar days from the date the goods were received.")
 MODULE = 'dm_invoice_do_format'
 IMD = env['ir.model.data'].sudo()
 # Once only (marker below): a re-import does not overwrite a footer or default value already changed by the user.

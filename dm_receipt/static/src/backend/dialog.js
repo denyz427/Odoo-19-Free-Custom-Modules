@@ -90,6 +90,7 @@ export class DmReceiptDialog extends Component {
             .map(([k, title, name]) => [k, title, _t(name)]);
         this.field = this.large ? FIELD_BIG : FIELD_SMALL;
         this.settingsSmallPos = loadSmall("");
+        this.stored = "";                   // this layout's field text as read; Apply keeps its unchanged entries
         this.state = useState({
             ready: false, errorLoad: "", saving: false,
             raw: {}, column: {},
@@ -147,6 +148,7 @@ export class DmReceiptDialog extends Component {
             const [rec] = await this.orm.read("pos.config", [this.props.configId],
                 [FIELD_SMALL, FIELD_BIG, "receipt_header", "receipt_footer", "company_id", "currency_id"]);
             this.settingsSmallPos = loadSmall((rec && rec[FIELD_SMALL]) || "");
+            this.stored = (rec && rec[this.field]) || "";
             this.contentForm(this.large ? loadBig((rec && rec[FIELD_BIG]) || "") : this.settingsSmallPos);
             const widthMm = toMm(this.settingsSmallPos.v["width-paper"]);
             if (widthMm > 0) this.state.calibrationWidth = Math.round(widthMm * 100) / 100;
@@ -425,6 +427,7 @@ export class DmReceiptDialog extends Component {
     }
 
     revertDefault() {
+        this.stored = "";                   // nothing kept: the defaults follow each cashier's language again
         this.contentForm(this.large ? loadBig("") : loadSmall(""));
     }
 
@@ -444,7 +447,7 @@ export class DmReceiptDialog extends Component {
         }
         this.state.saving = true;
         try {
-            const value = saved(s, this.props.kind);
+            const value = saved(s, this.props.kind, this.stored);
             const all = this.state.scope === "all";
             const ids = all
                 ? await this.orm.search("pos.config", [], { context: { active_test: false } })

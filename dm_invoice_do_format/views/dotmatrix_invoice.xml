@@ -77,7 +77,8 @@
             <!-- Odoo stores the reversal reason in ref as "Reversal of: <invoice no.>, <reason>" (translated):
                  take the text after "<invoice no.>, " -->
             <t t-set="reason" t-value="(o.ref or '').split(o.reversed_entry_id.name + ', ', 1)[1].strip() if o.move_type in ('out_refund', 'in_refund') and o.reversed_entry_id.name and (o.reversed_entry_id.name + ', ') in (o.ref or '') else ''"/>
-            <!-- Language of the printing user, as all labels on the page: dates, number separators, amount in words, Tel -->
+            <!-- Language of the printing user, as all labels on the page: dates, number separators, amount in words, and the
+                 titles and fixed texts written here (Indonesian when idn) -->
             <t t-set="idn" t-value="(o.env.context.get('lang') or '').startswith('id')"/>
             <t t-set="lang_rec" t-value="o.env['res.lang'].search([('code', '=', o.env.context.get('lang') or user.lang)], limit=1)"/>
             <t t-set="date_fmt" t-value="lang_rec.date_format or '%m/%d/%Y'"/>
@@ -111,7 +112,7 @@
                         <left label="" t-out="(p.street or '').strip() or ', '.join([x for x in [p.city, p.state_id.name, p.country_id.name] if x])"/>
                         <left label="Tax ID" t-out="p.vat or ''"/>
                         <!-- separate lines: at cpi="10" the right column is only 32 characters -->
-                        <right bold="1" align="right" t-out="'CREDIT NOTE' if o.move_type == 'out_refund' else 'SALES INVOICE'"/>
+                        <right bold="1" align="right" t-out="('NOTA KREDIT' if o.move_type == 'out_refund' else 'FAKTUR PENJUALAN') if idn else ('CREDIT NOTE' if o.move_type == 'out_refund' else 'SALES INVOICE')"/>
                         <right bold="1" align="right" t-out="'No. ' + (o.name or '')"/>
                         <right label="Date" t-out="o.invoice_date and o.invoice_date.strftime(date_fmt) or ''"/>
                         <right label="Payment Due" t-if="not receipt_credit" t-out="o.invoice_date_due and o.invoice_date_due.strftime(date_fmt) or ''"/>
@@ -124,7 +125,7 @@
                              without Sales rights. -->
                         <t t-set="src_all" t-value="(o.sudo().reversed_entry_id or o.sudo().invoice_line_ids.filtered(lambda l: l.display_type == 'product').sale_line_ids.invoice_lines.move_id.filtered(lambda m: m.move_type == 'out_invoice' and m.state == 'posted')) if receipt_credit else False"/>
                         <t t-set="name_src" t-value="((src_all.filtered(lambda m: m.payment_state != 'reversed') or src_all).sorted(lambda m: (m.invoice_date or m.date, m.name)).mapped('name')) if src_all else []"/>
-                        <right label="Reference" t-out="(', '.join(name_src[:2]) + (' +%s more' % (len(name_src) - 2) if len(name_src) &gt; 2 else '')) if name_src else (o.invoice_origin or o.ref or '')"/>
+                        <right label="Reference" t-out="(', '.join(name_src[:2]) + ((' +%s lainnya' if idn else ' +%s more') % (len(name_src) - 2) if len(name_src) &gt; 2 else '')) if name_src else (o.invoice_origin or o.ref or '')"/>
                     </block>
                 </letterhead>
                 <!-- Discount column as in the PDF (data/column_discount_fields.xml): Disc% shows the nested dm_discount label
@@ -162,11 +163,11 @@
                     <!-- Disc. Amount = sum of qty x Price x Disc% over all lines (VAT included for tax-included prices), as in the PDF -->
                     <t t-set="total_discount" t-value="o.currency_id.round(sum([l.quantity * l.price_unit * l.discount / 100.0 for l in lines]))"/>
                     <stroke/>
-                    <text t-if="reason" t-out="'Reason: ' + reason"/>
-                    <text format="inWords" prefix="In words: " suffix="" t-att-words-lang="'id' if idn else 'en'" t-att-unit="o.currency_id.currency_unit_label or ''" t-att-subunit="o.currency_id.currency_subunit_label or ''" t-att-decimals="str(o.currency_id.decimal_places)" t-out="o.amount_total"/>
+                    <text t-if="reason" t-out="('Alasan Retur: ' if idn else 'Reason: ') + reason"/>
+                    <text format="inWords" t-att-prefix="'Terbilang: ' if idn else 'In words: '" suffix="" t-att-words-lang="'id' if idn else 'en'" t-att-unit="o.currency_id.currency_unit_label or ''" t-att-subunit="o.currency_id.currency_subunit_label or ''" t-att-decimals="str(o.currency_id.decimal_places)" t-out="o.amount_total"/>
                     <!-- built from its parts to leave out Odoo's "(untrusted)" note -->
                     <t t-set="bank" t-value="o.partner_bank_id"/>
-                    <text t-if="bank" t-out="'Bank: ' + ', '.join([x for x in [bank.bank_id.name, bank.acc_number, bank.acc_holder_name and ('name ' + bank.acc_holder_name)] if x])"/>
+                    <text t-if="bank" t-out="'Bank: ' + ', '.join([x for x in [bank.bank_id.name, bank.acc_number, bank.acc_holder_name and (('a.n. ' if idn else 'name ') + bank.acc_holder_name)] if x])"/>
                     <!-- the reason line costs one signature line. Columns as in dm_invoice_compact (views/report_style.xml): change both. -->
                     <signature t-att-height="1 if reason else 2">
                         <t t-call="dm_invoice_do_format.dm_sign_prepared_by"/>
@@ -178,7 +179,7 @@
                             <t t-set="payment" t-value="o.sudo().invoice_payments_widget and o.sudo().invoice_payments_widget['content'] or []"/>
                             <t t-foreach="payment" t-as="pb">
                                 <right t-if="pb['is_exchange'] == 0" format="money"
-                                       t-att-label="('Reversed on ' if pb['is_refund'] else 'Paid on ') + (pb['date'].strftime(date_fmt) if pb['date'] else '')"
+                                       t-att-label="(('Di-reverse pada ' if pb['is_refund'] else 'Dibayar pada ') if idn else ('Reversed on ' if pb['is_refund'] else 'Paid on ')) + (pb['date'].strftime(date_fmt) if pb['date'] else '')"
                                        t-out="pb['amount']"/>
                             </t>
                             <right t-if="len(payment) &gt; 0" label="Amount Due" format="money" bold="1" t-out="o.amount_residual"/>

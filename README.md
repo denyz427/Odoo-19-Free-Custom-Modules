@@ -173,11 +173,18 @@ the format of the user's language, and amounts in words in English, or in Indone
 |---|---|
 | Field labels and help texts, selection options, menus, actions, access groups, fixed texts of views and printed report templates | Odoo's own translation loading: each module carries `i18n/id.po`, loaded when the module is imported and when the language is activated |
 | Texts drawn by JavaScript: Point of Sale screens, dialogs, notifications, receipts and printed pages | The JavaScript uses `_t(...)`. Odoo 19 does not send the browser the JavaScript translations of imported modules, so each module with such texts has a small loader (`static/src/translations/translations.js`) that asks for them when the screen starts. Only users whose language is Indonesian make that request |
-| Errors, notifications and other messages of server actions | The action picks the Indonesian text when the language in the user's context starts with `id` (Odoo's translation system does not reach server-action code) |
+| Errors, notifications and other messages of server actions; texts that the print templates of `dm_invoice_do_format` build in code (titles such as SALES INVOICE, totals, payment and bank lines) | The code picks the Indonesian text when the language starts with `id`: for server actions and dot-matrix pages the language of the user, for a PDF the language of the document (English when Odoo prints it without one). Odoo's translation system does not reach this code |
 
 - To use it, activate Indonesian in Odoo (Settings > Languages) and choose it in the user's preferences.
-- The default column titles of the small receipt of `dm_receipt` follow the same rule: ID, Name, Qty, Price @, Total
-  for most users, KD_BRG, NM_BRG, KTS, HARGA @, JUMLAH for Indonesian users. They can be renamed in its settings.
+- The default texts of the receipt layouts of `dm_receipt` follow the same rule, for example the column titles of the
+  small receipt: ID, Name, Qty, Price @, Total, and KD_BRG, NM_BRG, KTS, HARGA @, JUMLAH for Indonesian users. A
+  text changed in its settings prints as typed for every language.
+- A few words printed by `dm_invoice_do_format`, such as the signature labels, are English in every language (its
+  chapter lists them).
+- Texts the modules store while running are written once, in the language of the user whose action writes them, and
+  are not translated afterwards: the record names, summaries, differences and gap names of `dm_transaction_seal` (for
+  differences found by its scheduled check: the language of the user whose POS made the record), and the default
+  invoice footer that `dm_invoice_do_format` sets at its first import.
 - DmPOS is in English only.
 
 ---

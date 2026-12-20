@@ -2546,36 +2546,6 @@ msgstr "Baris pertama Header = nama toko."
 #. module: dm_receipt
 #. odoo-javascript
 #: code:addons/dm_receipt/static/src/settings/schema.js:0
-msgid "THANK YOU"
-msgstr "TERIMA KASIH"
-
-#. module: dm_receipt
-#. odoo-javascript
-#: code:addons/dm_receipt/static/src/settings/schema.js:0
-msgid "Code"
-msgstr "Kode"
-
-#. module: dm_receipt
-#. odoo-javascript
-#: code:addons/dm_receipt/static/src/settings/schema.js:0
-msgid "Product"
-msgstr "Nama Barang"
-
-#. module: dm_receipt
-#. odoo-javascript
-#: code:addons/dm_receipt/static/src/settings/schema.js:0
-msgid "Price"
-msgstr "Harga"
-
-#. module: dm_receipt
-#. odoo-javascript
-#: code:addons/dm_receipt/static/src/settings/schema.js:0
-msgid "Amount"
-msgstr "Jumlah"
-
-#. module: dm_receipt
-#. odoo-javascript
-#: code:addons/dm_receipt/static/src/settings/schema.js:0
 msgid "Its size is automatic: as large as possible without adding to the letterhead height (if it does not fit, it is not printed). "
 msgstr "Ukurannya otomatis: sebesar mungkin tanpa menambah tinggi kop (bila tidak muat, tidak dicetak). "
 
@@ -2602,12 +2572,6 @@ msgstr "Dicetak di kolom tengah kop. Data yang tidak diisi di kontak pelanggan t
 #: code:addons/dm_receipt/static/src/settings/schema.js:0
 msgid "at all (no empty labels). Without a customer, this column is not there."
 msgstr "sama sekali (tanpa label kosong). Tanpa pelanggan, kolom ini tidak ada."
-
-#. module: dm_receipt
-#. odoo-javascript
-#: code:addons/dm_receipt/static/src/settings/schema.js:0
-msgid "RECEIPT NO."
-msgstr "NOMOR STRUK"
 
 #. module: dm_receipt
 #. odoo-javascript

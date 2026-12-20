@@ -88,7 +88,7 @@
             </t>
             <!-- Source Doc No. goes on the side that keeps the letterhead shorter (left on a tie). Estimate only.
                  Widths 29/33/20/15 = 46 left or 32 right characters minus "Source Doc No. : " (17), "Ships from : " (13),
-                 "Validator : " (12): keep them in step with the labels and block right="40". -->
+                 "Validator : " (12), the Indonesian labels are as long: keep them in step with the labels and block right="40". -->
             <t t-if="between and o.origin">
                 <t t-set="nb" t-value="lambda v, w: max(1, -(-len(v or '') // w))"/>
                 <t t-set="letterhead_n" t-value="len(letterhead_line) or 1"/>
@@ -128,8 +128,8 @@
                         </t>
                         <t t-if="between">
                             <!-- label on the first line only -->
-                            <left t-foreach="since_line" t-as="x" t-att-label="'Ships from' if x_first else ''" t-out="x"/>
-                            <left t-foreach="to_line" t-as="x" t-att-label="'Ships to' if x_first else ''" bold="1" t-out="x"/>
+                            <left t-foreach="since_line" t-as="x" t-att-label="('Kirim dari' if idn else 'Ships from') if x_first else ''" t-out="x"/>
+                            <left t-foreach="to_line" t-as="x" t-att-label="('Kirim ke' if idn else 'Ships to') if x_first else ''" bold="1" t-out="x"/>
                             <left t-if="source_left" label="Source Doc No." t-out="o.origin"/>
                         </t>
                         <t t-else="">
@@ -138,7 +138,7 @@
                             <left label="" t-out="', '.join([x for x in [p.street, p.street2, ' '.join([y for y in [p.city, p.state_id.name, p.zip] if y]), p.phone and (tel + p.phone)] if x])"/>
                         </t>
                         <!-- Title and number on separate lines so they do not wrap at cpi="10" -->
-                        <right bold="1" align="right" t-out="'GOODS RECEIPT' if inbound else 'DROPSHIP' if dropship else 'DELIV. SLIP'"/>
+                        <right bold="1" align="right" t-out="('PENERIMAAN BARANG' if inbound else 'DROPSHIP' if dropship else 'SURAT JALAN') if idn else ('GOODS RECEIPT' if inbound else 'DROPSHIP' if dropship else 'DELIV. SLIP')"/>
                         <right bold="1" align="right" t-out="('Internal Transfer ' if internal else 'Receipt ' if inbound else 'No. ') + (o.name or '')"/>
                         <!-- dates are stored in UTC; context_timestamp converts them to the user's time zone -->
                         <right label="Date" t-out="date and context_timestamp(date).strftime(date_fmt) or ''"/>
@@ -151,7 +151,7 @@
                     <column title="No" width="auto" align="right"/>
                     <column title="Code" width="14" flex="1"/>
                     <column title="Description" width="rest"/>
-                    <column t-if="printout_ordered" t-att-title="'Demand' if between else 'Ordered'" width="auto" align="right" format="qty"/>
+                    <column t-if="printout_ordered" t-att-title="('Diminta' if between else 'Dipesan') if idn else ('Demand' if between else 'Ordered')" width="auto" align="right" format="qty"/>
                     <column title="Shipped" width="auto" align="right" format="qty" t-if="printout_delivered"/>
                     <column title="Left" width="auto" align="right" format="qty" t-if="printout_remainder"/>
                     <column title="UoM" width="5"/>
@@ -196,8 +196,8 @@
                 <closing>
                     <stroke/>
                     <block right="60">
-                        <left t-out="'Total items: %s lines' % n_line"/>
-                        <right align="right" t-out="'Printed by: ' + user.name"/>
+                        <left t-out="('Jumlah barang: %s baris' if idn else 'Total items: %s lines') % n_line"/>
+                        <right align="right" t-out="('Dicetak oleh: ' if idn else 'Printed by: ') + user.name"/>
                     </block>
                     <signature height="2">
                         <column>Prepared By</column>

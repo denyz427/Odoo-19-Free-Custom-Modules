@@ -32,7 +32,7 @@ device is known. With POS Smart Search & Backup that holds only if the backup fo
 Data: models x_dm_seal_device, x_dm_seal_memo,
 x_dm_seal_gap, x_dm_seal_check, and fields x_dm_insert_* on POS orders. UNINSTALLING DELETES ALL RECORDS.
 """,
-    "version": "1.3.0",
+    "version": "1.4.0",
     "images": ["static/description/cover.png"],
     "category": "Sales/Point of Sale",
     "depends": ["point_of_sale", "base_automation"],

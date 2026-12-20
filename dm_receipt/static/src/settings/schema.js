@@ -1,6 +1,7 @@
-/** Receipt layout settings for the POS and the Settings dialog (Odoo imports: _t, user), stored as JSON of the non-default
- *  entries in two pos.config fields (data/configuration.xml). Reading never fails: a bad entry falls back to its default,
- *  so the cashier can always print. Only real PNG/JPEG data URLs pass as logo: no entry can load an outside file. */
+/** Receipt layout settings for the POS and the Settings dialog (Odoo imports: _t, user), stored as JSON in two pos.config
+ *  fields (data/configuration.xml): the non-default entries and stored ones left unchanged (saved()). Reading never
+ *  fails: a bad entry falls back to its default, so the cashier can always print. Only real PNG/JPEG data URLs pass as
+ *  logo: no entry can load an outside file. */
 
 import { _t } from "@web/core/l10n/translation";
 import { user } from "@web/core/user";
@@ -8,8 +9,10 @@ import { user } from "@web/core/user";
 export const FIELD_SMALL = "x_dm_receipt_small_settings";
 export const FIELD_BIG = "x_dm_receipt_big_settings";
 export const VERSION = 1;
-// Default column titles and month names follow the user's language: Indonesian users get the ones Indonesian shops print.
+// Default printed texts and month names follow the user's language: Indonesian users get the ones Indonesian shops print.
 export const INDONESIAN = (user.lang || "").startsWith("id");
+// [Indonesian, English] default -> the one of the user's language
+const inLanguage = ([indonesian, english]) => (INDONESIAN ? indonesian : english);
 
 export const CHOICES = {
     align: [["left", "left"], ["center", "center"], ["right", "right"]],
@@ -68,13 +71,13 @@ const areaLogo = (hint) => [
 // Keys of CSS kinds (len/num/fr/align/weight/display) = receipt.scss variable names without "--";
 // their defaults must match receipt.scss (checked by tests).
 export const COLUMN_SMALL = [
-    // [key, default title, name in the dialog]
-    ["code", INDONESIAN ? "KD_BRG" : "ID", "Item code"],
-    ["name", INDONESIAN ? "NM_BRG" : "Name", "Item name"],
-    ["qty", INDONESIAN ? "KTS" : "Qty", "Quantity"],
-    ["price", INDONESIAN ? "HARGA @" : "Price @", "Unit price"],
-    ["amount", INDONESIAN ? "JUMLAH" : "Total", "Line amount"],
-];
+    // [key, default titles of both languages, name in the dialog]
+    ["code", ["KD_BRG", "ID"], "Item code"],
+    ["name", ["NM_BRG", "Name"], "Item name"],
+    ["qty", ["KTS", "Qty"], "Quantity"],
+    ["price", ["HARGA @", "Price @"], "Unit price"],
+    ["amount", ["JUMLAH", "Total"], "Line amount"],
+].map(([k, titles, name]) => [k, inLanguage(titles), name, titles]); // [key, default title, name, both titles]
 
 export const GROUP_SMALL = [
     { title: "General", fields: [
@@ -176,7 +179,8 @@ export const GROUP_SMALL = [
         F("space-date", "Space from the number line", "len", "2mm"),
     ] },
     { title: "10. THANK YOU line", fields: [
-        F("thanks", "Text", "text", "THANK YOU", { max: 40, empty: true, hint: "Empty = this line is not printed" }),
+        F("thanks", "Text", "text", inLanguage(["TERIMA KASIH", "THANK YOU"]), { max: 40, empty: true, hint:
+            "Empty = this line is not printed" }),
         F("font-thanks", "Font size", "len", "11.5pt"),
         F("bold-thanks", "Weight", "weight", "400"),
         F("align-thanks", "Alignment", "align", "center"),
@@ -202,16 +206,16 @@ export const GROUP_SMALL = [
 
 // Large receipt (dot matrix, invoice format)
 export const COLUMN_BIG = [
-    // key, default title, name in the dialog, <column> attributes of the renderer
-    { k: "no", title: "No", name: "Line number", width: "auto", align: "right" },
-    { k: "code", title: "Code", name: "Item code", width: "14" },
-    { k: "name", title: "Product", name: "Item name", width: "rest" },
-    { k: "qty", title: "Qty", name: "Quantity", width: "auto", align: "right", format: "qty" },
-    { k: "sat", title: "UoM", name: "Unit of Measure", width: "5" },
-    { k: "price", title: "Price", name: "Unit price", width: "auto", align: "right", format: "money" },
-    { k: "disc", title: "Disc%", name: "Discount %", width: "auto", align: "right" },
-    { k: "amount", title: "Amount", name: "Line amount", width: "auto", align: "right", format: "money" },
-];
+    // key, default titles of both languages, name in the dialog, <column> attributes of the renderer
+    { k: "no", titles: ["No", "No"], name: "Line number", width: "auto", align: "right" },
+    { k: "code", titles: ["Kode", "Code"], name: "Item code", width: "14" },
+    { k: "name", titles: ["Nama Barang", "Product"], name: "Item name", width: "rest" },
+    { k: "qty", titles: ["Qty", "Qty"], name: "Quantity", width: "auto", align: "right", format: "qty" },
+    { k: "sat", titles: ["Sat", "UoM"], name: "Unit of Measure", width: "5" },
+    { k: "price", titles: ["Harga", "Price"], name: "Unit price", width: "auto", align: "right", format: "money" },
+    { k: "disc", titles: ["Disc%", "Disc%"], name: "Discount %", width: "auto", align: "right" },
+    { k: "amount", titles: ["Jumlah", "Amount"], name: "Line amount", width: "auto", align: "right", format: "money" },
+].map((c) => ({ ...c, title: inLanguage(c.titles) }));
 
 // Each column has three entries: k = title (empty = not printed), show, cashier = cashier name on its signature line.
 export const COLUMN_SIGN = [
@@ -240,7 +244,7 @@ export const GROUP_BIG = [
         F("cust_tax_id", "Tax ID", "bool", false),
     ] },
     { title: "Right letterhead", fields: [
-        F("title", "Document title", "text", "RECEIPT NO.", { max: 30 }),
+        F("title", "Document title", "text", inLanguage(["NOMOR STRUK", "RECEIPT NO."]), { max: 30 }),
         F("invoice", "Print Invoice No. when there is an invoice", "bool", true),
         F("cashier", "Print cashier name", "bool", true),
     ] },
@@ -365,6 +369,7 @@ function tidyCss(f, raw) {
 
 // Payment method name rules
 const tight = (t) => String(t).split(/\s+/).filter(Boolean).join(" ");
+const cleanTitle = (raw) => tight(String(raw ?? "").replace(/[\u0000-\u001f\u007f]/g, " ")).slice(0, 20);
 
 /** Rule text -> [{prefix: [...], replace: {...}}, list of errors]. */
 export function parseNameMethod(text) {
@@ -407,10 +412,13 @@ export function tidyColumn(value, column) {
     const source = value && typeof value === "object" && !Array.isArray(value) ? value : {};
     const result = {};
     for (const k of column) {
-        const [key, preset] = Array.isArray(k) ? k : [k.k, k.title];
+        const [key, preset, titles] = Array.isArray(k) ? [k[0], k[1], k[3]] : [k.k, k.title, k.titles];
         const content = source[key] && typeof source[key] === "object" ? source[key] : {};
-        const title = tight(String(content.title ?? "").replace(/[\u0000-\u001f\u007f]/g, " ")).slice(0, 20) || preset;
-        result[key] = { title, show: content.show !== false };
+        const show = content.show !== false;
+        const typed = cleanTitle(content.title);
+        // A hidden column is saved with the title its dialog showed: a default of either language follows the user's language.
+        const title = !show && titles.includes(typed) ? preset : typed || preset;
+        result[key] = { title, show };
     }
     if (!Object.values(result).some((v) => v.show)) {
         for (const v of Object.values(result)) v.show = true;
@@ -474,18 +482,31 @@ export function loadBig(text) {
 
 const columnSame = (a, b) => a.title === b.title && a.show === b.show;
 
-/** Text saved to the field: only non-default entries; false when all are default (field emptied). */
-export function saved(s, kind) {
+/** Text saved to the field: the non-default entries, plus the unchanged entries of `stored` (the field's text before),
+ *  since a typed text can equal the default of this user's language. False when nothing is left (field emptied). */
+export function saved(s, kind, stored = "") {
     const fields = kind === "large" ? AREA_BIG : AREA_SMALL;
     const column = kind === "large" ? COLUMN_BIG : COLUMN_SMALL;
     const preset = tidyColumn({}, column);
+    const before = readJson(stored);
+    const columnBefore = before.column && typeof before.column === "object" ? before.column : {};
+    const unchanged = (f) => {
+        if (!Object.prototype.hasOwnProperty.call(before, f.k)) return false;
+        try {
+            return tidy(f, before[f.k]) === s.v[f.k];
+        } catch {
+            return false;
+        }
+    };
     const out = {};
     for (const f of fields) {
-        if (s.v[f.k] !== f.preset) out[f.k] = s.v[f.k];
+        if (s.v[f.k] !== f.preset || unchanged(f)) out[f.k] = s.v[f.k];
     }
     const col = {};
     for (const [k, content] of Object.entries(s.column)) {
-        if (!columnSame(content, preset[k])) col[k] = { title: content.title, show: content.show };
+        const old = columnBefore[k];
+        const keptShown = Boolean(old && typeof old === "object") && old.show !== false && cleanTitle(old.title) === content.title;
+        if (!columnSame(content, preset[k]) || keptShown) col[k] = { title: content.title, show: content.show };
     }
     if (Object.keys(col).length) out.column = col;
     return Object.keys(out).length ? JSON.stringify({ v: VERSION, ...out }) : false;

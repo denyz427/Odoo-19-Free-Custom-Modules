@@ -6,11 +6,16 @@ import { translatedTerms } from "@web/core/l10n/translation";
 import { jsToPyLocale } from "@web/core/l10n/utils";
 import { registry } from "@web/core/registry";
 import { user } from "@web/core/user";
+import { sprintf } from "@web/core/utils/strings";
 
 const MODULE = "dm_transaction_seal";
 const LANGUAGES = ["id"]; // one per i18n/<language>.po; users of other languages make no request
 const TIMEOUT_MS = 5000; // start-up waits for this request
 const cacheKey = (lang) => `${MODULE}.translations.${lang}`;
+
+// A text stored in a record: this module's own translation, else English. Not _t(): for a language without a file
+// here it takes another module's translation (French "Total : %s" from the POS), mixing languages in one record.
+export const storedText = (text, ...values) => sprintf(translatedTerms[MODULE]?.[text] ?? text, ...values);
 
 async function fetchTerms(lang) {
     const controller = new AbortController();

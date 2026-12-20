@@ -67,7 +67,7 @@
 
     <h2>What it adds and what an uninstall removes</h2>
     <ul>
-        <li>Three fields on the POS: the <strong>Large receipt (dot matrix)</strong> option and two text fields holding the small and large layout settings. Only values that differ from the defaults are stored.</li>
+        <li>Three fields on the POS: the <strong>Large receipt (dot matrix)</strong> option and two text fields holding the small and large layout settings. Only values changed from the defaults are stored.</li>
         <li>One matching field on the Settings page and one change to the Settings screen.</li>
         <li>Duplicating a POS copies its receipt settings.</li>
         <li>An uninstall removes the three fields and the layout settings stored in them.</li>
@@ -81,15 +81,15 @@
         <li>Amounts are printed with the decimal places of the POS currency, always shown, also for whole amounts: for example 1,250,000.00 with 2 decimal places (the US dollar or the euro), 3 for the Kuwaiti dinar and none for the Japanese yen. Unit prices are rounded to the same decimal places. When the POS currency cannot be read, amounts are printed with 2 decimal places. The thousands separator, the decimal sign and the dates on the large receipt follow the language of the logged-in user. No currency symbol is printed.</li>
         <li>Odoo takes the decimal places of a currency from its <strong>Rounding Factor</strong> (Accounting &gt; Configuration &gt; Currencies) and does not allow a coarser Rounding Factor once the currency has accounting entries, so set it before the first sale.</li>
         <li>The amount in words on the large receipt is in English, or in Indonesian for users whose language is Indonesian. It uses the currency's unit and subunit names (the <strong>Currency Unit</strong> and <strong>Currency Subunit</strong> of the currency, for example &quot;Dollars&quot; and &quot;Cents&quot;). Without a unit name the currency code is printed instead, and without a subunit name the fraction is written as digits, for example 50/100.</li>
-        <li>The default column titles are <code>ID</code>, <code>Name</code>, <code>Qty</code>, <code>Price @</code> and <code>Total</code>, and the dates on the small receipt use English month names. For a cashier whose language is Indonesian they are <code>KD_BRG</code>, <code>NM_BRG</code>, <code>KTS</code>, <code>HARGA @</code>, <code>JUMLAH</code> and Indonesian month names. Titles can be changed in the layout. In text mode DmPOS prints two fixed lines in English for every language: &quot;Disc. 10%&quot; and &quot;Total items bought&quot;.</li>
-        <li>On the small receipt a tax line carries the name of Odoo's tax group, or &quot;Tax&quot; when there is none. The large receipt prints the label &quot;Tax&quot;.</li>
+        <li>The default column titles of the small receipt are <code>ID</code>, <code>Name</code>, <code>Qty</code>, <code>Price @</code> and <code>Total</code>, and the dates on the small receipt use English month names. For a cashier whose language is Indonesian they are <code>KD_BRG</code>, <code>NM_BRG</code>, <code>KTS</code>, <code>HARGA @</code>, <code>JUMLAH</code> and Indonesian month names. The other default texts switch the same way: <code>THANK YOU</code> (<code>TERIMA KASIH</code>), and on the large receipt the title <code>RECEIPT NO.</code> (<code>NOMOR STRUK</code>) and the column titles <code>Code</code>, <code>Product</code>, <code>UoM</code>, <code>Price</code> and <code>Amount</code> (<code>Kode</code>, <code>Nama Barang</code>, <code>Sat</code>, <code>Harga</code>, <code>Jumlah</code>); <code>No</code>, <code>Qty</code>, <code>Disc%</code> and the signature titles such as <code>Prepared By</code> are the same in both languages. Titles and texts can be changed in the layout: a changed one prints as typed for every language, also after a user with another language applies the layout again, and one left at its default follows each cashier's language. <strong>Restore defaults</strong> sets them all back to the defaults. In text mode DmPOS prints two fixed lines in English for every language: &quot;Disc. 10%&quot; and &quot;Total items bought&quot;.</li>
+        <li>On the small receipt a tax line carries the name of Odoo's tax group, or &quot;Tax&quot; when there is none. The large receipt prints the label &quot;Tax&quot;. For users whose language is Indonesian both print &quot;PPN&quot; in place of &quot;Tax&quot;.</li>
         <li><strong>Apply to: All POS</strong> overwrites the layout of every POS, archived ones included, and becomes the default for new POS.</li>
         <li>After an uninstall the POS prints Odoo's standard receipt again.</li>
         <li>The layout dialogs write to the POS only when <strong>Apply</strong> is clicked; the Save button of the Settings page does not change them.</li>
     </ul>
 
     <h2>Languages</h2>
-    <p>English. Screens, default column titles, payment method names and the amount in words are in Indonesian for users whose language is Indonesian.</p>
+    <p>English. Screens, the default titles and texts of the receipt layouts (except the signature titles), payment method names and the amount in words are in Indonesian for users whose language is Indonesian.</p>
 
     <h2>Questions and answers</h2>
     <dl>

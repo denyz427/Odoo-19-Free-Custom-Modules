@@ -619,6 +619,22 @@ msgid "Vendor Bill without Payments (PDF DM)"
 msgstr "Tagihan Vendor tanpa Pembayaran (PDF DM)"
 
 #. module: dm_invoice_do_format
+#: model:ir.actions.report,print_report_name:dm_invoice_do_format.action_report_bill
+#: model:ir.actions.report,print_report_name:dm_invoice_do_format.action_report_bill_without_pay
+msgid "'%s - %s' % ('Vendor Credit Note' if object.move_type == 'in_refund' else 'Vendor Bill', object.name)"
+msgstr "'%s - %s' % ('Nota Kredit Vendor' if object.move_type == 'in_refund' else 'Tagihan Vendor', object.name)"
+
+#. module: dm_invoice_do_format
+#: model:ir.actions.report,print_report_name:dm_invoice_do_format.action_report_po
+msgid "'%s - %s' % ('Purchase Order' if object.state == 'purchase' else 'Request for Quotation', object.name)"
+msgstr "'%s - %s' % ('Pesanan Pembelian' if object.state == 'purchase' else 'Permintaan Penawaran', object.name)"
+
+#. module: dm_invoice_do_format
+#: model:ir.actions.report,print_report_name:dm_invoice_do_format.action_report_rfq
+msgid "'Request for Quotation - %s' % object.name"
+msgstr "'Permintaan Penawaran - %s' % object.name"
+
+#. module: dm_invoice_do_format
 #: model:ir.actions.report,name:dm_invoice_do_format.dm_report_bill
 msgid "Print Bill (Dot Matrix)"
 msgstr "Cetak Tagihan (Dot Matrix)"

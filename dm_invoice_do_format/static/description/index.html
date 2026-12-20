@@ -129,10 +129,15 @@
       Indonesian. The default warehouse letterhead says &quot;Telp:&quot; when the company is in Indonesia or its
       contact's language is Indonesian.</li>
     <li>The invoice footer is empty by default. For companies in Indonesia it starts with a 14-day no-return notice,
-      set once at the first import, which can be changed or cleared.</li>
-    <li>Some fixed texts written by the templates, such as SALES INVOICE, In words, Total items and Printed by, are printed
-      in English for every language; other labels, such as Client, Date and RETURN, are printed in Indonesian when the
-      page is printed in Indonesian (dot matrix: the language of the user who prints; PDF: the language of the document).</li>
+      set once at the first import, which can be changed or cleared. The notice is in Indonesian when the user who
+      imports the app uses Indonesian, and in English otherwise.</li>
+    <li>The texts this app prints are in English, and in Indonesian when the page is printed in Indonesian (dot matrix:
+      the language of the user who prints; PDF: the language of the document): titles such as SALES INVOICE /
+      FAKTUR PENJUALAN, labels such as Client / Kepada, In words / Terbilang, Total items / Jumlah barang and Printed by /
+      Dicetak oleh.
+      The signature labels (Prepared By, Received By and so on), Sales, Vendor, No. PO, Validator, Order, Qty, Disc%,
+      TOTAL, DROPSHIP and the "Internal Transfer &lt;number&gt;" / "Receipt &lt;number&gt;" line of dot matrix transfers
+      are printed in English in every language.</li>
     <li>The company logo is printed on sales PDFs only when <strong>Company logo</strong> or a custom logo is chosen per
       warehouse and document.</li>
     <li>The Sales (Employee) drop-down offers employees of all the user's companies, but <strong>Search More...</strong>
@@ -142,8 +147,10 @@
   </ul>
 
   <h2>Languages</h2>
-  <p>English. Screens are also shown in Bahasa Indonesia for users with that language, and the amount in words on dot
-    matrix pages is in Indonesian for those users and in English for everyone else.</p>
+  <p>English. Screens are also shown in Bahasa Indonesia for users with that language. Dot matrix pages, including the
+    amount in words, are in Indonesian for those users, and the texts this app adds to PDF documents are in Indonesian
+    when the document's language is Indonesian. In every other language they are in English. A few printed words stay
+    English in every language: see the list under Good to know.</p>
 
   <h2>Questions and answers</h2>
   <dl>
@@ -158,8 +165,10 @@
       width). The PDF layouts print on any printer that takes that paper.</dd>
     <dt>Which countries, languages and currencies does it support?</dt>
     <dd>Any country and any currency: amounts use the document currency's decimals and the number and date format of
-      the language. Screens and the amount in words are in English, and in Indonesian for users whose language is
-      Indonesian. Dot matrix pages print Latin-script text only.</dd>
+      the language. Screens and dot matrix pages are in English, and in Indonesian for users whose language is
+      Indonesian; the texts this app adds to PDF documents follow the document's language in the same way. A few
+      printed words, such as the signature labels, stay English in every language (listed under Good to know). Dot
+      matrix pages print Latin-script text only.</dd>
     <dt>What does it not do?</dt>
     <dd>It does not change any amount or document: it only prints them. It does not print non-Latin scripts on dot
       matrix, and it does not print Point of Sale receipts (the free app POS Receipt Layout does that).</dd>

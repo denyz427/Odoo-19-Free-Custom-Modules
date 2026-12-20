@@ -1,6 +1,6 @@
 {
     "name": "POS Receipt Layout",
-    "version": "21.10.0",
+    "version": "21.11.0",
     "images": ["static/description/cover.png"],
     "category": "Sales/Point of Sale",
     "summary": "POS receipt design in a classic layout, set in Settings with a live preview; text mode and dot matrix receipt print through the free DmPOS Windows app",

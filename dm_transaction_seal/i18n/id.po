@@ -170,6 +170,108 @@ msgid "Transaction Seal is not active yet"
 msgstr "Segel Transaksi belum aktif"
 
 #. module: dm_transaction_seal
+#. odoo-javascript
+#: code:addons/dm_transaction_seal/static/src/seal/seal.js:0
+msgid "POS data in this browser was removed since the POS was last opened (Reload Data or site data removed)."
+msgstr "Data POS di browser ini dihapus sejak POS terakhir dibuka (Muat Ulang Data atau data situs dihapus)."
+
+#. module: dm_transaction_seal
+#. odoo-javascript
+#: code:addons/dm_transaction_seal/static/src/seal/seal.js:0
+msgid "discount %s%%"
+msgstr "diskon %s%%"
+
+#. module: dm_transaction_seal
+#. odoo-javascript
+#: code:addons/dm_transaction_seal/static/src/seal/seal.js:0
+msgid "Total: %s"
+msgstr "Total: %s"
+
+#. module: dm_transaction_seal
+#. odoo-javascript
+#: code:addons/dm_transaction_seal/static/src/seal/seal.js:0
+msgid "Paid: %s"
+msgstr "Bayar: %s"
+
+#. module: dm_transaction_seal
+#. odoo-javascript
+#: code:addons/dm_transaction_seal/static/src/seal/seal.js:0
+msgid "Customer: %s"
+msgstr "Pelanggan: %s"
+
+#. module: dm_transaction_seal
+#. odoo-javascript
+#: code:addons/dm_transaction_seal/static/src/seal/seal.js:0
+msgid "Transaction"
+msgstr "Transaksi"
+
+#. module: dm_transaction_seal
+#. odoo-javascript
+#: code:addons/dm_transaction_seal/static/src/seal/seal.js:0
+msgid "The server no longer knows this device (module reinstalled or database replaced)."
+msgstr "Server tidak mengenal perangkat ini lagi (modul diinstal ulang atau database diganti)."
+
+#. module: dm_transaction_seal
+#. odoo-javascript
+#: code:addons/dm_transaction_seal/static/src/seal/seal.js:0
+msgid "Registered again (server data lost)"
+msgstr "Didaftarkan ulang (data server hilang)"
+
+#. module: dm_transaction_seal
+#. odoo-javascript
+#: code:addons/dm_transaction_seal/static/src/seal/seal.js:0
+msgid "Receipt %s"
+msgstr "Struk %s"
+
+#. module: dm_transaction_seal
+#. odoo-javascript
+#: code:addons/dm_transaction_seal/static/src/seal/seal.js:0
+msgid "File: %s"
+msgstr "File: %s"
+
+#. module: dm_transaction_seal
+#. odoo-javascript
+#: code:addons/dm_transaction_seal/static/src/seal/seal.js:0
+msgid "The device that made the file is unknown to the server (its key was never sent)."
+msgstr "Perangkat pembuat file tidak dikenal server (kuncinya belum pernah terkirim)."
+
+#. module: dm_transaction_seal
+#. odoo-javascript
+#: code:addons/dm_transaction_seal/static/src/seal/seal.js:0
+msgid "The seal signature does not match: the seal in the file was changed."
+msgstr "Tanda tangan segel tidak cocok: segel di file diubah."
+
+#. module: dm_transaction_seal
+#. odoo-javascript
+#: code:addons/dm_transaction_seal/static/src/seal/seal.js:0
+msgid "The file contents differ from the record made at payment on the server."
+msgstr "Isi file berbeda dengan catatan saat bayar yang ada di server."
+
+#. module: dm_transaction_seal
+#. odoo-javascript
+#: code:addons/dm_transaction_seal/static/src/seal/seal.js:0
+msgid "File without a seal (made before the Transaction Seal was active, or its seal was removed)."
+msgstr "File tanpa segel (dibuat sebelum Segel Transaksi aktif, atau segelnya dihapus)."
+
+#. module: dm_transaction_seal
+#. odoo-javascript
+#: code:addons/dm_transaction_seal/static/src/seal/seal.js:0
+msgid "The seal in the file is not for this transaction."
+msgstr "Segel di file bukan untuk transaksi ini."
+
+#. module: dm_transaction_seal
+#. odoo-javascript
+#: code:addons/dm_transaction_seal/static/src/seal/seal.js:0
+msgid "The order contents in the file were changed after payment."
+msgstr "Isi order di file diubah setelah dibayar."
+
+#. module: dm_transaction_seal
+#. odoo-javascript
+#: code:addons/dm_transaction_seal/static/src/seal/seal.js:0
+msgid "The seal in the file was changed (data fingerprint does not match)."
+msgstr "Segel di file diubah (sidik data tidak cocok)."
+
+#. module: dm_transaction_seal
 #: model:base.automation,name:dm_transaction_seal.automation_insertion_order
 #: model:ir.actions.server,name:dm_transaction_seal.action_insertion_order
 msgid "DM POS: inserted orders only by the Administrator"
@@ -709,16 +811,22 @@ msgid "Open"
 msgstr "Terbuka"
 
 #. module: dm_transaction_seal
+#. odoo-javascript
+#: code:addons/dm_transaction_seal/static/src/seal/seal.js:0
 #: model:ir.model.fields.selection,name:dm_transaction_seal.selection_x_dm_seal_memo__x_kind_browser
 msgid "Opened in a browser that is not allowed"
 msgstr "Dibuka di browser yang tidak diizinkan"
 
 #. module: dm_transaction_seal
+#. odoo-javascript
+#: code:addons/dm_transaction_seal/static/src/seal/seal.js:0
 #: model:ir.model.fields.selection,name:dm_transaction_seal.selection_x_dm_seal_memo__x_kind_code_odoo
 msgid "Odoo device code changed"
 msgstr "Kode perangkat Odoo berubah"
 
 #. module: dm_transaction_seal
+#. odoo-javascript
+#: code:addons/dm_transaction_seal/static/src/seal/seal.js:0
 #: model:ir.model.fields.selection,name:dm_transaction_seal.selection_x_dm_seal_memo__x_kind_conn
 msgid "Replaces an old device"
 msgstr "Menggantikan perangkat lama"
@@ -729,11 +837,15 @@ msgid "Inserted order (Administrator)"
 msgstr "Pesanan sisipan (Administrator)"
 
 #. module: dm_transaction_seal
+#. odoo-javascript
+#: code:addons/dm_transaction_seal/static/src/seal/seal.js:0
 #: model:ir.model.fields.selection,name:dm_transaction_seal.selection_x_dm_seal_memo__x_kind_offline
 msgid "Offline period"
 msgstr "Periode offline"
 
 #. module: dm_transaction_seal
+#. odoo-javascript
+#: code:addons/dm_transaction_seal/static/src/seal/seal.js:0
 #: model:ir.model.fields.selection,name:dm_transaction_seal.selection_x_dm_seal_memo__x_kind_reset
 msgid "Data reload"
 msgstr "Muat ulang data"
@@ -749,6 +861,8 @@ msgid "Sale"
 msgstr "Penjualan"
 
 #. module: dm_transaction_seal
+#. odoo-javascript
+#: code:addons/dm_transaction_seal/static/src/seal/seal.js:0
 #: model:ir.model.fields.selection,name:dm_transaction_seal.selection_x_dm_seal_memo__x_kind_start
 msgid "New key"
 msgstr "Kunci baru"

@@ -166,6 +166,8 @@
             <!-- dates and the decimal point in the document language (the vendor's; none: the printing user's) -->
             <t t-set="dm_lang" t-value="o.env['res.lang'].search([('code', '=', o.env.context.get('lang') or user.lang)], limit=1)"/>
             <t t-set="dm_date_fmt" t-value="dm_lang.date_format or '%m/%d/%Y'"/>
+            <!-- fixed texts below (Indonesian when idn) in the language of Odoo's labels on the page: the vendor's; none: English -->
+            <t t-set="idn" t-value="(o.env.context.get('lang') or '').startswith('id')"/>
             <t t-call="dm_invoice_do_format.dm_compact_style"/>
             <t t-call="dm_invoice_do_format.dm_purchase_style"/>
             <div class="page">
@@ -178,7 +180,7 @@
                 <t t-set="dm_warehouse" t-value="dm_po.picking_type_id.warehouse_id if len(dm_po.picking_type_id.warehouse_id) == 1 else False"/>
                 <t t-set="dm_kind" t-value="'rbill' if receipt_credit else 'bill'"/>
                 <t t-set="dm_refund" t-value="receipt_credit"/>
-                <t t-set="dm_title" t-value="'VENDOR CREDIT NOTE' if receipt_credit else 'VENDOR BILL'"/>
+                <t t-set="dm_title" t-value="('NOTA KREDIT VENDOR' if receipt_credit else 'TAGIHAN VENDOR') if idn else ('VENDOR CREDIT NOTE' if receipt_credit else 'VENDOR BILL')"/>
                 <t t-set="dm_title_no" t-value="o.name"/>
                 <!-- Credit note: the original bill number; the reason from the wizard is stored in Reference as
                      "Reversal of: <bill no.>, <reason>" (same as customer invoices) -->
@@ -187,10 +189,10 @@
                 <t t-set="dm_vendor" t-value="o.partner_id.commercial_partner_id"/>
                 <t t-set="dm_vendor_address" t-value="o.partner_id if (o.partner_id.street or o.partner_id.city) else dm_vendor"/>
                 <t t-set="dm_info" t-value="[x for x in [
-                    ('Date', o.invoice_date and o.invoice_date.strftime(dm_date_fmt) or ''),
-                    ('Due Date', o.invoice_date_due.strftime(dm_date_fmt) if o.invoice_date_due and not receipt_credit else ''),
-                    ('Vendor Code', dm_vendor.ref or ''),
-                    ('Reference', (origin if receipt_credit and origin else o.ref) or ''),
+                    ('Tanggal' if idn else 'Date', o.invoice_date and o.invoice_date.strftime(dm_date_fmt) or ''),
+                    ('Jatuh Tempo' if idn else 'Due Date', o.invoice_date_due.strftime(dm_date_fmt) if o.invoice_date_due and not receipt_credit else ''),
+                    ('Kode Vendor' if idn else 'Vendor Code', dm_vendor.ref or ''),
+                    ('Referensi' if idn else 'Reference', (origin if receipt_credit and origin else o.ref) or ''),
                     ('No. PO', ', '.join(dm_po.mapped('name')))] if x[1]]"/>
                 <t t-call="dm_invoice_do_format.dm_purchase_band"/>
 
@@ -235,20 +237,20 @@
                 </table>
 
                 <!-- Total Discount = all line reductions: qty x Price x Disc. Total %, same as customer invoices. -->
-                <t t-set="dm_total" t-value="[('Total Discount', o.currency_id.round(sum([l.quantity * l.price_unit * l.discount / 100.0 for l in line_product])), '')]
-                    + ([('Untaxed Amount', o.amount_untaxed, ''), ('Taxes', o.amount_tax, '')] if o.amount_tax else [])
+                <t t-set="dm_total" t-value="[('Total Diskon' if idn else 'Total Discount', o.currency_id.round(sum([l.quantity * l.price_unit * l.discount / 100.0 for l in line_product])), '')]
+                    + ([('Jumlah sebelum Pajak' if idn else 'Untaxed Amount', o.amount_untaxed, ''), ('Pajak' if idn else 'Taxes', o.amount_tax, '')] if o.amount_tax else [])
                     + [('Total', o.amount_total, 'dm-bold dm-stroke')]"/>
                 <t t-if="using_pay and o.payment_state != 'invoicing_legacy'">
                     <t t-set="payment" t-value="[pb for pb in (o.sudo().invoice_payments_widget and o.sudo().invoice_payments_widget['content'] or []) if pb['is_exchange'] == 0]"/>
                     <t t-foreach="payment" t-as="pb">
-                        <t t-set="dm_total" t-value="dm_total + [(('Reversed on ' if pb['is_refund'] else 'Paid on ') + (pb['date'].strftime(dm_date_fmt) if pb['date'] else ''), pb['amount'], '')]"/>
+                        <t t-set="dm_total" t-value="dm_total + [((('Di-reverse pada ' if pb['is_refund'] else 'Dibayar pada ') if idn else ('Reversed on ' if pb['is_refund'] else 'Paid on ')) + (pb['date'].strftime(dm_date_fmt) if pb['date'] else ''), pb['amount'], '')]"/>
                     </t>
-                    <t t-if="payment" t-set="dm_total" t-value="dm_total + [('Amount Due', o.amount_residual, 'dm-bold')]"/>
+                    <t t-if="payment" t-set="dm_total" t-value="dm_total + [('Jumlah Belum Dibayar' if idn else 'Amount Due', o.amount_residual, 'dm-bold')]"/>
                 </t>
                 <t t-set="bank" t-value="o.partner_bank_id"/>
                 <t t-set="dm_note" t-value="[x for x in [
-                    reason and ('Return reason: ' + reason),
-                    bank and ('Recipient Bank: ' + ', '.join([y for y in [bank.bank_id.name, bank.acc_number, bank.acc_holder_name and ('account holder ' + bank.acc_holder_name)] if y])),
+                    reason and (('Alasan Retur: ' if idn else 'Return reason: ') + reason),
+                    bank and (('Bank Penerima: ' if idn else 'Recipient Bank: ') + ', '.join([y for y in [bank.bank_id.name, bank.acc_number, bank.acc_holder_name and (('a.n. ' if idn else 'account holder ') + bank.acc_holder_name)] if y])),
                     ] if x]"/>
                 <div t-if="not is_html_empty(o.narration)" class="mb-2" t-field="o.narration"/>
                 <t t-call="dm_invoice_do_format.dm_purchase_closing"/>
@@ -263,6 +265,7 @@
             <!-- as in dm_pdf_bill_document -->
             <t t-set="dm_lang" t-value="o.env['res.lang'].search([('code', '=', o.env.context.get('lang') or user.lang)], limit=1)"/>
             <t t-set="dm_date_fmt" t-value="dm_lang.date_format or '%m/%d/%Y'"/>
+            <t t-set="idn" t-value="(o.env.context.get('lang') or '').startswith('id')"/>
             <t t-call="dm_invoice_do_format.dm_compact_style"/>
             <t t-call="dm_invoice_do_format.dm_purchase_style"/>
             <div class="page">
@@ -272,18 +275,18 @@
                 <t t-set="rfq" t-value="o.state != 'purchase' or not using_price"/>
                 <t t-set="dm_warehouse" t-value="o.sudo().picking_type_id.warehouse_id"/>
                 <t t-set="dm_kind" t-value="'po'"/>
-                <t t-set="dm_title" t-value="'REQUEST FOR QUOTATION' if rfq else 'PURCHASE ORDER'"/>
+                <t t-set="dm_title" t-value="('PERMINTAAN PENAWARAN' if rfq else 'PESANAN PEMBELIAN') if idn else ('REQUEST FOR QUOTATION' if rfq else 'PURCHASE ORDER')"/>
                 <t t-set="dm_title_no" t-value="o.name"/>
                 <t t-set="dm_vendor" t-value="o.partner_id.commercial_partner_id"/>
                 <t t-set="dm_vendor_address" t-value="o.partner_id if (o.partner_id.street or o.partner_id.city) else dm_vendor"/>
                 <!-- date_order / date_approve / date_planned are stored in UTC: context_timestamp converts to the user's time zone -->
                 <t t-set="dm_info" t-value="[x for x in [
-                    ('Order Deadline', context_timestamp(o.date_order).strftime(dm_date_fmt)) if rfq and o.date_order else
-                        ('Date', context_timestamp(o.date_approve or o.date_order).strftime(dm_date_fmt) if (o.date_approve or o.date_order) else ''),
-                    ('Expected Arrival', context_timestamp(o.date_planned).strftime(dm_date_fmt) if o.date_planned else ''),
-                    ('Payment Terms', o.payment_term_id.name or ''),
-                    ('Buyer', o.user_id.name or ''),
-                    ('Vendor Reference', o.partner_ref or '')] if x[1]]"/>
+                    ('Batas Penawaran' if idn else 'Order Deadline', context_timestamp(o.date_order).strftime(dm_date_fmt)) if rfq and o.date_order else
+                        ('Tanggal' if idn else 'Date', context_timestamp(o.date_approve or o.date_order).strftime(dm_date_fmt) if (o.date_approve or o.date_order) else ''),
+                    ('Rencana Terima' if idn else 'Expected Arrival', context_timestamp(o.date_planned).strftime(dm_date_fmt) if o.date_planned else ''),
+                    ('Termin' if idn else 'Payment Terms', o.payment_term_id.name or ''),
+                    ('Pembeli' if idn else 'Buyer', o.user_id.name or ''),
+                    ('Ref. Vendor' if idn else 'Vendor Reference', o.partner_ref or '')] if x[1]]"/>
                 <t t-call="dm_invoice_do_format.dm_purchase_band"/>
 
                 <t t-set="line_product" t-value="o.order_line.filtered(lambda l: not l.display_type)"/>
@@ -330,8 +333,8 @@
                 <t t-set="dm_total" t-value="[]"/>
                 <t t-if="using_price">
                     <!-- same as the vendor bill above: change both -->
-                    <t t-set="dm_total" t-value="[('Total Discount', o.currency_id.round(sum([l.product_qty * l.price_unit * l.discount / 100.0 for l in line_product])), '')]
-                        + ([('Untaxed Amount', o.amount_untaxed, ''), ('Taxes', o.amount_tax, '')] if o.amount_tax else [])
+                    <t t-set="dm_total" t-value="[('Total Diskon' if idn else 'Total Discount', o.currency_id.round(sum([l.product_qty * l.price_unit * l.discount / 100.0 for l in line_product])), '')]
+                        + ([('Jumlah sebelum Pajak' if idn else 'Untaxed Amount', o.amount_untaxed, ''), ('Pajak' if idn else 'Taxes', o.amount_tax, '')] if o.amount_tax else [])
                         + [('Total', o.amount_total, 'dm-bold dm-stroke')]"/>
                 </t>
                 <t t-set="dm_note" t-value="[]"/>

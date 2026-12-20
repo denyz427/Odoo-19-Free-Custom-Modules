@@ -15,7 +15,7 @@
         <field name="copied" eval="True"/>
     </record>
 
-    <!-- Layout settings: JSON with only the entries that differ from the defaults. -->
+    <!-- Layout settings: JSON with the entries that differ from the defaults and stored ones left unchanged. -->
     <record id="field_pos_config_x_dm_receipt_small_settings" model="ir.model.fields">
         <field name="name">x_dm_receipt_small_settings</field>
         <field name="model">pos.config</field>

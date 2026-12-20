@@ -4,6 +4,7 @@
 import { markRaw } from "@odoo/owl";
 import { formatCurrency } from "@web/core/currency";
 import { serializeDateTime } from "@web/core/l10n/dates";
+import { storedText } from "../translations/translations";
 import { newKeyPair, request, sha256, sign, transaction, verify, withLock } from "./seal_store";
 
 const { DateTime } = luxon;
@@ -19,14 +20,16 @@ const HOLD_FOR_ORDER_MS = 10 * 60000; // a sale's record waits at most this long
 const SEAL_KEEP_MS = 2 * 86400000; // seals of uploaded sales are kept this long for rebuilt backups
 const PRUNE_EVERY_MS = 3600000;
 const CHECK_LOCK = "dm_seal_check"; // server checks of backup files and what is made from them, one tab at a time
-const EVENT_NAMES = {
-    start: "New key",
-    resume: "Replaces an old device",
-    reset: "Data reload",
-    offline: "Offline period",
-    code_odoo: "Odoo device code changed",
-    browser: "Opened in a browser that is not allowed",
-};
+// Texts the records store: Indonesian when the POS user's language is Indonesian, otherwise English (storedText)
+const eventName = (kind) =>
+    ({
+        start: storedText("New key"),
+        resume: storedText("Replaces an old device"),
+        reset: storedText("Data reload"),
+        offline: storedText("Offline period"),
+        code_odoo: storedText("Odoo device code changed"),
+        browser: storedText("Opened in a browser that is not allowed"),
+    })[kind];
 
 // What the signature covers; the order data through its hash
 export const canonical = (seal) =>
@@ -258,7 +261,7 @@ export class Seal {
             config_id: this.configId,
             created: Date.now(),
             vals: {
-                x_name: EVENT_NAMES[kind],
+                x_name: eventName(kind),
                 x_kind: kind,
                 x_config_id: this.configId,
                 x_browser: this.browser,
@@ -315,7 +318,7 @@ export class Seal {
         if (!this.createdNow && mark !== identity.key) {
             events.push(
                 this.event("reset", {
-                    note: "POS data in this browser was removed since the POS was last opened (Reload Data or site data removed).",
+                    note: storedText("POS data in this browser was removed since the POS was last opened (Reload Data or site data removed)."),
                 })
             );
         }
@@ -439,14 +442,14 @@ export class Seal {
         const lines = order.lines.map(
             (line) =>
                 `${line.qty} x ${line.getFullProductName?.() || line.full_product_name || line.product_id?.display_name || ""} ` +
-                `@ ${money(line.price_unit)}${line.discount ? ` discount ${line.discount}%` : ""}`
+                `@ ${money(line.price_unit)}${line.discount ? ` ${storedText("discount %s%%", line.discount)}` : ""}`
         );
         const payments = order.payment_ids.map((payment) => `${payment.payment_method_id?.name || ""} ${money(payment.amount)}`);
         return [
             ...lines,
-            `Total: ${money(order.amount_total)}`,
-            `Paid: ${payments.join("; ")}`,
-            ...(order.partner_id ? [`Customer: ${order.partner_id.name}`] : []),
+            storedText("Total: %s", money(order.amount_total)),
+            storedText("Paid: %s", payments.join("; ")),
+            ...(order.partner_id ? [storedText("Customer: %s", order.partner_id.name)] : []),
         ].join("\n");
     }
 
@@ -499,7 +502,7 @@ export class Seal {
             key: seal.key,
             created: Date.now(),
             vals: {
-                x_name: `${seal.ticket || "Transaction"} (#${seal.number})`,
+                x_name: `${seal.ticket || storedText("Transaction")} (#${seal.number})`,
                 x_kind: seal.kind,
                 x_number: seal.number,
                 x_order_uuid: seal.uuid,
@@ -645,10 +648,10 @@ export class Seal {
                 if (baseline !== null) {
                     const again = this.event(
                         "start",
-                        { reason: "The server no longer knows this device (module reinstalled or database replaced).", number_base: baseline },
+                        { reason: storedText("The server no longer knows this device (module reinstalled or database replaced)."), number_base: baseline },
                         { x_lock_public: JSON.stringify(identity.publicJwk) }
                     );
-                    again.vals.x_name = "Registered again (server data lost)";
+                    again.vals.x_name = storedText("Registered again (server data lost)");
                     again.key = identity.key;
                     await this.queueEvents([again]);
                 }
@@ -938,12 +941,12 @@ export class Seal {
                 await orm.create(
                     "x_dm_seal_check",
                     fresh.map(({ item, reason }) => ({
-                        x_name: `Receipt ${item.backup.pos_reference || item.backup.uuid.slice(0, 8)}`,
+                        x_name: storedText("Receipt %s", item.backup.pos_reference || item.backup.uuid.slice(0, 8)),
                         x_device_id: deviceId,
                         x_config_id: Number.isInteger(item.backup.config_id) ? item.backup.config_id : this.configId,
                         x_order_uuid: item.backup.uuid,
                         x_ticket: item.backup.pos_reference || "",
-                        x_reason: `${reason}\nFile: ${item.name}`,
+                        x_reason: `${reason}\n${storedText("File: %s", item.name)}`,
                         x_data_file: JSON.stringify(item.backup.order),
                     }))
                 );
@@ -1017,11 +1020,11 @@ export class Seal {
             const seal = item.backup.seals;
             const key = keys.get(seal.key);
             if (!key) {
-                reasons.set(item, "The device that made the file is unknown to the server (its key was never sent).");
+                reasons.set(item, storedText("The device that made the file is unknown to the server (its key was never sent)."));
             } else if (!(await verify(key, seal.mark_hand, canonical(seal)))) {
-                reasons.set(item, "The seal signature does not match: the seal in the file was changed.");
+                reasons.set(item, storedText("The seal signature does not match: the seal in the file was changed."));
             } else if (latestHash.has(seal.uuid) && latestHash.get(seal.uuid) !== seal.hash) {
-                reasons.set(item, "The file contents differ from the record made at payment on the server.");
+                reasons.set(item, storedText("The file contents differ from the record made at payment on the server."));
             }
         }
         // A sound file of another device (e.g. this browser before its data was wiped) whose record never
@@ -1040,7 +1043,7 @@ export class Seal {
             await orm.create(
                 "x_dm_seal_memo",
                 [...lost.values()].map(({ name, backup: { seals: seal } }) => ({
-                    x_name: `${seal.ticket || "Transaction"} (#${seal.number})`,
+                    x_name: `${seal.ticket || storedText("Transaction")} (#${seal.number})`,
                     x_device_id: deviceOf.get(seal.key),
                     x_kind: seal.kind,
                     x_number: seal.number,
@@ -1063,16 +1066,16 @@ export class Seal {
     async fileProblem(backup) {
         const seal = backup.seals;
         if (!seal || seal.format !== SEAL_FORMAT || typeof seal.data !== "string") {
-            return "File without a seal (made before the Transaction Seal was active, or its seal was removed).";
+            return storedText("File without a seal (made before the Transaction Seal was active, or its seal was removed).");
         }
         if (seal.uuid !== backup.uuid || seal.config_id !== backup.config_id) {
-            return "The seal in the file is not for this transaction.";
+            return storedText("The seal in the file is not for this transaction.");
         }
         if (JSON.stringify(backup.order) !== seal.data) {
-            return "The order contents in the file were changed after payment.";
+            return storedText("The order contents in the file were changed after payment.");
         }
         if ((await sha256(seal.data)) !== seal.hash) {
-            return "The seal in the file was changed (data fingerprint does not match).";
+            return storedText("The seal in the file was changed (data fingerprint does not match).");
         }
         return "";
     }

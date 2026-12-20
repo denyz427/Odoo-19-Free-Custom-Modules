@@ -4,7 +4,7 @@
 |---|---|
 | Technical name | `dm_invoice_do_format` |
 | Title shown in Apps | Dot Matrix Invoice Print |
-| Version | 3.81.0 |
+| Version | 3.82.0 |
 | Depends on | `account`, `stock`, `sale`, `sale_stock`, `purchase`, `hr`, `base_automation` (no custom module is needed) |
 | Works together with (optional) | `dm_discount` (prints its discount label and fixed discount amount; can be installed or uninstalled at any time, no new import of this module needed); `dm_restriction_rules` (adds 3 print rows to its "Extra Rules" dialog and can lock 2 fields); the **DmPOS** app on the user's PC (needed for dot-matrix printing and direct laser printing; see `docs/TECHNICAL-OVERVIEW.md` of the DmPOS repository) |
 | Type | Mixed: XML (paper formats, report templates, fields, settings, 3 automation rules, 12 server actions) + backend JavaScript (dot-matrix layout engine, DmPOS calls, logo widget) |
@@ -34,6 +34,8 @@ The module adds **no new model**; everything is fields on existing models, templ
 | Picking Operations | standard report | Continuous form (no signatures) | — | — |
 | Purchase Order / RFQ | header buttons **Print RFQ** (draft/sent/to approve) / **Print PO** (purchase); the standard "Purchase Order" / "Request for Quotation" reports print the same DM document | **A4 portrait** | gear menu: "Print RFQ (Dot Matrix)", "Print PO (Dot Matrix)", "Dot Matrix Preview" | REQUEST FOR QUOTATION / PURCHASE ORDER (dot matrix: REQUEST FOR QUOTE / PURCHASE ORDER) |
 | Vendor Bill / Vendor Credit Note | header buttons **Print Bill** (posted bill), **Print Bill without Payments** (posted vendor credit note, or posted bill that has a reversal) = A4; the standard "PDF Invoice" / "PDF without Payments" print the same content on continuous form | A4 portrait (buttons) / continuous form (gear menu) | gear menu: "Print Bill (Dot Matrix)", "Print Bill without Payments (Dot Matrix)", "Dot Matrix Preview" | VENDOR BILL / VENDOR CREDIT NOTE |
+
+The titles are shown in English; a page printed in Indonesian prints them in Indonesian (for example FAKTUR PENJUALAN, SURAT JALAN, PESANAN PEMBELIAN), except DROPSHIP (section 13).
 
 Rules for the stock buttons: the dot-matrix buttons of transfers appear when the transfer is **Done**; before that only when the company setting **"Print Delivery Order before validation"** is on (then also in Draft, never when Cancelled). "Dot Matrix Preview" appears exactly when the print button appears.
 
@@ -87,14 +89,14 @@ Same paper, letterhead (`so` of the Sales Order's warehouse), footer and signatu
 Continuous form without signatures. The "Warehouse:" label is printed only when the operation type has a warehouse.
 
 ### 3.6 Purchase documents (A4 portrait)
-Reports `report_po`, `report_rfq`, `report_bill`, `report_bill_without_pay` (file names "Purchase Order - <no.>" / "Request for Quotation - <no.>" / "Vendor Bill - <no.>" / "Vendor Credit Note - <no.>"):
+Reports `report_po`, `report_rfq`, `report_bill`, `report_bill_without_pay` (file names "Purchase Order - <no.>" / "Request for Quotation - <no.>" / "Vendor Bill - <no.>" / "Vendor Credit Note - <no.>"; for users whose language is Indonesian "Pesanan Pembelian - <no.>" / "Permintaan Penawaran - <no.>" / "Tagihan Vendor - <no.>" / "Nota Kredit Vendor - <no.>"):
 - Letterhead **inside the content** (no empty header space): left the per-warehouse text of `po` / `bill` / `rbill` + logo, right the big title and number.
 - Information row on the left (labels above values) and **vendor** on the right above the Disc.% / Amount columns: vendor company name, address if any, Tax ID if any.
 - Vendor bills: columns Description | **Account** (code + name; Odoo 19 hides the code for users without accounting read rights, so it is built from both) | Quantity | Unit Price | Disc.% or Disc <currency symbol> | Amount. The vendor bill's warehouse = warehouse of the PO's receipt operation type (only one; otherwise company name).
 - RFQ (not confirmed): only description and quantity — no prices, discounts or totals.
 - Discounts printed exactly like customer invoices (one column, `x_dm_column_discount`); Amount after all discounts; "Total Discount" in the totals.
 - Signatures **Prepared By** and **Paid By**.
-- Odoo's own gear-menu reports "Purchase Order" / "Request for Quotation" (and the PO header "Print" button) print the same DM documents; their layout changes: letterhead in place of the shipping address, title written in full ("Purchase Order #", "Cancelled Purchase Order #"), quantity column "Quantity", "Payment Terms:" only when filled. Texts written by this module are printed in English, or in Indonesian when the document is printed in Indonesian (`i18n/id.po`).
+- Odoo's own gear-menu reports "Purchase Order" / "Request for Quotation" (and the PO header "Print" button) print the same DM documents; their layout changes: letterhead in place of the shipping address, title written in full ("Purchase Order #", "Cancelled Purchase Order #"), quantity column "Quantity", "Payment Terms:" only when filled. Texts written by this module are printed in English, or in Indonesian when the document is printed in Indonesian (section 13).
 
 ## 4. Dot-matrix printing
 
@@ -172,7 +174,7 @@ Common to all: `<document>` with `height="5.5" width="8.0" lpi="6" margin-top="0
 
 Transit rule for internal transfers and receipts: when the source or destination is a transit location (or an internal location outside the warehouse), the template follows the previous/next transfer until a warehouse location is found (used only if the result is exactly one location). Before validation, the destination is the "Push To" rule of the route that applies to the products (route of the transfer, packaging, product + category, warehouse — the same search Odoo does at validation). If still not found: the location name without the prefix "Transit ke ". Receipts from outside: the supplier/contact ("Receive From").
 
-**Sample page** (an invoice in Indonesian rupiah (IDR) of a company in Indonesia, printed by a user whose language is Indonesian, rendered by the module's own engine with example data; cpi 10 = 80 characters per line, 30 usable lines; labels and column titles shown in English: for a user whose language is Indonesian they print in Indonesian, e.g. Kepada, Tanggal, Jatuh Tempo and Referensi). For a user with English (US) the same invoice prints dates as `12/03/2026`, amounts as `1,946,500.00` and "In words: One Million Nine Hundred Forty-Six Thousand Five Hundred Rupiah"; an invoice in US dollars prints every amount with 2 decimals (`25.00`):
+**Sample page** (an invoice in Indonesian rupiah (IDR) of a company in Indonesia, printed by a user whose language is Indonesian, rendered by the module's own engine with example data; cpi 10 = 80 characters per line, 30 usable lines; the title, labels, column titles and fixed texts shown in English: for a user whose language is Indonesian they print in Indonesian, e.g. FAKTUR PENJUALAN, Kepada, Tanggal, Jatuh Tempo, Referensi, Terbilang and "a.n." before the account holder, while Sales, Qty, Disc%, TOTAL and the signature labels stay English (section 13); the footer is the default footer as set by an importing user whose language is not Indonesian). For a user with English (US) the same invoice prints dates as `12/03/2026`, amounts as `1,946,500.00` and "In words: One Million Nine Hundred Forty-Six Thousand Five Hundred Rupiah"; an invoice in US dollars prints every amount with 2 decimals (`25.00`):
 
 ```
 EXAMPLE CO.                                                        SALES INVOICE
@@ -272,7 +274,7 @@ Settings → **Sales** → block "Document Letterhead" → "Document Letterhead 
 
 ### 6.5 Footer
 - `x_dm_footer_<code>` (Text, stored, copied): plain text, several lines allowed (empty lines skipped), printed on the **last page only**. Dot matrix: directly above the page-number line (signatures and totals move up by the footer's lines). PDF: directly below the signatures, in the same block (never separated onto another page). Empty = nothing printed, layout exactly as without the feature.
-- Default empty, **except Invoice (`inv`) of companies in Indonesia** (company country code `ID`): "Goods cannot be returned (non-returnable) after 14 (fourteen) calendar days from the date the goods were received." — set **once**, at the first import (marker XML ID `dm_invoice_do_format.footer_inv_default_done`), for the existing warehouses of those companies with an empty footer and as a per-company `ir.default` for their new warehouses. Other companies get an empty footer. Later re-imports never overwrite a changed or emptied footer.
+- Default empty, **except Invoice (`inv`) of companies in Indonesia** (company country code `ID`): "Goods cannot be returned (non-returnable) after 14 (fourteen) calendar days from the date the goods were received." (in Indonesian, "Barang tidak dapat dikembalikan (non-retur) setelah melewati 14 (empat belas) hari kalender sejak tanggal penerimaan barang.", when the language of the user who first imports the module is Indonesian; the text is stored as written and is not translated later) — set **once**, at the first import (marker XML ID `dm_invoice_do_format.footer_inv_default_done`), for the existing warehouses of those companies with an empty footer and as a per-company `ir.default` for their new warehouses. Other companies get an empty footer. Later re-imports never overwrite a changed or emptied footer.
 
 ### 6.6 Bold
 - `x_dm_letterhead_<code>_bold_first` (first letterhead line bold; default **yes**), `x_dm_letterhead_<code>_bold_other` (other letterhead lines bold; default no), `x_dm_footer_<code>_bold` (footer bold; default **yes**). Booleans, stored, copied. Also apply to the company letterhead printed when the text is empty (first line = company name, other lines = address/phone). Without a warehouse: first line bold, others not.
@@ -360,4 +362,8 @@ Also: 4 paper formats, the report actions listed in sections 1 and 4, 3 automati
 - The browser code uses `@web/core/user`, `@web/core/registry`, `@web/core/dialog/dialog`, `@odoo/owl`, `ui` / `notification` / `orm` services.
 
 ## 13. Language: English and Bahasa Indonesia
-A user whose language is Indonesian sees this module's texts in Bahasa Indonesia (`i18n/id.po`); every other user sees the English texts. Its JavaScript texts are loaded by `static/src/translations/translations.js` when the screen starts, and the messages of its server actions pick the Indonesian text themselves. Texts that are stored or compared stay as they are. How this works and its limits: README, section "Language: English and Bahasa Indonesia".
+A user whose language is Indonesian sees this module's screens in Bahasa Indonesia (`i18n/id.po`); every other user sees the English texts. Its JavaScript texts are loaded by `static/src/translations/translations.js` when the screen starts, and the messages of its server actions pick the Indonesian text themselves.
+
+**Printed texts** follow the language of the page: on dot matrix the language of the user who prints, on a PDF the language of the document (the language Odoo prints its own labels in; a PDF that Odoo prints without a language, for example an invoice to a contact without one, is English). Indonesian prints the Indonesian texts, every other language the English ones. Fixed labels of the templates come from `i18n/id.po`; the texts the templates build in code switch with the template variable `idn`: the titles (SALES INVOICE / FAKTUR PENJUALAN, DELIV. SLIP / SURAT JALAN, …), "In words:" / "Terbilang:", the return reason, bank, payment and total lines, "Total items" / "Jumlah barang", "Printed by" / "Dicetak oleh", and on dot-matrix transfers "Ships from" / "Ships to" and the Ordered / Demand column. English in every language: the signature labels (Prepared By, Received By, …), Sales, Vendor, No. PO, Validator, Order, Qty, Disc%, TOTAL, DROPSHIP and the "Internal Transfer <number>" / "Receipt <number>" line of dot-matrix transfers.
+
+The default invoice footer (section 6.5) is stored in the language of the user who first imports the module and is not translated later; other stored texts stay as they are. How this works and its limits: README, section "Language: English and Bahasa Indonesia".
